@@ -1960,6 +1960,38 @@ THEME_CSS = (":root{color-scheme:dark;" + "".join(f"--c-{n}:{d};" for d, (n, _) 
              "@media (min-width:900px){.to-top{right:24px;bottom:24px}}"
              "@media (prefers-reduced-motion:reduce){.to-top{transition:none}}"
              "body:has(:fullscreen) .to-top{display:none}"
+             # 捲動位置小飛機（2026-11-29 Robert：照 LSA 頂端小飛機）：頁首底線上一條橘色進度線，飛機停在最前端；
+             # 剛打開在最左邊，捲到底抵達最右邊。只是裝飾：不能點、報讀軟體跳過，也不擋到下面的東西
+             # 2026-11-29 Robert：「從左邊到右邊會有點被切掉」→ 兩端各留 6px，飛機不貼螢幕邊；z-index 讓飛機疊在段落選單上面（選單淡入後原本蓋住下半身）
+             ".scroll-line{position:absolute;left:0;bottom:-1px;height:2px;width:calc(15px + var(--sp,0) * (100% - 30px));background:var(--c-accent);z-index:3;"
+             "pointer-events:none}"   # 線的長度＝到飛機中間為止，捲到底也不會穿過機頭
+             ".scroll-plane{position:absolute;bottom:-9px;left:calc(6px + var(--sp,0) * (100% - 30px));width:18px;height:18px;z-index:3;"
+             "color:var(--c-ink);pointer-events:none}"
+             ':root[data-theme="light"] .scroll-plane{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}'
+             # 段落下拉選單（2026-11-29 Robert：「希望還能夠有下拉選單可以快速定位，參考 LSA 專案做法」）：
+             # 疊在頁首下緣，捲過第一個段落才淡入；「目前段落 ▾」點開列出全部，右邊「3 / 9」。頁首已經有一排導覽，所以只做下拉、不做一排式
+             ".toc-bar{position:absolute;top:100%;left:0;right:0;background:var(--c-bg);border-bottom:1px solid var(--c-rule);"
+             "opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .2s,transform .2s,visibility 0s linear .2s}"
+             ".toc-bar.show{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s}"
+             ".toc-bar .tw{max-width:1180px;margin:0 auto;padding:2px 1rem;display:flex;align-items:center;justify-content:space-between;gap:12px}"
+             ".toc-menu{position:relative;min-width:0;flex:1 1 auto}"
+             ".toc-toggle{font:inherit;font-size:14px;color:var(--c-muted);background:none;border:0;cursor:pointer;display:flex;align-items:center;"
+             "max-width:100%;min-height:36px;padding:0 6px 0 0;text-align:left}"
+             ".toc-toggle:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px;border-radius:3px}"
+             ".toc-here{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--c-ink)}"
+             ".toc-toggle:hover .toc-here{color:var(--c-accent)}"
+             ".toc-caret{color:var(--c-accent);margin-left:6px}"
+             ".toc-count{flex:none;white-space:nowrap;color:var(--c-muted);font-size:12px}"
+             ".toc-list{position:absolute;top:100%;left:0;z-index:25;min-width:14rem;max-width:min(22rem,calc(100vw - 32px));max-height:60vh;overflow-y:auto;"
+             "margin:4px 0 0;padding:6px 0;list-style:none;background:var(--c-surface);border:1px solid var(--c-rule);border-left:3px solid var(--c-accent);"
+             "border-radius:4px;box-shadow:0 10px 28px rgba(0,0,0,.4);font-size:15px}"
+             ".toc-list[hidden]{display:none}"
+             ".toc-list a{display:flex;align-items:center;min-height:40px;padding:0 16px;color:var(--c-ink);text-decoration:none}"
+             ".toc-list a:hover,.toc-list a:focus-visible{color:var(--c-accent);background:var(--c-bg)}"
+             ".toc-list a[aria-current]{color:var(--c-accent);font-weight:700}"
+             ".toc-list .n{color:var(--c-muted);font-size:12px;margin-right:10px;font-variant-numeric:tabular-nums}"
+             ':root[data-theme="light"] .toc-list{box-shadow:0 10px 24px rgba(0,0,0,.12)}'
+             "main h2[id],aside h2[id],details.grp[id]{scroll-margin-top:var(--toc-offset,0px)}"
              # 存圖（2026-11-27）：走勢圖右下角，平常淡淡的，滑過或點開才明顯
              ".xp{display:block;text-align:right;margin:4px 0 0;font-size:12px}"
              ".xp summary{list-style:none;display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 10px;border-radius:15px;"
@@ -2013,6 +2045,49 @@ THEME_JS = """<script>
   if(top){ const tick=()=>top.classList.toggle('show', scrollY > innerHeight*1.5);
     addEventListener('scroll',tick,{passive:true}); tick();
     top.addEventListener('click',()=>{ scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); }); }
+  // 捲動位置小飛機（2026-11-29）：0＝最上面、1＝最下面；展開、收合讓頁面變長變短時也重算
+  const hd=document.querySelector('.site-header');
+  if(hd && hd.querySelector('.scroll-plane')){
+    const upd=()=>{ const max=document.documentElement.scrollHeight-innerHeight;   // 只算一個數字，每次捲動直接算就好
+      hd.style.setProperty('--sp', max>0 ? Math.min(1,Math.max(0,scrollY/max)).toFixed(4) : '0'); };
+    addEventListener('scroll',upd,{passive:true}); addEventListener('resize',upd);
+    if(window.ResizeObserver) new ResizeObserver(upd).observe(document.body);
+    upd(); }
+  // 段落下拉選單（2026-11-29，照 LSA 的位置條）：頁首、頁尾以外的 h2 當段落，少於 3 段的頁面不放
+  const heads=[...document.querySelectorAll('h2')].filter(h=>!h.closest('header,footer,[hidden]')&&h.textContent.trim());
+  if(hd && heads.length>=3){
+    heads.forEach((h,i)=>{ if(!h.id) h.id='sec-'+(i+1); });
+    // 段落名：拿掉組標題旁的「4 個」小字；維修日誌「初衷 01」和標題中間補一個空格
+    const label=h=>[...h.childNodes].filter(n=>!(n.nodeType===1&&n.tagName==='SMALL')).map(n=>n.textContent.trim()).filter(Boolean).join(' ');
+    const bar=document.createElement('div'); bar.className='toc-bar'; bar.setAttribute('aria-label','這一頁的段落');
+    bar.innerHTML='<div class="tw"><div class="toc-menu"><button type="button" class="toc-toggle" aria-expanded="false" title="跳到其他段落">'
+      +'<span class="toc-here"></span><span class="toc-caret" aria-hidden="true">▾</span></button><ol class="toc-list" hidden></ol></div>'
+      +'<span class="toc-count"></span></div>';
+    hd.appendChild(bar);
+    const btn=bar.querySelector('.toc-toggle'), list=bar.querySelector('.toc-list'), here=bar.querySelector('.toc-here'), count=bar.querySelector('.toc-count');
+    heads.forEach((h,i)=>{ const li=document.createElement('li'), a=document.createElement('a'), n=document.createElement('span');
+      a.href='#'+h.id; n.className='n'; n.textContent=(i<9?'0':'')+(i+1); a.append(n,label(h)); li.append(a); list.append(li); });
+    const links=[...list.querySelectorAll('a')];
+    const set=open=>{ list.hidden=!open; btn.setAttribute('aria-expanded',String(open)); };
+    btn.addEventListener('click',e=>{ e.stopPropagation(); set(list.hidden); });
+    document.addEventListener('click',e=>{ if(!bar.contains(e.target)) set(false); });
+    bar.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!list.hidden){ set(false); btn.focus(); } });
+    // 點清單：收起的組先打開再過去（首頁的 openTo 會處理；其他頁就是一般錨點）
+    list.addEventListener('click',e=>{ const a=e.target.closest('a'); if(!a) return; set(false);
+      const t=document.getElementById(a.hash.slice(1)); if(!t) return; e.preventDefault();
+      for(let p=t.parentElement;p;p=p.parentElement) if(p.tagName==='DETAILS') p.open=true;
+      history.replaceState(null,'',a.hash); t.scrollIntoView(); setTimeout(upd2,60); });
+    const upd2=()=>{ const hb=hd.getBoundingClientRect().bottom;   // 選單疊在頁首外面（top:100%），頁首的底不含選單
+      document.documentElement.style.setProperty('--toc-offset',Math.round(bar.offsetHeight+8)+'px');
+      const show=heads[0].getBoundingClientRect().top<hb+4; bar.classList.toggle('show',show); if(!show) set(false);
+      // 已經捲過判斷線的標題裡，挑最靠近判斷線的那個（電腦版左右兩欄並排，照頁面順序挑會挑錯欄）
+      let cur=-1, best=-Infinity; const line=hb+bar.offsetHeight+48;
+      heads.forEach((h,i)=>{ const t=h.getBoundingClientRect().top; if(t<line && t>best){ best=t; cur=i; } });
+      const max=document.documentElement.scrollHeight-innerHeight; if(max>0&&scrollY>=max-2) cur=heads.length-1;   // 捲到底：最後一段太短也算到
+      here.textContent=cur<0?'開頭':label(heads[cur]); count.textContent=Math.max(cur+1,0)+' / '+heads.length;
+      links.forEach((a,i)=>{ if(i===cur) a.setAttribute('aria-current','location'); else a.removeAttribute('aria-current'); }); };
+    addEventListener('scroll',upd2,{passive:true}); addEventListener('resize',upd2); addEventListener('hashchange',()=>setTimeout(upd2,60));
+    upd2(); }
   // 漲跌顏色：台股（紅漲綠跌）｜美股（綠漲紅跌）兩段式，旁邊用色點標出現在的對應（2026-11-27 Robert 改成國旗兩段式）
   const g=document.querySelector('.updn'); if(!g) return;
   const paintU=()=>{ const us=root.getAttribute('data-updn')==='us';
@@ -2044,6 +2119,12 @@ def themed(page):
     # 2026-11-27 Robert：手冊（使用教學）和維修日誌另開新分頁
     page = re.sub(r'<a href="(guide|logbook)\.html"(?![^>]*target=)', r'<a href="\1.html" target="_blank" rel="noopener"', page)
     page = re.sub(r'(<nav aria-label="(?:網站導覽|跳到這一頁的區塊)">.*?</nav>)', r'\1\n    <button type="button" class="theme-toggle" aria-pressed="false">切換淺色</button><div class="updn" role="group" aria-label="漲跌顏色"><button type="button" data-v="tw" aria-pressed="true" title="紅漲綠跌（台灣習慣）"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#e8112d"/><rect width="15" height="10" fill="#0a2a8c"/><polygon points="7.50,1.40 8.06,2.92 9.30,1.88 9.02,3.48 10.62,3.20 9.58,4.44 11.10,5.00 9.58,5.56 10.62,6.80 9.02,6.52 9.30,8.12 8.06,7.08 7.50,8.60 6.94,7.08 5.70,8.12 5.98,6.52 4.38,6.80 5.42,5.56 3.90,5.00 5.42,4.44 4.38,3.20 5.98,3.48 5.70,1.88 6.94,2.92" fill="#fff"/><circle cx="7.5" cy="5" r="2.05" fill="#0a2a8c"/><circle cx="7.5" cy="5" r="1.75" fill="#fff"/></svg>台股</button><button type="button" data-v="us" aria-pressed="false" title="綠漲紅跌（美國習慣）"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="0.000" width="30" height="1.538" fill="#b31942"/><rect y="3.077" width="30" height="1.538" fill="#b31942"/><rect y="6.154" width="30" height="1.538" fill="#b31942"/><rect y="9.231" width="30" height="1.538" fill="#b31942"/><rect y="12.308" width="30" height="1.538" fill="#b31942"/><rect y="15.385" width="30" height="1.538" fill="#b31942"/><rect y="18.462" width="30" height="1.538" fill="#b31942"/><rect width="12" height="10.769" fill="#0a3161"/><circle cx="1.4" cy="1.30" r=".45" fill="#fff"/><circle cx="3.8" cy="1.30" r=".45" fill="#fff"/><circle cx="6.2" cy="1.30" r=".45" fill="#fff"/><circle cx="8.6" cy="1.30" r=".45" fill="#fff"/><circle cx="11.0" cy="1.30" r=".45" fill="#fff"/><circle cx="2.6" cy="3.05" r=".45" fill="#fff"/><circle cx="5.0" cy="3.05" r=".45" fill="#fff"/><circle cx="7.4" cy="3.05" r=".45" fill="#fff"/><circle cx="9.8" cy="3.05" r=".45" fill="#fff"/><circle cx="1.4" cy="4.80" r=".45" fill="#fff"/><circle cx="3.8" cy="4.80" r=".45" fill="#fff"/><circle cx="6.2" cy="4.80" r=".45" fill="#fff"/><circle cx="8.6" cy="4.80" r=".45" fill="#fff"/><circle cx="11.0" cy="4.80" r=".45" fill="#fff"/><circle cx="2.6" cy="6.55" r=".45" fill="#fff"/><circle cx="5.0" cy="6.55" r=".45" fill="#fff"/><circle cx="7.4" cy="6.55" r=".45" fill="#fff"/><circle cx="9.8" cy="6.55" r=".45" fill="#fff"/><circle cx="1.4" cy="8.30" r=".45" fill="#fff"/><circle cx="3.8" cy="8.30" r=".45" fill="#fff"/><circle cx="6.2" cy="8.30" r=".45" fill="#fff"/><circle cx="8.6" cy="8.30" r=".45" fill="#fff"/><circle cx="11.0" cy="8.30" r=".45" fill="#fff"/><circle cx="2.6" cy="10.05" r=".45" fill="#fff"/><circle cx="5.0" cy="10.05" r=".45" fill="#fff"/><circle cx="7.4" cy="10.05" r=".45" fill="#fff"/><circle cx="9.8" cy="10.05" r=".45" fill="#fff"/></svg>美股</button><span class="updn-key" title="上漲、下跌現在的顏色"><b class="k-up">▲</b><b class="k-dn">▼</b></span></div>', page, count=1, flags=re.S)
+    # 頁首底線上的進度線＋小飛機（機頭朝右；Material Icons 的 flight 轉 90 度）
+    page = re.sub(r'(<header class="site-header">.*?)(</header>)',
+                  r'\1  <span class="scroll-line" aria-hidden="true"></span>'
+                  r'<svg class="scroll-plane" viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(90 12 12)" fill="currentColor" '
+                  r'd="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>\n\2',
+                  page, count=1, flags=re.S)
     to_top = ('<button type="button" class="to-top" aria-label="回到頂端" title="回到頂端">'
               '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
               '<path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></button>')

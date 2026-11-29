@@ -312,11 +312,11 @@ tr.inside td{white-space:normal;font-size:12px;line-height:1.6;color:var(--c-mut
     <svg class="spark" viewBox="0 0 84 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="2.0,9.2 3.3,8.8 4.6,9.4 5.9,7.9 7.2,10.2 8.5,10.0 9.7,9.2 11.0,7.1 12.3,6.7 13.6,6.9 14.9,7.5 16.2,9.2 17.5,10.4 18.8,10.2 20.1,10.4 21.4,8.6 22.6,7.1 23.9,6.3 25.2,7.1 26.5,5.5 27.8,6.5 29.1,6.5 30.4,6.3 31.7,5.1 33.0,5.5 34.3,2.4 35.5,2.0 36.8,2.0 38.1,3.4 39.4,3.8 40.7,5.9 42.0,5.9 43.3,7.9 44.6,8.8 45.9,8.8 47.2,9.4 48.5,8.8 49.7,10.2 51.0,10.2 52.3,9.6 53.6,8.6 54.9,9.0 56.2,10.8 57.5,12.5 58.8,13.9 60.1,15.3 61.4,16.2 62.6,20.5 63.9,16.4 65.2,14.3 66.5,9.8 67.8,12.1 69.1,11.6 70.4,17.2 71.7,19.0 73.0,18.8 74.3,21.9 75.5,26.0 76.8,24.8 78.1,16.6 79.4,19.8 80.7,20.1 82.0,18.6" style="stroke:var(--c-up)" stroke-width="1.4" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
   </summary>
   <div class="chart" data-code="2330" data-kind="price" data-dg="1" data-mk="台股" data-pe="2330_pe" data-src="證交所" data-pesrc="證交所">
-  <div class="modes" role="group" aria-label="圖表類型"><button type="button" data-m="price" aria-pressed="true">股價</button><button type="button" data-m="pe" aria-pressed="false">本益比</button></div>
+  <div class="modes" role="group" aria-label="圖表類型"><button type="button" data-m="price" aria-pressed="true">股價</button><button type="button" data-m="pe" aria-pressed="false">本益比</button><button type="button" data-m="river" aria-pressed="false">河流圖</button></div>
   <div class="ranges" role="group" aria-label="選擇期間"><button type="button" data-r="5D" aria-pressed=false>5天</button><button type="button" data-r="1M" aria-pressed=false>1月</button><button type="button" data-r="3M" aria-pressed=false>3月</button><button type="button" data-r="6M" aria-pressed=false>6月</button><button type="button" data-r="YTD" aria-pressed=false>今年</button><button type="button" data-r="1Y" aria-pressed=true>1年</button><button type="button" data-r="3Y" aria-pressed=false>3年</button><button type="button" data-r="5Y" aria-pressed=false>5年</button><button type="button" data-r="MAX" aria-pressed=false>最長</button></div>
   <p class="readout" aria-live="polite">載入中…</p>
   <div class="plot"></div>
-  <p class="evline" aria-live="polite"></p><p class="legend" data-for="price"><span title="選的期間第一天的收盤；走勢線在它上面＝比那天高"><i style="border-color:var(--c-faint)"></i>期間起點</span><span><i style="border-color:var(--c-ma60)"></i>季線 60 日</span><span><i style="border-color:var(--c-ma240)"></i>年線 240 日</span></p><p class="legend" data-for="pe" hidden><span><i style="border-color:var(--c-ink)"></i>期間平均</span><span><i style="border-color:var(--c-muted2)"></i>±1 標準差</span><span>（證交所本益比，每天）</span></p>
+  <p class="evline" aria-live="polite"></p><p class="legend" data-for="price"><span title="選的期間第一天的收盤；走勢線在它上面＝比那天高"><i style="border-color:var(--c-faint)"></i>期間起點</span><span><i style="border-color:var(--c-ma60)"></i>季線 60 日</span><span><i style="border-color:var(--c-ma240)"></i>年線 240 日</span></p><p class="legend" data-for="river" hidden><span>色帶＝每股盈餘（近四季）× 本益比倍數；越上面倍數越高（股價相對盈餘越貴），越下面越低（越便宜）。倍數依所選期間本益比的高低自動定。只是和過去比，不是買賣訊號。</span></p><p class="legend" data-for="pe" hidden><span><i style="border-color:var(--c-ink)"></i>期間平均</span><span><i style="border-color:var(--c-muted2)"></i>±1 標準差</span><span>（證交所本益比，每天）</span></p>
   <details class="xp"><summary title="複製圖片、下載 PNG、列印或存 PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>存圖</summary><div class="xp-menu"><button type="button" data-x="copy">複製圖片</button><button type="button" data-x="png">下載 PNG</button><button type="button" data-x="pdf">列印／存 PDF</button></div><span class="xp-msg" aria-live="polite"></span></details>
 </div>
   <div class="facts"><div class="fact"><h3>距最高點</h3><p>距歷史最高點 <b style="color:var(--c-down)">−15.7%</b>（最高點 2026-10-07，2,585）。這一波最深跌到 −22.6%（2026-11-20），從高點算起已 2 個月，還沒回到前高。</p></div><div class="fact">
@@ -785,7 +785,7 @@ tr.inside td{white-space:normal;font-size:12px;line-height:1.6;color:var(--c-mut
     <p><a href="backtest.html">長期來看：回測</a>（年線進出、景氣燈號 vs 長期持有）</p>
     <p><a href="logbook.html" target="_blank" rel="noopener">維修日誌</a>（這個小工具每一次改了什麼、為什麼這樣改）</p>
     <p><a href="History/index.html">歷史版本</a>（每次改版前存一份當時的畫面）</p>
-    <p>網頁更新於 2026-11-29 17:44（台灣時間）。只整理公開行情，用來觀察市場，不是投資建議。</p>
+    <p>網頁更新於 2026-11-29 18:39（台灣時間）。只整理公開行情，用來觀察市場，不是投資建議。</p>
     <p><a href="https://robert3h.github.io/lsa711/">Robert Huang 黃星翰</a> 的小工具 · © 2026</p>
   </div>
 </footer>
@@ -794,6 +794,7 @@ tr.inside td{white-space:normal;font-size:12px;line-height:1.6;color:var(--c-mut
 const UP="var(--c-up)", DN="var(--c-down)", NEUTRAL="var(--c-ink2)";
 const MA_LINES = [{"n": 60, "color": "var(--c-ma60)"}, {"n": 240, "color": "var(--c-ma240)"}];
 const PE_MEAN = "var(--c-ink)", PE_BAND = "var(--c-muted2)";
+const RIVER_COLORS = ["#4f7fd6", "#4fa3b5", "#9a9a86", "#d9a54a", "#d9774a"];
 const NDC_COLORS = ["#3d6fd1", "#8fb8e8", "var(--c-ndc-green)", "#f0a03c", "#e5484d"], NDC_NAMES = ["藍", "黃藍", "綠", "黃紅", "紅"];
 const NDC_LEAD = "var(--c-ink)", NDC_COIN = "var(--c-ma240)";
 const EVENTS = [[11039, "台股", "台灣央行升息 0.125 個百分點（半碼），重貼現率 4.625%", "https://www.cbc.gov.tw/tw/cp-357-23010-78F33-1.html"], [11319, "台股", "台灣央行降息 0.125 個百分點（半碼），重貼現率 4.625%", "https://www.cbc.gov.tw/tw/cp-357-20755-8C655-1.html"], [11354, "台股", "台灣央行降息 0.25 個百分點（1 碼），重貼現率 4.375%", "https://www.cbc.gov.tw/tw/cp-357-22326-35EBB-1.html"], [11386, "台股", "台灣央行降息 0.125 個百分點（半碼），重貼現率 4.25%", "https://www.cbc.gov.tw/tw/cp-357-22174-87A37-1.html"], [11410, "台股", "台灣央行降息 0.125 個百分點（半碼），重貼現率 4.125%", "https://www.cbc.gov.tw/tw/cp-357-22133-B7B4D-1.html"], [11432, "台股", "台灣央行降息 0.125 個百分點（半碼），重貼現率 4%", "https://www.cbc.gov.tw/tw/cp-357-22944-DFAC7-1.html"], [11459, "台股", "台灣央行降息 0.25 個百分點（1 碼），重貼現率 3.75%", "https://www.cbc.gov.tw/tw/cp-357-22102-87379-1.html"], [11501, "台股", "台灣央行降息 0.25 個百分點（1 碼），重貼現率 3.5%", "https://www.cbc.gov.tw/tw/cp-357-20404-BEFF8-1.html"], [11551, "台股", "台灣央行降息 0.25 個百分點（1 碼），重貼現率 3.25%", "https://www.cbc.gov.tw/tw/cp-357-22506-747D2-1.html"], [11583, "台股", "台灣央行降息 0.5 個百分點（2 碼），重貼現率 2.75%", "https://www.cbc.gov.tw/tw/cp-357-20812-A02D5-1.html"], [11598, "台股", "台灣央行降息 0.25 個百分點（1 碼），重貼現率 2.5%", "https://www.cbc.gov.tw/tw/cp-357-22227-E5B38-1.html"], [11633, "台股", "台灣央行降息 0.25 個百分點（1 碼），重貼現率 2.25%", "https://www.cbc.gov.tw/tw/cp-357-22414-2979C-1.html"], [11683, "台股", "台灣央行降息 0.125 個百分點（半碼），重貼現率 2.125%", "https://www.cbc.gov.tw/tw/cp-357-22436-B220C-1.html"], [11865, "台股", "台灣央行降息 0.25 個百分點（1 碼），重貼現率 1.875%", "https://www.cbc.gov.tw/tw/cp-357-23092-D1475-1.html"], [12002, "台股", "台灣央行降息 0.25 個百分點（1 碼），重貼現率 1.625%", "https://www.cbc.gov.tw/tw/cp-357-21333-6065D-1.html"], [12228, "全部", "聯準會降息 0.25 個百分點（1 碼），目標利率 1.00%", "https://www.federalreserve.gov/boarddocs/press/monetary/2003/20030625/default.htm"], [12229, "台股", "台灣央行降息 0.25 個百分點（1 碼），重貼現率 1.375%", "https://www.cbc.gov.tw/tw/cp-357-20604-C3AB7-1.html"], [12599, "全部", "聯準會升息 0.25 個百分點（1 碼），目標利率 1.25%", "https://www.federalreserve.gov/boarddocs/press/monetary/2004/20040630/default.htm"], [12640, "全部", "聯準會升息 0.25 個百分點（1 碼），目標利率 1.50%", "https://www.federalreserve.gov/boarddocs/press/monetary/2004/20040810/default.htm"], [12682, "全部", "聯準會升息 0.25 個百分點（1 碼），目標利率 1.75%", "https://www.federalreserve.gov/boarddocs/press/monetary/2004/20040921/default.htm"], [12691, "台股", "台灣央行升息 0.25 個百分點（1 碼），重貼現率 1.625%", "https://www.cbc.gov.tw/tw/cp-357-22074-2FA4C-1.html"], [12732, "全部", "聯準會升息 0.25 個百分點（1 碼），目標利率 2.00%", "https://www.federalreserve.gov/boarddocs/press/monetary/2004/20041110/default.htm"], [12766, "全部", "聯準會升息 0.25 個百分點（1 碼），目標利率 2.25%", "https://www.federalreserve.gov/boarddocs/press/monetary/2004/20041214/default.htm"], [12782, "台股", "台灣央行升息 0.125 個百分點（半碼），重貼現率 1.75%", "https://www.cbc.gov.tw/tw/cp-357-21893-3A17F-1.html"], [12816, "全部", "聯準會升息 0.25 個百分點（1 碼），目標利率 2.50%", "https://www.federalreserve.gov/boarddocs/press/monetary/2005/20050202/default.htm"], [12864, "全部", "聯準會升息 0.25 個百分點（1 碼），目標利率 2.75%", "https://www.federalreserve.gov/boarddocs/press/monetary/2005/20050322/default.htm"], [12866, "台股", "台灣央行升息 0.125 個百分點（半碼），重貼現率 1.875%", "https://www.cbc.gov.tw/tw/cp-357-21666-09656-1.html"], [12906, "全部", "聯準會升息 0.25 個百分點（1 碼），目標利率 3.00%", "https://www.federalreserve.gov/boarddocs/press/monetary/2005/20050503/default.htm"], [12964, "全部", "聯準會升息 0.25 個百分點（1 碼），目標利率 3.25%", "https://www.federalreserve.gov/boarddocs/press/monetary/2005/20050630/default.htm"], [12964, "台股", "台灣央行升息 0.125 個百分點（半碼），重貼現率 2%", "https://www.cbc.gov.tw/tw/cp-357-21143-D0584-1.html"], [13004, "全部", "聯準會升息 0.25 個百分點（1 碼），目標利率 3.50%", "https://www.federalreserve.gov/boarddocs/press/monetary/2005/20050809/default.htm"], [13041, "台股", "台灣央行升息 0.125 個百分點（半碼），重貼現率 2.125%", "https://www.cbc.gov.tw/tw/cp-357-21227-1EA50-1.html"], [13046, "全部", "聯準會升息 0.25 個百分點（1 碼），目標利率 3.75%", "https://www.federalreserve.gov/boarddocs/press/monetary/2005/20050920/default.htm"], [13088, "全部", "聯準會升息 0.25 個百分點（1 碼），目標利率 4.00%", "https://www.federalreserve.gov/boarddocs/press/monetary/2005/20051101/default.htm"], [13130, "全部", "聯準會升息 0.25 個百分點（1 碼），目標利率 4.25%", "https://www.federalreserve.gov/boarddocs/press/monetary/2005/20051213/default.htm"], [13139, "台股", "台灣央行升息 0.125 個百分點（半碼），重貼現率 2.25%", "https://www.cbc.gov.tw/tw/cp-357-23551-4810F-1.html"], [13179, "全部", "聯準會升息 0.25 個百分點（1 碼），目標利率 4.50%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20060131a.htm"], [13235, "全部", "聯準會升息 0.25 個百分點（1 碼），目標利率 4.75%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20060328a.htm"], [13237, "台股", "台灣央行升息 0.125 個百分點（半碼），重貼現率 2.375%", "https://www.cbc.gov.tw/tw/cp-357-23508-2F154-1.html"], [13278, "全部", "聯準會升息 0.25 個百分點（1 碼），目標利率 5.00%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20060510a.htm"], [13328, "全部", "聯準會升息 0.25 個百分點（1 碼），目標利率 5.25%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20060629a.htm"], [13328, "台股", "台灣央行升息 0.125 個百分點（半碼），重貼現率 2.5%", "https://www.cbc.gov.tw/tw/cp-357-23928-CA5DB-1.html"], [13419, "台股", "台灣央行升息 0.125 個百分點（半碼），重貼現率 2.625%", "https://www.cbc.gov.tw/tw/cp-357-23710-1F7FC-1.html"], [13510, "台股", "台灣央行升息 0.125 個百分點（半碼），重貼現率 2.75%", "https://www.cbc.gov.tw/tw/cp-357-23839-C766D-1.html"], [13601, "台股", "台灣央行升息 0.125 個百分點（半碼），重貼現率 2.875%", "https://www.cbc.gov.tw/tw/cp-357-24014-45721-1.html"], [13685, "台股", "台灣央行升息 0.25 個百分點（1 碼），重貼現率 3.125%", "https://www.cbc.gov.tw/tw/cp-357-24133-D0A09-1.html"], [13774, "全部", "聯準會降息 0.5 個百分點（2 碼），目標利率 4.75%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20070918a.htm"], [13776, "台股", "台灣央行升息 0.125 個百分點（半碼），重貼現率 3.25%", "https://www.cbc.gov.tw/tw/cp-357-24315-64BF2-1.html"], [13817, "全部", "聯準會降息 0.25 個百分點（1 碼），目標利率 4.50%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20071031a.htm"], [13858, "全部", "聯準會降息 0.25 個百分點（1 碼），目標利率 4.25%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20071211a.htm"], [13867, "台股", "台灣央行升息 0.125 個百分點（半碼），重貼現率 3.375%", "https://www.cbc.gov.tw/tw/cp-357-24342-166DC-1.html"], [13900, "全部", "聯準會降息 0.75 個百分點（3 碼），目標利率 3.50%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20080122b.htm"], [13908, "全部", "聯準會降息 0.5 個百分點（2 碼），目標利率 3.00%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20080130a.htm"], [13956, "全部", "聯準會降息 0.75 個百分點（3 碼），目標利率 2.25%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20080318a.htm"], [13965, "台股", "台灣央行升息 0.125 個百分點（半碼），重貼現率 3.5%", "https://www.cbc.gov.tw/tw/cp-357-27489-389AC-1.html"], [13999, "全部", "聯準會降息 0.25 個百分點（1 碼），目標利率 2.00%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20080430a.htm"], [14056, "台股", "台灣央行升息 0.125 個百分點（半碼），重貼現率 3.625%", "https://www.cbc.gov.tw/tw/cp-357-31803-D64E4-1.html"], [14147, "台股", "台灣央行降息 0.125 個百分點（半碼），重貼現率 3.5%", "https://www.cbc.gov.tw/tw/cp-357-32633-617D5-1.html"], [14160, "全部", "聯準會降息 0.5 個百分點（2 碼），目標利率 1.50%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20081008a.htm"], [14161, "台股", "台灣央行降息 0.25 個百分點（1 碼），重貼現率 3.25%", "https://www.cbc.gov.tw/tw/cp-357-32798-C12B3-1.html"], [14181, "全部", "聯準會降息 0.5 個百分點（2 碼），目標利率 1.00%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20081029a.htm"], [14182, "台股", "台灣央行降息 0.25 個百分點（1 碼），重貼現率 3%", "https://www.cbc.gov.tw/tw/cp-357-32999-3980D-1.html"], [14192, "台股", "台灣央行降息 0.25 個百分點（1 碼），重貼現率 2.75%", "https://www.cbc.gov.tw/tw/cp-357-33073-C625D-1.html"], [14224, "台股", "台灣央行降息 0.75 個百分點（3 碼），重貼現率 2%", "https://www.cbc.gov.tw/tw/cp-357-33294-F1A66-1.html"], [14229, "全部", "聯準會降息 0.75～1 個百分點，目標區間 0–0.25%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20081216b.htm"], [14251, "台股", "台灣央行降息 0.5 個百分點（2 碼），重貼現率 1.5%", "https://www.cbc.gov.tw/tw/cp-357-33490-95D18-1.html"], [14293, "台股", "台灣央行降息 0.25 個百分點（1 碼），重貼現率 1.25%", "https://www.cbc.gov.tw/tw/cp-357-33986-7469D-1.html"], [14784, "台股", "台灣央行升息 0.125 個百分點（半碼），重貼現率 1.375%", "https://www.cbc.gov.tw/tw/cp-357-36851-3D370-1.html"], [14882, "台股", "台灣央行升息 0.125 個百分點（半碼），重貼現率 1.5%", "https://www.cbc.gov.tw/tw/cp-357-37420-54C2B-1.html"], [14973, "台股", "台灣央行升息 0.125 個百分點（半碼），重貼現率 1.625%", "https://www.cbc.gov.tw/tw/cp-357-37946-A070A-1.html"], [15064, "台股", "台灣央行升息 0.125 個百分點（半碼），重貼現率 1.75%", "https://www.cbc.gov.tw/tw/cp-357-38407-EDFD8-1.html"], [15155, "台股", "台灣央行升息 0.125 個百分點（半碼），重貼現率 1.875%", "https://www.cbc.gov.tw/tw/cp-357-38847-1BD57-1.html"], [16702, "台股", "台灣央行降息 0.125 個百分點（半碼），重貼現率 1.75%", "https://www.cbc.gov.tw/tw/cp-357-51122-E2B82-1.html"], [16785, "全部", "聯準會升息 0.25 個百分點（1 碼），目標區間 0.25–0.50%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20151216a.htm"], [16786, "台股", "台灣央行降息 0.125 個百分點（半碼），重貼現率 1.625%", "https://www.cbc.gov.tw/tw/cp-357-52614-546ED-1.html"], [16884, "台股", "台灣央行降息 0.125 個百分點（半碼），重貼現率 1.5%", "https://www.cbc.gov.tw/tw/cp-357-56212-6EB7A-1.html"], [16982, "台股", "台灣央行降息 0.125 個百分點（半碼），重貼現率 1.375%", "https://www.cbc.gov.tw/tw/cp-357-57386-DE59A-1.html"], [17149, "全部", "聯準會升息 0.25 個百分點（1 碼），目標區間 0.50–0.75%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20161214a.htm"], [17240, "全部", "聯準會升息 0.25 個百分點（1 碼），目標區間 0.75–1.00%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20170315a.htm"], [17331, "全部", "聯準會升息 0.25 個百分點（1 碼），目標區間 1.00–1.25%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20170614a.htm"], [17513, "全部", "聯準會升息 0.25 個百分點（1 碼），目標區間 1.25–1.50%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20171213a.htm"], [17611, "全部", "聯準會升息 0.25 個百分點（1 碼），目標區間 1.50–1.75%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20180321a.htm"], [17695, "全部", "聯準會升息 0.25 個百分點（1 碼），目標區間 1.75–2.00%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20180613a.htm"], [17800, "全部", "聯準會升息 0.25 個百分點（1 碼），目標區間 2.00–2.25%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20180926a.htm"], [17884, "全部", "聯準會升息 0.25 個百分點（1 碼），目標區間 2.25–2.50%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20181219a.htm"], [18108, "全部", "聯準會降息 0.25 個百分點（1 碼），目標區間 2.00–2.25%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20190731a.htm"], [18157, "全部", "聯準會降息 0.25 個百分點（1 碼），目標區間 1.75–2.00%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20190918a.htm"], [18199, "全部", "聯準會降息 0.25 個百分點（1 碼），目標區間 1.50–1.75%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20191030a.htm"], [18324, "全部", "聯準會降息 0.5 個百分點（2 碼），目標區間 1.00–1.25%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20200303a.htm"], [18336, "全部", "聯準會降息 1 個百分點（4 碼），目標區間 0–0.25%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20200315a.htm"], [18340, "台股", "台灣央行降息 0.25 個百分點（1 碼），重貼現率 1.125%", "https://www.cbc.gov.tw/tw/cp-357-106412-80fbd-1.html"], [19067, "全部", "聯準會升息 0.25 個百分點（1 碼），目標區間 0.25–0.50%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220316a.htm"], [19068, "台股", "台灣央行升息 0.25 個百分點（1 碼），重貼現率 1.375%", "https://www.cbc.gov.tw/tw/cp-357-149581-de408-1.html"], [19116, "全部", "聯準會升息 0.5 個百分點（2 碼），目標區間 0.75–1.00%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220504a.htm"], [19158, "全部", "聯準會升息 0.75 個百分點（3 碼），目標區間 1.50–1.75%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220615a.htm"], [19159, "台股", "台灣央行升息 0.125 個百分點（半碼），重貼現率 1.5%", "https://www.cbc.gov.tw/tw/cp-357-152998-ee4af-1.html"], [19200, "全部", "聯準會升息 0.75 個百分點（3 碼），目標區間 2.25–2.50%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220727a.htm"], [19256, "全部", "聯準會升息 0.75 個百分點（3 碼），目標區間 3.00–3.25%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220921a.htm"], [19257, "台股", "台灣央行升息 0.125 個百分點（半碼），重貼現率 1.625%", "https://www.cbc.gov.tw/tw/cp-357-154505-84031-1.html"], [19298, "全部", "聯準會升息 0.75 個百分點（3 碼），目標區間 3.75–4.00%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20221102a.htm"], [19340, "全部", "聯準會升息 0.5 個百分點（2 碼），目標區間 4.25–4.50%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20221214a.htm"], [19341, "台股", "台灣央行升息 0.125 個百分點（半碼），重貼現率 1.75%", "https://www.cbc.gov.tw/tw/cp-357-157137-984b3-1.html"], [19389, "全部", "聯準會升息 0.25 個百分點（1 碼），目標區間 4.50–4.75%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230201a.htm"], [19438, "全部", "聯準會升息 0.25 個百分點（1 碼），目標區間 4.75–5.00%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230322a.htm"], [19439, "台股", "台灣央行升息 0.125 個百分點（半碼），重貼現率 1.875%", "https://www.cbc.gov.tw/tw/cp-357-157628-c755f-1.html"], [19480, "全部", "聯準會升息 0.25 個百分點（1 碼），目標區間 5.00–5.25%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230503a.htm"], [19564, "全部", "聯準會升息 0.25 個百分點（1 碼），目標區間 5.25–5.50%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230726a.htm"], [19803, "台股", "台灣央行升息 0.125 個百分點（半碼），重貼現率 2%", "https://www.cbc.gov.tw/tw/cp-357-167435-498f2-1.html"], [19984, "全部", "聯準會降息 0.5 個百分點（2 碼），目標區間 4.75–5.00%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240918a.htm"], [20034, "全部", "聯準會降息 0.25 個百分點（1 碼），目標區間 4.50–4.75%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20241107a.htm"], [20075, "全部", "聯準會降息 0.25 個百分點（1 碼），目標區間 4.25–4.50%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20241218a.htm"], [20348, "全部", "聯準會降息 0.25 個百分點（1 碼），目標區間 4.00–4.25%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250917a.htm"], [20390, "全部", "聯準會降息 0.25 個百分點（1 碼），目標區間 3.75–4.00%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20251029a.htm"], [20432, "全部", "聯準會降息 0.25 個百分點（1 碼），目標區間 3.50–3.75%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20251210a.htm"], [20712, "全部", "聯準會升息 0.25 個百分點（1 碼），目標區間 3.75–4.00%", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm"], [20780, "美股", "輝達董事會讓黃仁勳回任執行長；輝達單日漲 31%，標普 500 漲 4.7%", "https://www.nbcnews.com/business/markets/stocks-rebound-ai-tech-selloff-nvidia-rcna610833"]], EV_COLOR = "var(--c-muted2)";
@@ -809,7 +810,7 @@ function loadSeries(code) {
   if (MW_SERIES[code]) return Promise.resolve(decode(MW_SERIES[code]));
   if (!loading[code]) loading[code] = new Promise((ok, fail) => {
     const s = document.createElement("script");
-    s.src = "series/" + code + ".js?v=202611291744";
+    s.src = "series/" + code + ".js?v=202611291839";
     s.onload = () => MW_SERIES[code] ? ok(decode(MW_SERIES[code])) : fail();
     s.onerror = fail;
     document.head.appendChild(s);
@@ -892,12 +893,38 @@ function el(tag, attrs, parent) {
   return e;
 }
 
+// 河流圖（2026-11-29）：每天對上當天（或前幾天內最近一天）的本益比 → 每股盈餘＝股價 ÷ 本益比；
+// 倍數＝所選期間本益比最低到最高，切成大約 5 帶、取整數好讀的間隔（例 10、15、20、25、30 倍）
+function riverPrep(pe, days, c, i0, last) {
+  const pd = pe.days, pc = pe.c, peAt = new Array(last + 1).fill(null);
+  let j = 0;
+  for (let i = 0; i <= last; i++) {
+    while (j + 1 < pd.length && pd[j + 1] <= days[i]) j++;
+    if (pd[j] <= days[i] && days[i] - pd[j] <= 10 && pc[j] > 0) peAt[i] = pc[j];   // 虧損（本益比是空的或 0）就不畫
+  }
+  while (i0 < last && peAt[i0] == null) i0++;
+  let lo = Infinity, hi = -Infinity;
+  for (let i = i0; i <= last; i++) if (peAt[i] != null) { lo = Math.min(lo, peAt[i]); hi = Math.max(hi, peAt[i]); }
+  if (!isFinite(lo)) return null;
+  const raw = Math.max((hi - lo) / 5, 0.5), p = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map(k => k * p).find(s => s >= raw - 1e-9);
+  const mults = [];
+  // 最低從一個間隔開始，不畫「0 倍」；最多 12 條線，保證一定會停
+  for (let m = Math.max(Math.floor(lo / step) * step, step); mults.length < 12; m += step) { mults.push(+m.toFixed(2)); if (m >= hi - 1e-9) break; }
+  if (mults.length < 2) mults.push(+(mults[0] + step).toFixed(2));
+  return {i0, peAt, mults, eps: i => peAt[i] == null ? null : c[i] / peAt[i]};
+}
+
 function render(box) {
   const pe = box._mode === "pe";                 // 「本益比」模式：畫本益比＋期間平均 ±1 標準差
-  const data = pe ? box._pe : box._data; if (!data) return;
+  const river = box._mode === "river";           // 「河流圖」模式：股價＋每股盈餘 × 倍數的色帶（2026-11-29）
+  const data = pe ? box._pe : box._data; if (!data || (river && !box._pe)) return;
   const kind = pe ? "pe" : box.dataset.kind, dg = pe ? 2 : +box.dataset.dg, suf = pe ? "" : (box.dataset.suf || "");
   const r = box._range, days = data.days, c = data.c, n = days.length;
-  const i0 = pe && data.monthly && (r === "5D" || r === "1M") ? Math.max(0, n - 2) : startIndex(days, r), last = n - 1;   // 每月資料：期間太短時至少畫最近兩個月
+  let i0 = pe && data.monthly && (r === "5D" || r === "1M") ? Math.max(0, n - 2) : startIndex(days, r);   // 每月資料：期間太短時至少畫最近兩個月
+  const last = n - 1;
+  const rv = river ? riverPrep(box._pe, days, c, i0, last) : null;
+  if (rv) i0 = rv.i0;
   const estTag = i => pe && data.est != null && days[i] >= data.est ? '<span style="color:var(--c-ma60)">（估計）</span>' : "";
   let stat = null;
   if (pe) {                                      // 平均和標準差用所選期間的每一天算（選 3 年＝3 年平均）
@@ -911,19 +938,20 @@ function render(box) {
   const W = Math.max(plot.clientWidth, 280), H = 230, pl = 4, pr = 58, pt = 10, pb = 34;   // 圖和日期之間留一條放事件三角形
   const pts = sample(i0, n, c, Math.min(800, W * 2));
   // 移動平均線（只有價格類）：季線 60 日、年線 240 日，用完整歷史算，所以期間短也畫得出來
-  const mas = kind === "price" ? MA_LINES.map(m => ({...m, v: data["ma" + m.n] || (data["ma" + m.n] = sma(c, m.n))})) : [];
+  const mas = kind === "price" && !river ? MA_LINES.map(m => ({...m, v: data["ma" + m.n] || (data["ma" + m.n] = sma(c, m.n))})) : [];
   let lo = Infinity, hi = -Infinity;
   for (const i of pts) {
     if (c[i] < lo) lo = c[i]; if (c[i] > hi) hi = c[i];
     for (const m of mas) { const v = m.v[i]; if (v != null) { if (v < lo) lo = v; if (v > hi) hi = v; } }
   }
   if (stat) { lo = Math.min(lo, stat.mean - stat.sd); hi = Math.max(hi, stat.mean + stat.sd); }
+  if (rv) for (const i of pts) { const e = rv.eps(i); if (e != null) { lo = Math.min(lo, e * rv.mults[0]); hi = Math.max(hi, e * rv.mults[rv.mults.length - 1]); } }
   if (lo === hi) { lo -= 1; hi += 1; }
   const span = Math.max(last - i0, 1);
   const X = i => pl + (i - i0) / span * (W - pl - pr);
   const Y = v => pt + (1 - (v - lo) / (hi - lo)) * (H - pt - pb);
   const ch = change(c[i0], c[last], kind, dg);
-  const color = kind === "price" ? ch.color : NEUTRAL;
+  const color = river ? "var(--c-ink)" : kind === "price" ? ch.color : NEUTRAL;   // 河流圖的股價線用白色，紅綠留給漲跌、不和色帶搶
 
   const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img",
     "aria-label": `${RANGE_LABEL[r]}走勢：${iso(days[i0])} 到 ${iso(days[last])}，${ch.text}`});
@@ -941,6 +969,20 @@ function render(box) {
       el("line", {x1: pl, x2: W - pr, y1: Y(v), y2: Y(v), stroke: col, "stroke-dasharray": "5 4", "stroke-width": 1.1}, svg);
       peLabels.push([Y(v) - 4, col, `${label} ${v.toFixed(1)}`]);   // 標籤等曲線畫完再放，才不會被蓋住
     }
+  } else if (rv) {                               // 色帶：相鄰兩個倍數之間塗一塊，右邊標「N 倍」
+    const rp = pts.filter(i => rv.eps(i) != null), nb = rv.mults.length - 1;
+    const line = m => rp.map(i => X(i).toFixed(1) + "," + Y(rv.eps(i) * m).toFixed(1));
+    for (let k = 0; k < nb; k++) {
+      const col = RIVER_COLORS[Math.round(nb > 1 ? k / (nb - 1) * (RIVER_COLORS.length - 1) : 2)];
+      el("polygon", {points: line(rv.mults[k]).concat(line(rv.mults[k + 1]).reverse()).join(" "), fill: col, "fill-opacity": 0.34, stroke: "none"}, svg);
+    }
+    const eL = rv.eps(rp[rp.length - 1]);
+    let prevY = Infinity;
+    for (const m of rv.mults) {
+      el("polyline", {points: line(m).join(" "), fill: "none", stroke: "var(--c-muted2)", "stroke-width": 0.6, "stroke-opacity": 0.7}, svg);
+      const y = Y(eL * m);
+      if (prevY - y >= 12) { peLabels.push([y + 4, "var(--c-ink2)", `${m} 倍`, true]); prevY = y; }
+    }
   } else {
     el("line", {x1: pl, x2: W - pr, y1: Y(c[i0]), y2: Y(c[i0]), stroke: "var(--c-faint)", "stroke-dasharray": "3 4"}, svg);
   }
@@ -951,8 +993,8 @@ function render(box) {
   }
   el("polyline", {points: pts.map(i => X(i).toFixed(1) + "," + Y(c[i]).toFixed(1)).join(" "),
     fill: "none", stroke: color, "stroke-width": 1.6, "stroke-linejoin": "round"}, svg);
-  for (const [y, col, t] of peLabels)
-    el("text", {x: pl + 2, y, style: `fill:${col};paint-order:stroke;stroke:var(--c-bg);stroke-width:4px;stroke-linejoin:round`}, svg).textContent = t;
+  for (const [y, col, t, right] of peLabels)
+    el("text", {x: right ? W - pr - 4 : pl + 2, y, "text-anchor": right ? "end" : "start", style: `fill:${col};paint-order:stroke;stroke:var(--c-bg);stroke-width:4px;stroke-linejoin:round`}, svg).textContent = t;
   el("text", {x: pl, y: H - 6}, svg).textContent = iso(days[i0]);
   el("text", {x: W - pr, y: H - 6, "text-anchor": "end"}, svg).textContent = iso(days[last]);
   // 「過去跌超過 20%」表格點了哪一次：從高點到回到前高塗一段底色（只在指數／股價模式）
@@ -988,7 +1030,16 @@ function render(box) {
     evline.classList.add("on");
   };
 
-  const summary = pe
+  const band = v => {                            // 本益比落在哪兩個倍數之間
+    const m = rv.mults; if (v <= m[0]) return `${m[0]} 倍以下`; if (v >= m[m.length - 1]) return `${m[m.length - 1]} 倍以上`;
+    for (let k = 0; k < m.length - 1; k++) if (v < m[k + 1]) return `${m[k]}～${m[k + 1]} 倍那一帶`;
+  };
+  const riverText = i => rv.peAt[i] == null ? "這天沒有本益比"
+    : `本益比 ${rv.peAt[i].toFixed(2)} 倍　<span class="nw"><span style="color:var(--c-muted2)">位置</span> ${band(rv.peAt[i])}</span>　<span class="nw"><span style="color:var(--c-muted2)">每股盈餘（近四季）</span> ${rv.eps(i).toFixed(2)}</span>`;
+  const summary = rv
+    ? `<b>${RANGE_LABEL[r]}</b>　股價 ${fmt(c[last], dg, suf)}　${riverText(last)}`
+    : river ? "這段期間沒有本益比資料。"
+    : pe
     ? `<b>${RANGE_LABEL[r]}</b>　本益比 ${c[last].toFixed(2)} 倍${estTag(last)}　<span class="nw"><span style="color:var(--c-muted2)">平均</span> ${stat.mean.toFixed(1)}</span>　<span class="nw"><span style="color:var(--c-muted2)">位置</span> ${zText(c[last])}</span>`
     : `<b>${RANGE_LABEL[r]}</b>　<span style="color:${ch.color}">${ch.text}</span>　<span style="color:var(--c-muted2)">${iso(days[i0])} → ${iso(days[last])}</span>`;
   readout.innerHTML = summary;
@@ -1003,6 +1054,7 @@ function render(box) {
     if (near) { i = near.i; showEvent(near); }
     vline.setAttribute("x1", X(i)); vline.setAttribute("x2", X(i)); vline.setAttribute("visibility", "visible");
     dot.setAttribute("cx", X(i)); dot.setAttribute("cy", Y(c[i])); dot.setAttribute("visibility", "visible");
+    if (rv) { readout.innerHTML = `<b>${iso(days[i])}</b>　股價 ${fmt(c[i], dg, suf)}　${riverText(i)}`; return; }
     if (pe) {
       readout.innerHTML = `<b>${iso(days[i])}</b>　本益比 ${c[i].toFixed(2)} 倍${estTag(i)}　<span class="nw"><span style="color:var(--c-muted2)">較期間平均</span> ${zText(c[i])}</span>`;
       return;
@@ -1040,7 +1092,7 @@ document.querySelectorAll(".chart").forEach(box => {
     box._mode = b.dataset.m;
     box.querySelectorAll(".modes button").forEach(x => x.setAttribute("aria-pressed", x === b));
     box.querySelectorAll(".legend").forEach(l => { l.hidden = l.dataset.for !== box._mode; });
-    if (box._mode === "pe" && !box._pe) {
+    if ((box._mode === "pe" || box._mode === "river") && !box._pe) {   // 河流圖也要本益比
       box.querySelector(".readout").textContent = "載入中…";
       loadSeries(box.dataset.pe).then(d => { box._pe = d; render(box); })
         .catch(() => { box.querySelector(".readout").textContent = "本益比資料載入失敗。"; });
@@ -1052,7 +1104,7 @@ document.querySelectorAll(".ddbtn").forEach(btn => btn.addEventListener("click",
   det.querySelectorAll(".ddbtn").forEach(b => b.setAttribute("aria-pressed", "false"));
   box._band = on ? {a: +btn.dataset.a, b: +btn.dataset.b, label: btn.dataset.label} : null;
   btn.setAttribute("aria-pressed", String(on));
-  if (box._mode === "pe") box.querySelector('.modes button[data-m="price"]').click();   // 本益比模式不畫，先切回指數
+  if (box._mode === "pe" || box._mode === "river") box.querySelector('.modes button[data-m="price"]').click();   // 本益比、河流圖模式不畫，先切回指數
   if (on) box.querySelector('.ranges button[data-r="MAX"]').click(); else render(box);
   if (on) box.scrollIntoView({block: "nearest"});
 }));

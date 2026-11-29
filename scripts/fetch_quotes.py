@@ -54,6 +54,8 @@ INDICATORS = {
     "smh":    ("SMH 半導體 ETF", "yahoo", "SMH"),
     "sox":    ("費城半導體指數 (SOX)", "yahoo", "^SOX"),   # 2026-11-23 加：觀察名單
     "nvda":   ("輝達 NVDA", "yahoo", "NVDA"),              # 2026-11-23 加：觀察名單
+    "tsla":   ("特斯拉 TSLA", "yahoo", "TSLA"),            # 2026-11-29 加：Robert 喜歡的公司
+    "spcx":   ("SpaceX SPCX", "yahoo", "SPCX"),            # 2026-11-29 加：2026-06-12 在那斯達克上市
     "vix":    ("VIX 恐慌指數", "yahoo", "^VIX"),
     "us10y":  ("美國 10 年期公債殖利率", "yahoo", "^TNX"),
     "tw10y":  ("台灣 10 年期公債殖利率", "tpex_bond10y", None),   # 2026-11-24 加

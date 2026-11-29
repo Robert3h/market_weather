@@ -50,6 +50,8 @@ ROWS = [
     ("smh", "半導體 ETF", "SMH", "美股", "price"),       # 2026-11-23 改名：SMH 追蹤 MVIS 半導體指數，不是費城半導體（SOX）
     ("nvda", "輝達", "NVDA", "美股", "price"),            # 2026-11-23 加：觀察名單
     ("tsm", "台積電 ADR", "TSM", "美股", "price"),
+    ("tsla", "特斯拉", "TSLA", "美股", "price"),                 # 2026-11-29 加：Robert 喜歡的公司
+    ("spcx", "SpaceX", "SPCX · 2026-06-12 上市", "美股", "price"),   # 2026-11-29 加：上市不到一年，年線、52 週高低還不完整
     ("vix", "VIX 恐慌指數", "20 以下算平靜", "風向", "point"),
     ("us10y", "美債 10 年殖利率", "US10Y", "風向", "point"),
     ("tw10y", "台債 10 年殖利率", "指標公債 · 櫃買中心 · 沒成交的日子官方沿用前一筆", "風向", "point"),   # 2026-11-24 加
@@ -870,7 +872,7 @@ def swing_fact(code, kind, s):
     else:
         how = "近一年震得最大的一天"
     return (f'<div class="fact"><h3>平常一天震多大</h3>'
-            f'<p>近一年 {len(moves)} 個交易日：一半的日子漲跌在 ±{half:.{dg}f}{unit} 以內，九成在 ±{ninety:.{dg}f}{unit} 以內；'
+            f'<p>{"近一年" if s[0][0] <= (dt.date.fromisoformat(s[-1][0]) - dt.timedelta(days=365)).isoformat() else "上市以來"} {len(moves)} 個交易日：一半的日子漲跌在 ±{half:.{dg}f}{unit} 以內，九成在 ±{ninety:.{dg}f}{unit} 以內；'
             f'最大一天 {v(big_m)}（{big_d}）。</p>'
             f'<p>最新一天（{last_d}）{v(last_m)}：{how}。</p>'
             f'<p class="note">這是過去一年的實際紀錄，不是預測；市場緊張時，會連續好幾天震得比平常大。</p></div>')
@@ -887,9 +889,10 @@ def facts_block(code, kind, s):
     lo_d, lo_v = min(win, key=lambda x: x[1])
     pos = (last_v - lo_v) / (hi_v - lo_v) * 100 if hi_v > lo_v else 50
     f = lambda v: fmt_value(code, v)
+    rng = "52 週" if s[0][0] <= cut else f"上市以來（{s[0][0]} 起）"   # 2026-11-29：SpaceX 上市不到一年
     parts = [f"""<div class="fact">
-    <h3>52 週高低</h3>
-    <div class="range" role="img" aria-label="52 週最低 {f(lo_v)}，最高 {f(hi_v)}，現在 {f(last_v)}，在區間的 {pos:.0f}% 位置">
+    <h3>{rng}高低</h3>
+    <div class="range" role="img" aria-label="{rng}最低 {f(lo_v)}，最高 {f(hi_v)}，現在 {f(last_v)}，在區間的 {pos:.0f}% 位置">
       <span class="bar"><i style="left:{pos:.1f}%"></i></span>
       <span class="lo">{f(lo_v)}<small>{lo_d}</small></span><span class="hi">{f(hi_v)}<small>{hi_d}</small></span>
     </div>

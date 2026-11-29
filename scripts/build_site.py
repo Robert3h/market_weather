@@ -701,7 +701,13 @@ def chart_block(code, kind):
                    if down else "")
         modes = ('<div class="modes" role="group" aria-label="圖表類型">'
                  f'<button type="button" data-m="price" aria-pressed="true">{"股價" if code == "2330" else "指數"}</button>'
-                 f'<button type="button" data-m="pe" aria-pressed="false">本益比{pe_flag}</button></div>\n  ')
+                 f'<button type="button" data-m="pe" aria-pressed="false">本益比{pe_flag}</button>'
+                 + ('<button type="button" data-m="river" aria-pressed="false">河流圖</button>' if code in RIVER_FOR else "")
+                 + '</div>\n  ')
+        if code in RIVER_FOR:
+            legend += ('<p class="legend" data-for="river" hidden><span>色帶＝每股盈餘（近四季）× 本益比倍數；'
+                       '越上面倍數越高（股價相對盈餘越貴），越下面越低（越便宜）。倍數依所選期間本益比的高低自動定。'
+                       '只是和過去比，不是買賣訊號。</span></p>')
         legend += (f'<p class="legend" data-for="pe" hidden><span><i style="border-color:{PE_MEAN}"></i>期間平均</span>'
                    f'<span><i style="border-color:{PE_BAND}"></i>±1 標準差</span><span>（{PE_NOTE.get(pe_code, "")}）</span>{pe_warn}</p>')
     src_attr = f' data-src="{SRC_OF.get(code, "Yahoo Finance")}"'
@@ -735,6 +741,10 @@ PE_FOR = {"2330": "2330_pe", "spx": "spx_pe"}   # 哪個指標有本益比：指
 PE_NOTE = {"2330_pe": "證交所本益比，每天",
            "spx_pe": "multpl.com，每月、過去 12 個月盈餘；最近幾個月是用預估盈餘算的估計值，之後會修正"}
 PE_MEAN, PE_BAND = "#ecebe6", "#8f8d87"  # 本益比圖：期間平均線、±1 標準差線的顏色
+# 本益比河流圖（2026-11-29 Robert：「顏色區分貴跟便宜」，先做台積電）：股價疊在「每股盈餘 × 幾倍本益比」的色帶上。
+# 每股盈餘＝股價 ÷ 證交所本益比（近四季）。只放每天都有本益比、而且和股價同一個來源的（標普本益比是每月估計，不適用）
+RIVER_FOR = {"2330"}
+RIVER_COLORS = ["#4f7fd6", "#4fa3b5", "#9a9a86", "#d9a54a", "#d9774a"]   # 低倍數→高倍數：冷藍→暖橘（避開紅綠，紅綠留給漲跌）
 RANGES = [("5D", "5天"), ("1M", "1月"), ("3M", "3月"), ("6M", "6月"), ("YTD", "今年"),
           ("1Y", "1年"), ("3Y", "3年"), ("5Y", "5年"), ("MAX", "最長")]
 
@@ -1058,12 +1068,38 @@ function el(tag, attrs, parent) {
   return e;
 }
 
+// 河流圖（2026-11-29）：每天對上當天（或前幾天內最近一天）的本益比 → 每股盈餘＝股價 ÷ 本益比；
+// 倍數＝所選期間本益比最低到最高，切成大約 5 帶、取整數好讀的間隔（例 10、15、20、25、30 倍）
+function riverPrep(pe, days, c, i0, last) {
+  const pd = pe.days, pc = pe.c, peAt = new Array(last + 1).fill(null);
+  let j = 0;
+  for (let i = 0; i <= last; i++) {
+    while (j + 1 < pd.length && pd[j + 1] <= days[i]) j++;
+    if (pd[j] <= days[i] && days[i] - pd[j] <= 10 && pc[j] > 0) peAt[i] = pc[j];   // 虧損（本益比是空的或 0）就不畫
+  }
+  while (i0 < last && peAt[i0] == null) i0++;
+  let lo = Infinity, hi = -Infinity;
+  for (let i = i0; i <= last; i++) if (peAt[i] != null) { lo = Math.min(lo, peAt[i]); hi = Math.max(hi, peAt[i]); }
+  if (!isFinite(lo)) return null;
+  const raw = Math.max((hi - lo) / 5, 0.5), p = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map(k => k * p).find(s => s >= raw - 1e-9);
+  const mults = [];
+  // 最低從一個間隔開始，不畫「0 倍」；最多 12 條線，保證一定會停
+  for (let m = Math.max(Math.floor(lo / step) * step, step); mults.length < 12; m += step) { mults.push(+m.toFixed(2)); if (m >= hi - 1e-9) break; }
+  if (mults.length < 2) mults.push(+(mults[0] + step).toFixed(2));
+  return {i0, peAt, mults, eps: i => peAt[i] == null ? null : c[i] / peAt[i]};
+}
+
 function render(box) {
   const pe = box._mode === "pe";                 // 「本益比」模式：畫本益比＋期間平均 ±1 標準差
-  const data = pe ? box._pe : box._data; if (!data) return;
+  const river = box._mode === "river";           // 「河流圖」模式：股價＋每股盈餘 × 倍數的色帶（2026-11-29）
+  const data = pe ? box._pe : box._data; if (!data || (river && !box._pe)) return;
   const kind = pe ? "pe" : box.dataset.kind, dg = pe ? 2 : +box.dataset.dg, suf = pe ? "" : (box.dataset.suf || "");
   const r = box._range, days = data.days, c = data.c, n = days.length;
-  const i0 = pe && data.monthly && (r === "5D" || r === "1M") ? Math.max(0, n - 2) : startIndex(days, r), last = n - 1;   // 每月資料：期間太短時至少畫最近兩個月
+  let i0 = pe && data.monthly && (r === "5D" || r === "1M") ? Math.max(0, n - 2) : startIndex(days, r);   // 每月資料：期間太短時至少畫最近兩個月
+  const last = n - 1;
+  const rv = river ? riverPrep(box._pe, days, c, i0, last) : null;
+  if (rv) i0 = rv.i0;
   const estTag = i => pe && data.est != null && days[i] >= data.est ? '<span style="color:#e0a95a">（估計）</span>' : "";
   let stat = null;
   if (pe) {                                      // 平均和標準差用所選期間的每一天算（選 3 年＝3 年平均）
@@ -1077,19 +1113,20 @@ function render(box) {
   const W = Math.max(plot.clientWidth, 280), H = 230, pl = 4, pr = 58, pt = 10, pb = 34;   // 圖和日期之間留一條放事件三角形
   const pts = sample(i0, n, c, Math.min(800, W * 2));
   // 移動平均線（只有價格類）：季線 60 日、年線 240 日，用完整歷史算，所以期間短也畫得出來
-  const mas = kind === "price" ? MA_LINES.map(m => ({...m, v: data["ma" + m.n] || (data["ma" + m.n] = sma(c, m.n))})) : [];
+  const mas = kind === "price" && !river ? MA_LINES.map(m => ({...m, v: data["ma" + m.n] || (data["ma" + m.n] = sma(c, m.n))})) : [];
   let lo = Infinity, hi = -Infinity;
   for (const i of pts) {
     if (c[i] < lo) lo = c[i]; if (c[i] > hi) hi = c[i];
     for (const m of mas) { const v = m.v[i]; if (v != null) { if (v < lo) lo = v; if (v > hi) hi = v; } }
   }
   if (stat) { lo = Math.min(lo, stat.mean - stat.sd); hi = Math.max(hi, stat.mean + stat.sd); }
+  if (rv) for (const i of pts) { const e = rv.eps(i); if (e != null) { lo = Math.min(lo, e * rv.mults[0]); hi = Math.max(hi, e * rv.mults[rv.mults.length - 1]); } }
   if (lo === hi) { lo -= 1; hi += 1; }
   const span = Math.max(last - i0, 1);
   const X = i => pl + (i - i0) / span * (W - pl - pr);
   const Y = v => pt + (1 - (v - lo) / (hi - lo)) * (H - pt - pb);
   const ch = change(c[i0], c[last], kind, dg);
-  const color = kind === "price" ? ch.color : NEUTRAL;
+  const color = river ? "#ecebe6" : kind === "price" ? ch.color : NEUTRAL;   // 河流圖的股價線用白色，紅綠留給漲跌、不和色帶搶
 
   const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img",
     "aria-label": `${RANGE_LABEL[r]}走勢：${iso(days[i0])} 到 ${iso(days[last])}，${ch.text}`});
@@ -1107,6 +1144,20 @@ function render(box) {
       el("line", {x1: pl, x2: W - pr, y1: Y(v), y2: Y(v), stroke: col, "stroke-dasharray": "5 4", "stroke-width": 1.1}, svg);
       peLabels.push([Y(v) - 4, col, `${label} ${v.toFixed(1)}`]);   // 標籤等曲線畫完再放，才不會被蓋住
     }
+  } else if (rv) {                               // 色帶：相鄰兩個倍數之間塗一塊，右邊標「N 倍」
+    const rp = pts.filter(i => rv.eps(i) != null), nb = rv.mults.length - 1;
+    const line = m => rp.map(i => X(i).toFixed(1) + "," + Y(rv.eps(i) * m).toFixed(1));
+    for (let k = 0; k < nb; k++) {
+      const col = RIVER_COLORS[Math.round(nb > 1 ? k / (nb - 1) * (RIVER_COLORS.length - 1) : 2)];
+      el("polygon", {points: line(rv.mults[k]).concat(line(rv.mults[k + 1]).reverse()).join(" "), fill: col, "fill-opacity": 0.34, stroke: "none"}, svg);
+    }
+    const eL = rv.eps(rp[rp.length - 1]);
+    let prevY = Infinity;
+    for (const m of rv.mults) {
+      el("polyline", {points: line(m).join(" "), fill: "none", stroke: "#8f8d87", "stroke-width": 0.6, "stroke-opacity": 0.7}, svg);
+      const y = Y(eL * m);
+      if (prevY - y >= 12) { peLabels.push([y + 4, "#c9c7c0", `${m} 倍`, true]); prevY = y; }
+    }
   } else {
     el("line", {x1: pl, x2: W - pr, y1: Y(c[i0]), y2: Y(c[i0]), stroke: "#5a5d64", "stroke-dasharray": "3 4"}, svg);
   }
@@ -1117,8 +1168,8 @@ function render(box) {
   }
   el("polyline", {points: pts.map(i => X(i).toFixed(1) + "," + Y(c[i]).toFixed(1)).join(" "),
     fill: "none", stroke: color, "stroke-width": 1.6, "stroke-linejoin": "round"}, svg);
-  for (const [y, col, t] of peLabels)
-    el("text", {x: pl + 2, y, style: `fill:${col};paint-order:stroke;stroke:#14161a;stroke-width:4px;stroke-linejoin:round`}, svg).textContent = t;
+  for (const [y, col, t, right] of peLabels)
+    el("text", {x: right ? W - pr - 4 : pl + 2, y, "text-anchor": right ? "end" : "start", style: `fill:${col};paint-order:stroke;stroke:#14161a;stroke-width:4px;stroke-linejoin:round`}, svg).textContent = t;
   el("text", {x: pl, y: H - 6}, svg).textContent = iso(days[i0]);
   el("text", {x: W - pr, y: H - 6, "text-anchor": "end"}, svg).textContent = iso(days[last]);
   // 「過去跌超過 20%」表格點了哪一次：從高點到回到前高塗一段底色（只在指數／股價模式）
@@ -1154,7 +1205,16 @@ function render(box) {
     evline.classList.add("on");
   };
 
-  const summary = pe
+  const band = v => {                            // 本益比落在哪兩個倍數之間
+    const m = rv.mults; if (v <= m[0]) return `${m[0]} 倍以下`; if (v >= m[m.length - 1]) return `${m[m.length - 1]} 倍以上`;
+    for (let k = 0; k < m.length - 1; k++) if (v < m[k + 1]) return `${m[k]}～${m[k + 1]} 倍那一帶`;
+  };
+  const riverText = i => rv.peAt[i] == null ? "這天沒有本益比"
+    : `本益比 ${rv.peAt[i].toFixed(2)} 倍　<span class="nw"><span style="color:#8f8d87">位置</span> ${band(rv.peAt[i])}</span>　<span class="nw"><span style="color:#8f8d87">每股盈餘（近四季）</span> ${rv.eps(i).toFixed(2)}</span>`;
+  const summary = rv
+    ? `<b>${RANGE_LABEL[r]}</b>　股價 ${fmt(c[last], dg, suf)}　${riverText(last)}`
+    : river ? "這段期間沒有本益比資料。"
+    : pe
     ? `<b>${RANGE_LABEL[r]}</b>　本益比 ${c[last].toFixed(2)} 倍${estTag(last)}　<span class="nw"><span style="color:#8f8d87">平均</span> ${stat.mean.toFixed(1)}</span>　<span class="nw"><span style="color:#8f8d87">位置</span> ${zText(c[last])}</span>`
     : `<b>${RANGE_LABEL[r]}</b>　<span style="color:${ch.color}">${ch.text}</span>　<span style="color:#8f8d87">${iso(days[i0])} → ${iso(days[last])}</span>`;
   readout.innerHTML = summary;
@@ -1169,6 +1229,7 @@ function render(box) {
     if (near) { i = near.i; showEvent(near); }
     vline.setAttribute("x1", X(i)); vline.setAttribute("x2", X(i)); vline.setAttribute("visibility", "visible");
     dot.setAttribute("cx", X(i)); dot.setAttribute("cy", Y(c[i])); dot.setAttribute("visibility", "visible");
+    if (rv) { readout.innerHTML = `<b>${iso(days[i])}</b>　股價 ${fmt(c[i], dg, suf)}　${riverText(i)}`; return; }
     if (pe) {
       readout.innerHTML = `<b>${iso(days[i])}</b>　本益比 ${c[i].toFixed(2)} 倍${estTag(i)}　<span class="nw"><span style="color:#8f8d87">較期間平均</span> ${zText(c[i])}</span>`;
       return;
@@ -1206,7 +1267,7 @@ document.querySelectorAll(".chart").forEach(box => {
     box._mode = b.dataset.m;
     box.querySelectorAll(".modes button").forEach(x => x.setAttribute("aria-pressed", x === b));
     box.querySelectorAll(".legend").forEach(l => { l.hidden = l.dataset.for !== box._mode; });
-    if (box._mode === "pe" && !box._pe) {
+    if ((box._mode === "pe" || box._mode === "river") && !box._pe) {   // 河流圖也要本益比
       box.querySelector(".readout").textContent = "載入中…";
       loadSeries(box.dataset.pe).then(d => { box._pe = d; render(box); })
         .catch(() => { box.querySelector(".readout").textContent = "本益比資料載入失敗。"; });
@@ -1218,7 +1279,7 @@ document.querySelectorAll(".ddbtn").forEach(btn => btn.addEventListener("click",
   det.querySelectorAll(".ddbtn").forEach(b => b.setAttribute("aria-pressed", "false"));
   box._band = on ? {a: +btn.dataset.a, b: +btn.dataset.b, label: btn.dataset.label} : null;
   btn.setAttribute("aria-pressed", String(on));
-  if (box._mode === "pe") box.querySelector('.modes button[data-m="price"]').click();   // 本益比模式不畫，先切回指數
+  if (box._mode === "pe" || box._mode === "river") box.querySelector('.modes button[data-m="price"]').click();   // 本益比、河流圖模式不畫，先切回指數
   if (on) box.querySelector('.ranges button[data-r="MAX"]').click(); else render(box);
   if (on) box.scrollIntoView({block: "nearest"});
 }));
@@ -2364,6 +2425,7 @@ tr.inside td{{white-space:normal;font-size:12px;line-height:1.6;color:#8f8d87;pa
 const UP="{UP}", DN="{DN}", NEUTRAL="#c9c7c0";
 const MA_LINES = {ma_js};
 const PE_MEAN = "{PE_MEAN}", PE_BAND = "{PE_BAND}";
+const RIVER_COLORS = {json.dumps(RIVER_COLORS)};
 const NDC_COLORS = {json.dumps([c for _, c, _ in NDC_LIGHTS])}, NDC_NAMES = {json.dumps([n for n, _, _ in NDC_LIGHTS], ensure_ascii=False)};
 const NDC_LEAD = "{NDC_LEAD}", NDC_COIN = "{NDC_COIN}";
 const EVENTS = {events_js}, EV_COLOR = "#8f8d87";

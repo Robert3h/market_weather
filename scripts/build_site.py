@@ -22,7 +22,7 @@ OUT = ROOT / "website" / "index.html"
 SERIES_DIR = ROOT / "website" / "series"   # 每個指標的完整歷史，點開時才載入
 
 SPARK_DAYS = 63      # 小走勢圖：約 3 個月的交易日
-CALENDAR_DAYS = 30   # 天氣日曆格數
+CALENDAR_WEEKS = 6   # 天氣日曆：最近幾週（一列一週，一～五；2026-11-30 從「30 格、一列 10 格」改）
 HISTORY_DAYS = 400   # 晴雨只算最近這麼多個台股交易日（日曆、連續天數夠用）
 TPE = dt.timezone(dt.timedelta(hours=8))   # 一律用台灣時間（GitHub Actions 的機器是 UTC）
 YIELDS = ("us10y", "tw10y")   # 殖利率：顯示成 %，漲跌用「個百分點」（2026-11-24 加台債）
@@ -2168,7 +2168,10 @@ def build():
     built = dt.datetime.now(TPE).strftime("%Y-%m-%d %H:%M")
 
     # 天氣日曆
-    cal = hist[-CALENDAR_DAYS:]
+    # 2026-11-30 Robert：一列＝一週（一～五），看得出每一週的變化；休市的日子留空格
+    last_day = dt.date.fromisoformat(hist[-1]["date"])
+    cal_start = last_day - dt.timedelta(days=last_day.weekday() + 7 * (CALENDAR_WEEKS - 1))
+    cal = [d for d in hist if dt.date.fromisoformat(d["date"]) >= cal_start]
     counts = {k: sum(1 for d in cal if d["w"] == k) for k in "晴陰雨"}
     ct = {k: sum(1 for d in cal if d["wt"] == k) for k in "晴陰雨"}   # 台股（上半）
     cu = {k: sum(1 for d in cal if d["wu"] == k) for k in "晴陰雨"}   # 美股（下半）
@@ -2186,8 +2189,15 @@ def build():
         c = WEATHER[k]["color"]
         return f'<span class="ch" style="background:{tint(c, 0.16 if k == "陰" else 0.28)};color:{c}">{CAL_ICONS[k]}</span>'
 
-    side = '<span class="calside" aria-hidden="true"><span>台</span><span>美</span></span>'
-    cells = "".join((side if i % 10 == 0 else "") + cal_cell(i, d) for i, d in enumerate(cal))
+    by_date = {d["date"]: (i, d) for i, d in enumerate(cal)}
+    cells = '<span aria-hidden="true"></span>' + "".join(f'<span class="calwd" aria-hidden="true">{w}</span>' for w in "一二三四五")
+    for wk in range(CALENDAR_WEEKS):   # 不能叫 w：w 是今天的天氣，後面還要用
+        mon = cal_start + dt.timedelta(days=7 * wk)
+        cells += (f'<span class="calside" aria-hidden="true"><small>{mon.month}/{mon.day}</small>'
+                  '<span class="tu"><span>台</span><span>美</span></span></span>')
+        for k in range(5):
+            day = (mon + dt.timedelta(days=k)).isoformat()
+            cells += cal_cell(*by_date[day]) if day in by_date else '<span class="cell-off" aria-hidden="true"></span>'
 
     # 值得注意
     notes = notable(series_map)
@@ -2314,11 +2324,14 @@ main{{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:22px}}
 .block p{{margin:0;font-size:15px;line-height:1.6}}
 h2{{margin:0;font-size:13px;font-weight:600;color:#a7a59e;letter-spacing:.06em}}
 .calhead{{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:#8f8d87}}
-.cal{{display:grid;grid-template-columns:14px repeat(10,minmax(0,1fr));gap:4px;margin-top:4px}}
-.cell{{aspect-ratio:3/4;border-radius:4px;border:0;padding:0;cursor:pointer;min-width:24px;background:none;display:flex;flex-direction:column;gap:2px}}
+.cal{{display:grid;grid-template-columns:52px repeat(5,minmax(0,1fr));gap:4px;margin-top:4px;max-width:440px}}
+.calwd{{font-size:12px;color:#8f8d87;text-align:center}}
+.cell-off{{border:1px dashed #262930;border-radius:4px}}
+.calside small{{font-size:12px;color:#8f8d87;flex:1;text-align:left;align-self:center}}.calside .tu{{display:flex;flex-direction:column;justify-content:space-around}}
+.cell{{aspect-ratio:5/4;border-radius:4px;border:0;padding:0;cursor:pointer;min-width:24px;background:none;display:flex;flex-direction:column;gap:2px}}
 .ch{{flex:1;display:grid;place-items:center;border-radius:3px;min-height:0}}
-.ci{{width:78%;max-width:20px;height:auto;stroke-width:7}}
-.calside{{display:flex;flex-direction:column;justify-content:space-around;font-size:12px;color:#8f8d87;text-align:center}}
+.ci{{width:60%;max-width:26px;height:auto;stroke-width:7}}
+.calside{{display:flex;gap:4px;font-size:12px;color:#8f8d87;text-align:center}}
 .cell:hover,.cell:focus-visible{{outline:2px solid #d97757;outline-offset:1px}}
 .calhead span{{text-align:right;line-height:1.5}}
 .calwrap{{position:relative}}

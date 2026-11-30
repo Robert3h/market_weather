@@ -1,0 +1,31 @@
+name: 每天寄信
+
+# 每天早上把「股市晴雨表」首頁寄給訂閱名單（2026-11-30）。
+# 時間用 UTC：00:07 UTC＝台灣 08:07，週二～週六（前一晚有美股收盤；週一早上沒有新的美股）。
+# 避開整點最擠的時段；GitHub 排程常會晚幾分鐘到半小時。
+# 寄件帳號、密碼、收件名單都放在 repo 的 Secrets（Settings → Secrets and variables → Actions），程式裡沒有。
+on:
+  schedule:
+    - cron: "7 0 * * 2-6"
+  workflow_dispatch:           # 在 GitHub 網頁 Actions 頁籤可以手動按「Run workflow」試寄
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mail
+  cancel-in-progress: false
+
+jobs:
+  mail:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 用網站最新的摘要和首頁寄信
+        env:
+          MAIL_USER: ${{ secrets.MAIL_USER }}
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+          MAIL_LIST: ${{ secrets.MAIL_LIST }}
+        run: python3 -I scripts/send_mail.py

@@ -1942,6 +1942,10 @@ PALETTE = {   # 深色色碼: (變數名稱, 淺色色碼)
 }
 THEME_CSS = (":root{color-scheme:dark;" + "".join(f"--c-{n}:{d};" for d, (n, _) in PALETTE.items()) + "}"
              ':root[data-theme="light"]{color-scheme:light;' + "".join(f"--c-{n}:{l};" for _, (n, l) in PALETTE.items()) + "}"
+             # 列印／存成 PDF（2026-11-30，每天寄信的附件）：一律用淺色印在白紙上，磚塊底色照印；按鈕類不印
+             '@media print{:root,:root[data-theme="light"]{color-scheme:light;' + "".join(f"--c-{n}:{l};" for _, (n, l) in PALETTE.items()) + "}"
+             "*{-webkit-print-color-adjust:exact;print-color-adjust:exact}"
+             ".to-top,.xp,.theme-toggle,.updn{display:none!important}}"
              ".theme-toggle{font:inherit;font-size:13px;color:var(--c-muted);background:transparent;border:1px solid var(--c-rule3);"
              "border-radius:6px;padding:0 10px;min-height:32px;margin-left:8px;cursor:pointer;white-space:nowrap;flex:none}"
              # 漲跌顏色切換（2026-11-27 Robert）：預設紅漲綠跌（台灣），data-updn="us" 時綠漲紅跌（美國）；晴雨日曆配色不變
@@ -2536,6 +2540,11 @@ const CMP_META = {cmp_meta}, CMP_COLORS = {json.dumps(CMP_COLORS)}, CMP_DEFAULT 
 """
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(themed(page), encoding="utf-8")
+    # 每天寄信用的摘要（2026-11-30，scripts/send_mail.py 讀）：只有公開行情，和首頁寫的一樣
+    summary = {"weather": w, "reason": reason_text(today) + streak_txt, "tw_date": today["date"], "us_date": today["us_date"],
+               "tw": round(today["tw"], 2), "spx": round(today["spx"], 2), "vix": round(today["vix"], 2),
+               "notes": notes, "built": built}
+    (OUT.parent / "today.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"已產生 {OUT.relative_to(ROOT)}：今天 {w}（台股 {today['date']}、美股 {today['us_date']}），"
           f"值得注意 {len(notes)} 則，日曆 晴{counts['晴']} 陰{counts['陰']} 雨{counts['雨']}")
 

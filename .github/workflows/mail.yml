@@ -23,6 +23,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # GitHub 的 Ubuntu 機器沒有中文字型，PDF 的中文會變成方框（2026-11-30 第一次試寄就是這樣）
+      - name: 安裝中文字型
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+
       - name: 用網站最新的摘要和首頁寄信
         env:
           MAIL_USER: ${{ secrets.MAIL_USER }}

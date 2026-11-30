@@ -1945,7 +1945,7 @@ THEME_CSS = (":root{color-scheme:dark;" + "".join(f"--c-{n}:{d};" for d, (n, _) 
              # 列印／存成 PDF（2026-11-30，每天寄信的附件）：一律用淺色印在白紙上，磚塊底色照印；按鈕類不印
              '@media print{:root,:root[data-theme="light"]{color-scheme:light;' + "".join(f"--c-{n}:{l};" for _, (n, l) in PALETTE.items()) + "}"
              "*{-webkit-print-color-adjust:exact;print-color-adjust:exact}"
-             ".to-top,.xp,.theme-toggle,.updn{display:none!important}}"
+             ".to-top,.xp,.theme-toggle,.updn,.scroll-line,.scroll-plane{display:none!important}}"
              ".theme-toggle{font:inherit;font-size:13px;color:var(--c-muted);background:transparent;border:1px solid var(--c-rule3);"
              "border-radius:6px;padding:0 10px;min-height:32px;margin-left:8px;cursor:pointer;white-space:nowrap;flex:none}"
              # 漲跌顏色切換（2026-11-27 Robert）：預設紅漲綠跌（台灣），data-updn="us" 時綠漲紅跌（美國）；晴雨日曆配色不變

@@ -19,7 +19,7 @@ concurrency:
 jobs:
   mail:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -27,7 +27,18 @@ jobs:
       - name: 安裝中文字型
         run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
 
-      - name: 用網站最新的摘要和首頁寄信
+      # 寄信前自己先抓一次行情、重建網頁（2026-11-30 Robert：「先做寄信前自動更新資料」）。
+      # 原因：「每日更新」的排程常晚很久（11/30 15:17 那次晚了 1.5 小時以上），美股 06:47／07:47 的更新萬一晚到 08:07 之後，
+      # 信就會是前一天的資料。這裡只在這台機器上更新、拿來寄信，不 commit、不部署（那是「每日更新」的工作）。
+      # 抓不到的指標沿用 repo 裡現成的資料（fetch_quotes 抓失敗不會覆蓋舊資料），所以這一步失敗也照樣寄。
+      - name: 先抓最新行情（不 commit）
+        continue-on-error: true
+        run: python3 -I scripts/fetch_quotes.py --where "GitHub Actions"
+
+      - name: 用最新資料重建網頁
+        run: python3 -I scripts/build_site.py
+
+      - name: 用剛建好的摘要和首頁寄信
         env:
           MAIL_USER: ${{ secrets.MAIL_USER }}
           MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}

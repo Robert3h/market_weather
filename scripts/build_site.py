@@ -2019,7 +2019,8 @@ THEME_CSS = (":root{color-scheme:dark;" + "".join(f"--c-{n}:{d};" for d, (n, _) 
              ".to-top,.xp,.theme-toggle,.updn,.scroll-line,.scroll-plane{display:none!important}}"
              ".theme-toggle{font:inherit;font-size:13px;color:var(--c-muted);background:transparent;border:1px solid var(--c-rule3);"
              "border-radius:6px;padding:0 10px;min-height:32px;margin-left:8px;cursor:pointer;white-space:nowrap;flex:none}"
-             # 漲跌顏色切換（2026-11-27 Robert）：預設紅漲綠跌（台灣），data-updn="us" 時綠漲紅跌（美國）；晴雨日曆配色不變
+             # 漲跌顏色切換（2026-11-27 Robert）：CSS 本身是紅漲綠跌（台灣），data-updn="us" 時綠漲紅跌（美國）；
+             # 2026-12-01 起頁首腳本預設加上 data-updn="us"（見 THEME_HEAD），選「台股」才紅漲綠跌；晴雨日曆配色不變
              ':root[data-updn="us"]{--c-up:#3fb27f;--c-down:#ef6a5f}'
              ':root[data-theme="light"][data-updn="us"]{--c-up:#18794e;--c-down:#c5302a}'
              ".theme-toggle:hover{color:var(--c-accent);border-color:var(--c-accent)}"
@@ -2114,7 +2115,10 @@ THEME_CSS = (":root{color-scheme:dark;" + "".join(f"--c-{n}:{d};" for d, (n, _) 
              "@media (max-width:480px){.theme-toggle{order:2;margin-left:auto;min-height:30px}.site-header nav{order:3}}")
 THEME_HEAD = ("<script>/* 畫面出現前套用上次選的主題和漲跌顏色，避免閃一下 */try{if(localStorage.getItem('theme')==='light')"
               "document.documentElement.setAttribute('data-theme','light');"
-              "if(localStorage.getItem('updn')==='us')document.documentElement.setAttribute('data-updn','us');}catch(e){}</script>")
+              # 2026-12-01 Robert：預設改成綠漲紅跌（美股）——「紅色代表危險」比較直觀；只有選過「台股」的人才是紅漲綠跌。
+              # 記憶換新名字 updn2：舊的 updn 裡可能存著以前點過的 tw，不換的話這些人看不到新預設
+              "if(localStorage.getItem('updn2')!=='tw')document.documentElement.setAttribute('data-updn','us');}catch(e){"
+              "document.documentElement.setAttribute('data-updn','us');}</script>")
 THEME_JS = """<script>
 (function(){
   const root=document.documentElement, b=document.querySelector('.theme-toggle'); if(!b) return;
@@ -2177,7 +2181,7 @@ THEME_JS = """<script>
   };
   g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ const us=b.dataset.v==='us';
     if(us) root.setAttribute('data-updn','us'); else root.removeAttribute('data-updn');
-    try{ localStorage.setItem('updn',us?'us':'tw'); }catch(e){} paintU(); }));
+    try{ localStorage.setItem('updn2',us?'us':'tw'); }catch(e){} paintU(); }));
   paintU();
 })();
 </script>"""

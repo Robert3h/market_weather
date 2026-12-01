@@ -127,6 +127,7 @@ def main():
     if tree == git("rev-parse", f"{parent}^{{tree}}"):
         print("和 GitHub 上一模一樣，不用推。")
         git("update-ref", "refs/heads/public", parent)
+        rebuild_local()
         return
 
     files = git("ls-tree", "-r", "--name-only", tree).splitlines()
@@ -138,6 +139,17 @@ def main():
     print(git("diff", "--stat=100", parent, commit))
     print(f"\nGitHub 上公開的檔案共 {len(files)} 個，最上層：{sorted({f.split('/')[0] for f in files})}")
     print("確認後推送：git -c http.sslBackend=schannel push origin")
+    rebuild_local()
+
+
+def rebuild_local():
+    """同步會把本機網頁換成 GitHub 上「這次改版之前」建的舊版（新版要推上去才會重建），
+    預覽台就看不到剛做好的版面（2026-11-29、12-01 都發生過）。所以最後用本機的程式和剛同步的資料重建一次。
+    只改工作目錄、不 commit；public commit 在上面已經做好，不受影響。"""
+    r = subprocess.run([sys.executable, "-I", str(ROOT / "scripts" / "build_site.py")], cwd=ROOT,
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    print("\n已在本機重建網頁（預覽台看得到最新版面）。" if r.returncode == 0
+          else f"\n⚠ 本機重建網頁失敗，預覽台可能是舊版：\n{r.stderr[-800:]}")
 
 
 if __name__ == "__main__":

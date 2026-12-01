@@ -63,6 +63,19 @@ ROWS = [
 ]
 SOURCES_TEXT = "證交所（台股）、櫃買中心（櫃買指數、台債 10 年）、期交所（台指期夜盤）、Yahoo Finance（美股、VIX、美債、匯率、黃金、比特幣）、國發會（景氣燈號，政府資料開放平台）"
 
+# 指標旁的小國旗（2026-12-01 Robert：「標記一下是屬於台股還是美股」）：圖和右上角漲跌顏色切換的國旗同一組
+FLAG_SVG = {"tw": ("台灣", '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#e8112d"/><rect width="15" height="10" fill="#0a2a8c"/><polygon points="7.50,1.40 8.06,2.92 9.30,1.88 9.02,3.48 10.62,3.20 9.58,4.44 11.10,5.00 9.58,5.56 10.62,6.80 9.02,6.52 9.30,8.12 8.06,7.08 7.50,8.60 6.94,7.08 5.70,8.12 5.98,6.52 4.38,6.80 5.42,5.56 3.90,5.00 5.42,4.44 4.38,3.20 5.98,3.48 5.70,1.88 6.94,2.92" fill="#fff"/><circle cx="7.5" cy="5" r="2.05" fill="#0a2a8c"/><circle cx="7.5" cy="5" r="1.75" fill="#fff"/></svg>'),
+            "us": ("美國", '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="0.000" width="30" height="1.538" fill="#b31942"/><rect y="3.077" width="30" height="1.538" fill="#b31942"/><rect y="6.154" width="30" height="1.538" fill="#b31942"/><rect y="9.231" width="30" height="1.538" fill="#b31942"/><rect y="12.308" width="30" height="1.538" fill="#b31942"/><rect y="15.385" width="30" height="1.538" fill="#b31942"/><rect y="18.462" width="30" height="1.538" fill="#b31942"/><rect width="12" height="10.769" fill="#0a3161"/><circle cx="1.4" cy="1.30" r=".45" fill="#fff"/><circle cx="3.8" cy="1.30" r=".45" fill="#fff"/><circle cx="6.2" cy="1.30" r=".45" fill="#fff"/><circle cx="8.6" cy="1.30" r=".45" fill="#fff"/><circle cx="11.0" cy="1.30" r=".45" fill="#fff"/><circle cx="2.6" cy="3.05" r=".45" fill="#fff"/><circle cx="5.0" cy="3.05" r=".45" fill="#fff"/><circle cx="7.4" cy="3.05" r=".45" fill="#fff"/><circle cx="9.8" cy="3.05" r=".45" fill="#fff"/><circle cx="1.4" cy="4.80" r=".45" fill="#fff"/><circle cx="3.8" cy="4.80" r=".45" fill="#fff"/><circle cx="6.2" cy="4.80" r=".45" fill="#fff"/><circle cx="8.6" cy="4.80" r=".45" fill="#fff"/><circle cx="11.0" cy="4.80" r=".45" fill="#fff"/><circle cx="2.6" cy="6.55" r=".45" fill="#fff"/><circle cx="5.0" cy="6.55" r=".45" fill="#fff"/><circle cx="7.4" cy="6.55" r=".45" fill="#fff"/><circle cx="9.8" cy="6.55" r=".45" fill="#fff"/><circle cx="1.4" cy="8.30" r=".45" fill="#fff"/><circle cx="3.8" cy="8.30" r=".45" fill="#fff"/><circle cx="6.2" cy="8.30" r=".45" fill="#fff"/><circle cx="8.6" cy="8.30" r=".45" fill="#fff"/><circle cx="11.0" cy="8.30" r=".45" fill="#fff"/><circle cx="2.6" cy="10.05" r=".45" fill="#fff"/><circle cx="5.0" cy="10.05" r=".45" fill="#fff"/><circle cx="7.4" cy="10.05" r=".45" fill="#fff"/><circle cx="9.8" cy="10.05" r=".45" fill="#fff"/></svg>')}
+COUNTRY = {**dict.fromkeys(["taiex", "otc", "txn", "2330", "tw10y", "ndc"], "tw"),
+           **dict.fromkeys(["spx", "dji", "ixic", "qqq", "sox", "smh", "nvda", "tsm", "tsla", "spcx", "vix", "vixts", "us10y"], "us"),
+           "usdtwd": "us tw"}   # 黃金、比特幣是全球市場，不放
+
+
+def flags(code):
+    f = "".join(f'<span class="mf" role="img" aria-label="{FLAG_SVG[c][0]}" title="{FLAG_SVG[c][0]}">{FLAG_SVG[c][1]}</span>'
+                for c in COUNTRY.get(code, "").split())
+    return f'<span class="mfs">{f}</span>' if f else ""
+
 # 國發會景氣對策信號：燈號 → (顏色, 分數範圍)。顏色從冷到熱，和國發會圖一樣藍→綠→紅
 NDC_LIGHTS = [("藍", "#3d6fd1", "9–16"), ("黃藍", "#8fb8e8", "17–22"), ("綠", "#3fb380", "23–31"),
               ("黃紅", "#f0a03c", "32–37"), ("紅", "#e5484d", "38–45")]
@@ -273,7 +286,7 @@ def ndc_row(rows):
     legend = "".join(f'<span><i class="sw" style="background:{c}"></i>{n} {rg}</span>' for n, c, rg in NDC_LIGHTS)
     return f"""<details id="i-ndc">
   <summary class="row">
-    <span class="name">景氣燈號<small>國發會 · {int(ym[:4])} 年 {int(ym[5:])} 月</small></span>
+    <span class="name"><span class="nm">景氣燈號{flags("ndc")}</span><small>國發會 · {int(ym[:4])} 年 {int(ym[5:])} 月</small></span>
     <span class="value">{score} 分</span>
     <span class="chg"><span style="color:{color}">● {light}燈</span><small class="sub">{diff_txt}</small></span>
     <svg class="spark" viewBox="0 0 84 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="{spark}" stroke="{color}" stroke-width="1.4" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
@@ -399,7 +412,7 @@ def compare_block(has_ndc):
     """「比較」：勾選最多 5 個指標放在一起看。上下排＝各自刻度、同一條時間軸；疊在一起＝同一起點的漲跌 %。
     has_ndc：有國發會景氣燈號資料時，多一個「景氣燈號」可以勾（每月資料，畫成階梯線）。"""
     items = [(code, name) for code, name, *_ in ROWS] + ([("ndc", "景氣燈號（每月）")] if has_ndc else [])
-    chips = "".join(f'<button type="button" data-c="{code}" aria-pressed="false">{name}</button>'
+    chips = "".join(f'<button type="button" data-c="{code}" aria-pressed="false">{name}{flags(code)}</button>'
                     for code, name in items)
     buttons = "".join(
         f'<button type="button" data-r="{r}" aria-pressed="{str(r == "1Y").lower()}">{label}</button>'
@@ -1249,10 +1262,59 @@ function render(box) {
     readout.innerHTML = `<b>${iso(days[i])}</b>　${fmt(c[i], dg, suf)}　<span style="color:#8f8d87">較起點</span> <span style="color:${ci.color}">${ci.text}</span>${extra}`;
   };
   const hide = () => { vline.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); readout.innerHTML = summary; };
-  svg.addEventListener("pointermove", show);
-  svg.addEventListener("pointerdown", show);
-  svg.addEventListener("pointerleave", hide);
-  svg.addEventListener("pointercancel", hide);
+
+  // 區間量測（2026-12-01 Robert：「選取一個區間時，自動算出這個區間的變化」）：
+  // 滑鼠按住拖曳、手指左右滑，量起訖漲跌、經過幾天、這段期間最大回檔；放開後結果留著，再點一下清掉。
+  // 本益比、河流圖模式不量（那兩種看的是倍數位置，不是漲跌）。
+  const measurable = !pe && !rv;
+  const selRect = el("rect", {y: pt, height: H - pt - pb, fill: "#8f8d87", "fill-opacity": 0.16, visibility: "hidden"}, svg);
+  const selLine = el("line", {y1: pt, y2: H - pb, stroke: "#8f8d87", visibility: "hidden"}, svg);
+  const dot2 = el("circle", {r: 4, fill: color, stroke: "#14161a", "stroke-width": 2, visibility: "hidden"}, svg);
+  const unit = box.dataset.code === "btc" ? "天" : "個交易日";
+  let anchor = null, held = false, downX = 0;
+  const idxAt = ev => {
+    const rect = svg.getBoundingClientRect();
+    const x = (ev.clientX - rect.left) / rect.width * W;
+    return Math.max(i0, Math.min(last, Math.round(i0 + (x - pl) / (W - pl - pr) * span)));
+  };
+  const clearSel = () => { held = false; for (const e of [selRect, selLine, dot2]) e.setAttribute("visibility", "hidden"); };
+  const measure = b => {
+    const a = anchor, lo = Math.min(a, b), hi = Math.max(a, b);
+    selRect.setAttribute("x", X(lo)); selRect.setAttribute("width", Math.max(X(hi) - X(lo), 1)); selRect.setAttribute("visibility", "visible");
+    selLine.setAttribute("x1", X(a)); selLine.setAttribute("x2", X(a)); selLine.setAttribute("visibility", "visible");
+    dot2.setAttribute("cx", X(a)); dot2.setAttribute("cy", Y(c[a])); dot2.setAttribute("visibility", "visible");
+    vline.setAttribute("x1", X(b)); vline.setAttribute("x2", X(b)); vline.setAttribute("visibility", "visible");
+    dot.setAttribute("cx", X(b)); dot.setAttribute("cy", Y(c[b])); dot.setAttribute("visibility", "visible");
+    const ci = change(c[lo], c[hi], kind, dg);
+    let dd = "";
+    if (kind === "price") {   // 這段期間最大回檔：從期間內的高點往下跌最多的一次
+      let peak = c[lo], worst = 0;
+      for (let k = lo; k <= hi; k++) { if (c[k] > peak) peak = c[k]; worst = Math.min(worst, c[k] / peak - 1); }
+      dd = `　<span class="nw"><span style="color:#8f8d87">期間最大回檔</span> ${worst < 0 ? "−" + Math.abs(worst * 100).toFixed(1) + "%" : "沒有"}</span>`;
+    }
+    readout.innerHTML = `<b>${iso(days[lo])} → ${iso(days[hi])}</b>　<span style="color:${ci.color}">${ci.text}</span>`
+      + `　<span class="nw"><span style="color:#8f8d87">經過</span> ${hi - lo} ${unit}</span>${dd}`;
+  };
+  svg.addEventListener("pointerdown", ev => {
+    clearSel();
+    if (measurable) { anchor = idxAt(ev); downX = ev.clientX; if (ev.pointerType === "mouse") svg.setPointerCapture(ev.pointerId); }
+    show(ev);
+  });
+  svg.addEventListener("pointermove", ev => {
+    // 移動 6px 以上才算拖曳：手指點一下的晃動不算
+    if (anchor != null && (held || Math.abs(ev.clientX - downX) >= 6)) {
+      const b = idxAt(ev);
+      if (b !== anchor) { held = true; measure(b); return; }
+    }
+    if (held) return;   // 量好的結果留著，滑鼠經過不蓋掉
+    show(ev);
+  });
+  svg.addEventListener("pointerup", () => { anchor = null; });
+  svg.addEventListener("pointerleave", ev => {
+    if (held && ev.pointerType !== "mouse") return;   // 手指放開也會觸發，結果要留著
+    anchor = null; clearSel(); hide();
+  });
+  svg.addEventListener("pointercancel", () => { anchor = null; clearSel(); hide(); });
 }
 
 document.querySelectorAll(".chart").forEach(box => {
@@ -1898,7 +1960,7 @@ def tile(code, name, kind, s, stale):
     else:
         bg = "#1f2126"
     st = f'<small class="stale">停在 {md(s[-1][0])}</small>' if stale else ""
-    return (f'<a class="tile" href="#i-{code}" style="background:{bg}"><span class="tn">{name}</span>'
+    return (f'<a class="tile" href="#i-{code}" style="background:{bg}"><span class="tn">{name}{flags(code)}</span>'
             f'<b class="tc">{chg}</b><span class="tv">{fmt_value(code, s[-1][1])}</span>{st}</a>')
 
 
@@ -2031,6 +2093,13 @@ THEME_CSS = (":root{color-scheme:dark;" + "".join(f"--c-{n}:{d};" for d, (n, _) 
              ".updn button:hover{color:var(--c-accent)}.updn button[aria-pressed=true]:hover{color:var(--c-bg)}"
              ".updn button:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}"
              ".updn .flag{width:20px;height:14px;border-radius:2px;flex:none}"
+             # 指標名稱旁的小國旗（2026-12-01）：小小的、不搶名稱；兩面（匯率）之間留一點縫
+             ".mfs{display:inline-flex;gap:2px;margin-left:5px;vertical-align:-1px;line-height:0}.mf{display:inline-flex}"
+             # 磚塊：國旗固定在右下角，名稱長的磚塊不會被擠成兩行、高度一致
+             ".tile{position:relative}.tile .mfs{position:absolute;right:10px;bottom:10px;margin:0}"
+             # 列表：名稱和國旗同一行，副標在下面
+             ".name .nm{display:block}"
+             ".mf svg{width:14px;height:10px;border-radius:1.5px;box-shadow:0 0 0 .5px rgba(0,0,0,.25)}"
              # 旁邊只放兩個三角形：▲ 是漲的顏色、▼ 是跌的顏色（2026-11-27 Robert：不要字和圓點，三角形方向＋顏色就夠）
              ".updn-key{margin-left:10px;white-space:nowrap;font-size:14px;letter-spacing:2px}"
              ".updn-key .k-up{color:var(--c-up)}.updn-key .k-dn{color:var(--c-down)}"
@@ -2227,8 +2296,8 @@ def build():
                 continue
             s = series_map[code]
             if not s:
-                rows_html.append(f'<div class="row nodata"><span class="name">{name}<small>{sub}</small></span><span class="stale">抓不到資料</span></div>')
-                group_tiles.append(f'<span class="tile nodata"><span class="tn">{name}</span><span class="stale">抓不到資料</span></span>')
+                rows_html.append(f'<div class="row nodata"><span class="name"><span class="nm">{name}{flags(code)}</span><small>{sub}</small></span><span class="stale">抓不到資料</span></div>')
+                group_tiles.append(f'<span class="tile nodata"><span class="tn">{name}{flags(code)}</span><span class="stale">抓不到資料</span></span>')
                 continue
             chg, color = fmt_change(code, kind, s)
             spark = spark_points([v for _, v in s[-SPARK_DAYS:]])
@@ -2240,7 +2309,7 @@ def build():
                 stats_in.append((kind, s))
             rows_html.append(f"""<details id="i-{code}">
   <summary class="row">
-    <span class="name">{name}<small>{sub}</small>{stale}</span>
+    <span class="name"><span class="nm">{name}{flags(code)}</span><small>{sub}</small>{stale}</span>
     <span class="value">{fmt_value(code, s[-1][1])}</span>
     <span class="chg" style="color:{color}">{chg}</span>
     <svg class="spark" viewBox="0 0 84 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="{spark}" stroke="{color}" stroke-width="1.4" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
@@ -2272,7 +2341,7 @@ def build():
         if last:   # 磚塊最後加一塊景氣燈號（底色＝燈號顏色）
             lc = dict((nm, col) for nm, col, _ in NDC_LIGHTS).get(last[2], "#5a5d64")
             tiles_html.append(f'<h3><a href="#ndc">景氣（每月）</a></h3><div class="tiles">'
-                              f'<a class="tile" href="#ndc" style="background:{tint(lc, 0.35)}"><span class="tn">景氣燈號</span>'
+                              f'<a class="tile" href="#ndc" style="background:{tint(lc, 0.35)}"><span class="tn">景氣燈號{flags("ndc")}</span>'
                               f'<b class="tc">{last[2]}燈 {last[1]} 分</b><span class="tv">{int(last[0][5:7])} 月</span></a></div>')
     n_all = sum(1 for code, *_ in ROWS if series_map[code])
     overview = (f'<section class="overview" id="overview"><div class="ovhead"><h2>全部 {n_all} 個指標</h2>'
@@ -2516,7 +2585,7 @@ tr.inside td{{white-space:normal;font-size:12px;line-height:1.6;color:#8f8d87;pa
 <script src="https://robert3h.github.io/lsa711/js/lsa-recs.js" defer></script>
 <footer class="site-footer">
   <div class="foot">
-    <p>點任一行展開走勢，可切換 5 天到最長；手指或滑鼠移到圖上看當天數字。小走勢圖是近 3 個月。資料來源：{SOURCES_TEXT}。</p>
+    <p>點任一行展開走勢，可切換 5 天到最長；手指或滑鼠移到圖上看當天數字；滑鼠按住拖曳、手指左右滑，量一段期間的漲跌。小走勢圖是近 3 個月。資料來源：{SOURCES_TEXT}。</p>
     <details>
       <summary>晴雨怎麼判斷（草案）</summary>
       <p style="margin:6px 0 0">先看漲跌：台股和前一晚標普 500 都收紅是晴；有一個跌超過 1% 是雨；其他是陰。<br>再看 VIX：高於 25 降一級（晴→陰、陰→雨）；在 20～25 之間時，晴最多算陰。<br>日曆每格上半是台股、下半是前一晚美股，各自用同一套規則；滑過或點一下格子看收盤。</p>

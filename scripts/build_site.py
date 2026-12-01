@@ -55,8 +55,8 @@ ROWS = [
     ("vix", "VIX 恐慌指數", "20 以下算平靜", "風向", "point"),
     # 2026-12-01 加（Robert：看市場情緒）：VIX ÷ VIX3M。平常短期比長期低（< 1）；> 1＝眼前的恐慌高過 3 個月後，通常只在急跌時出現
     ("vixts", "VIX 期限結構", "VIX ÷ VIX3M · 大於 1＝短期恐慌高過長期", "風向", "point"),
-    ("us10y", "美債 10 年殖利率", "US10Y", "風向", "point"),
-    ("tw10y", "台債 10 年殖利率", "指標公債 · 櫃買中心 · 沒成交的日子官方沿用前一筆", "風向", "point"),   # 2026-11-24 加
+    ("us10y", "美債 10 年殖利率", "US10Y · 漲跌用 bp（1 bp＝0.01 個百分點）", "風向", "bp"),   # 2026-12-01：利率漲跌改用 bp（業界慣例）
+    ("tw10y", "台債 10 年殖利率", "指標公債 · 櫃買中心 · 沒成交的日子官方沿用前一筆 · 漲跌用 bp", "風向", "bp"),   # 2026-11-24 加
     ("usdtwd", "美元兌台幣", "USD/TWD", "風向", "point"),
     ("gold", "黃金", "紐約期貨 · 美元／盎司", "其他資產", "price"),   # 2026-11-22 加：只看走勢，和其他資產比較
     ("btc", "比特幣", "BTC · 美元 · 週末也交易", "其他資產", "price"),
@@ -202,6 +202,8 @@ def fmt_change(code, kind, series):
         return f"{arrow} {abs(c):.2f}%", UP if c > 0 else DN if c < 0 else FLAT
     c = b - a
     arrow = "▲" if c > 0 else "▼" if c < 0 else "－"
+    if kind == "bp":   # 利率：兩天相減 × 100 ＝ bp（1 bp＝0.01 個百分點）
+        return f"{arrow} {abs(c) * 100:.1f} bp", FLAT
     digits = 3 if code in (*YIELDS, "usdtwd") else 2
     return f"{arrow} {abs(c):.{digits}f}", FLAT
 
@@ -810,7 +812,7 @@ def notable(series_map):
         notes.append(f"VIX 期限結構 {ts[-1][1]:.2f}，大於 1（短期恐慌高過 3 個月後，通常只在急跌時出現）。")
     t = series_map["us10y"]
     if len(t) >= 2 and abs(t[-1][1] - t[-2][1]) >= 0.1:
-        notes.append(f"美債 10 年殖利率一天{'升' if t[-1][1] > t[-2][1] else '降'} {abs(t[-1][1] - t[-2][1]):.2f} 個百分點，到 {t[-1][1]:.2f}%。")
+        notes.append(f"美債 10 年殖利率一天{'升' if t[-1][1] > t[-2][1] else '降'} {abs(t[-1][1] - t[-2][1]) * 100:.0f} bp，到 {t[-1][1]:.2f}%。")
     fx = series_map["usdtwd"]
     if len(fx) >= 2 and abs(pct(fx, len(fx) - 1)) >= 0.5:
         c = pct(fx, len(fx) - 1)
@@ -874,7 +876,7 @@ def swing_fact(code, kind, s):
     cut =(dt.date.fromisoformat(s[-1][0]) - dt.timedelta(days=365)).isoformat()
     i0 = next((i for i, x in enumerate(s) if x[0] > cut), len(s))
     if code in YIELDS:
-        unit, dg, ch = " 個百分點", 2, lambda i: s[i][1] - s[i - 1][1]
+        unit, dg, ch = " bp", 1, lambda i: (s[i][1] - s[i - 1][1]) * 100
     elif kind == "price" or code == "usdtwd":
         unit, dg, ch = "%", 2, lambda i: (s[i][1] / s[i - 1][1] - 1) * 100
     else:
@@ -1073,6 +1075,8 @@ function change(a, b, kind, dg) {
     const p = (b / a - 1) * 100;
     return {text: arrow + " " + Math.abs(p).toFixed(2) + "%", color: p >= 0 ? UP : DN};
   }
+  // 利率：兩天相減 × 100 ＝ bp（1 bp＝0.01 個百分點）
+  if (kind === "bp") return {text: arrow + " " + (Math.abs(diff) * 100).toFixed(1) + " bp", color: NEUTRAL};
   return {text: arrow + " " + Math.abs(diff).toFixed(dg), color: NEUTRAL};
 }
 function el(tag, attrs, parent) {

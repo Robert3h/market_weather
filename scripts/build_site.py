@@ -2503,6 +2503,10 @@ tr.inside td{{white-space:normal;font-size:12px;line-height:1.6;color:#8f8d87;pa
     </main>
   </div>
 </div>
+<!-- 來自 LSA-711 的傳訊（2026-12-01）：子琦推薦一篇 Robert 的文章、雙宇說一句原文，和行情無關。
+     小卡的程式和文章清單都在 LSA 網站（js/lsa-recs.js、avionics/recs.json），這裡只放位置；讀不到就不顯示。 -->
+<div class="lsa-recs" data-tool="market_weather"></div>
+<script src="https://robert3h.github.io/lsa711/js/lsa-recs.js" defer></script>
 <footer class="site-footer">
   <div class="foot">
     <p>點任一行展開走勢，可切換 5 天到最長；手指或滑鼠移到圖上看當天數字。小走勢圖是近 3 個月。資料來源：{SOURCES_TEXT}。</p>

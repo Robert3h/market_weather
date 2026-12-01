@@ -57,6 +57,7 @@ INDICATORS = {
     "tsla":   ("特斯拉 TSLA", "yahoo", "TSLA"),            # 2026-11-29 加：Robert 喜歡的公司
     "spcx":   ("SpaceX SPCX", "yahoo", "SPCX"),            # 2026-11-29 加：2026-06-12 在那斯達克上市
     "vix":    ("VIX 恐慌指數", "yahoo", "^VIX"),
+    "vix3m":  ("VIX3M（3 個月）", "yahoo", "^VIX3M"),         # 2026-12-01 加：和 VIX 相除＝期限結構（網頁只顯示比值）
     "us10y":  ("美國 10 年期公債殖利率", "yahoo", "^TNX"),
     "tw10y":  ("台灣 10 年期公債殖利率", "tpex_bond10y", None),   # 2026-11-24 加
     "usdtwd": ("美元兌台幣", "yahoo", "TWD=X"),

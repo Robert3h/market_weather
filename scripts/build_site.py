@@ -26,7 +26,7 @@ CALENDAR_WEEKS = 6   # 天氣日曆：最近幾週（一列一週，一～五；
 HISTORY_DAYS = 400   # 晴雨只算最近這麼多個台股交易日（日曆、連續天數夠用）
 TPE = dt.timezone(dt.timedelta(hours=8))   # 一律用台灣時間（GitHub Actions 的機器是 UTC）
 YIELDS = ("us10y", "tw10y")   # 殖利率：顯示成 %，漲跌用「個百分點」（2026-11-24 加台債）
-DIGITS = {"taiex": 2, "otc": 2, "txn": 0, "spx": 2, "dji": 2, "ixic": 2, "2330": 1, "vix": 2, "us10y": 3, "tw10y": 3, "usdtwd": 3, "2330_pe": 2, "gold": 1, "btc": 0}   # 走勢圖數字的小數位
+DIGITS = {"taiex": 2, "otc": 2, "txn": 0, "spx": 2, "dji": 2, "ixic": 2, "2330": 1, "vix": 2, "vixts": 2, "us10y": 3, "tw10y": 3, "usdtwd": 3, "2330_pe": 2, "gold": 1, "btc": 0}   # 走勢圖數字的小數位
 
 UP, DN, FLAT = "#ef6a5f", "#3fb27f", "#a7a59e"   # 紅漲綠跌（台股習慣），風向組用灰色
 WEATHER = {
@@ -53,6 +53,8 @@ ROWS = [
     ("tsla", "特斯拉", "TSLA", "美股", "price"),                 # 2026-11-29 加：Robert 喜歡的公司
     ("spcx", "SpaceX", "SPCX · 2026-06-12 上市", "美股", "price"),   # 2026-11-29 加：上市不到一年，年線、52 週高低還不完整
     ("vix", "VIX 恐慌指數", "20 以下算平靜", "風向", "point"),
+    # 2026-12-01 加（Robert：看市場情緒）：VIX ÷ VIX3M。平常短期比長期低（< 1）；> 1＝眼前的恐慌高過 3 個月後，通常只在急跌時出現
+    ("vixts", "VIX 期限結構", "VIX ÷ VIX3M · 大於 1＝短期恐慌高過長期", "風向", "point"),
     ("us10y", "美債 10 年殖利率", "US10Y", "風向", "point"),
     ("tw10y", "台債 10 年殖利率", "指標公債 · 櫃買中心 · 沒成交的日子官方沿用前一筆", "風向", "point"),   # 2026-11-24 加
     ("usdtwd", "美元兌台幣", "USD/TWD", "風向", "point"),
@@ -790,6 +792,9 @@ def notable(series_map):
             notes.append(f"VIX {v:.1f}，高於 25（市場明顯緊張）。")
         elif dv >= 3:
             notes.append(f"VIX 一天升 {dv:.1f} 點到 {v:.1f}。")
+    ts = series_map.get("vixts") or []
+    if ts and ts[-1][1] > 1:
+        notes.append(f"VIX 期限結構 {ts[-1][1]:.2f}，大於 1（短期恐慌高過 3 個月後，通常只在急跌時出現）。")
     t = series_map["us10y"]
     if len(t) >= 2 and abs(t[-1][1] - t[-2][1]) >= 0.1:
         notes.append(f"美債 10 年殖利率一天{'升' if t[-1][1] > t[-2][1] else '降'} {abs(t[-1][1] - t[-2][1]):.2f} 個百分點，到 {t[-1][1]:.2f}%。")
@@ -851,9 +856,9 @@ def swing_fact(code, kind, s):
     """平常一天震多大（2026-11-27 Robert：標準差區間放掉，改加這一行）。
     用近一年「每天的漲跌」實際排名（中位數、九成），不假設常態分布：真正的大跌比常態分布說的更常發生。
     價格類和匯率用 %，殖利率用「個百分點」，VIX 用「點」。夜盤的漲跌是和前一天結算比，不是收盤對收盤，不算。"""
-    if code == "txn":
+    if code in ("txn", "vixts"):   # 期限結構是比值，看的是在 1 的上面或下面，不看一天變多少
         return ""
-    cut = (dt.date.fromisoformat(s[-1][0]) - dt.timedelta(days=365)).isoformat()
+    cut =(dt.date.fromisoformat(s[-1][0]) - dt.timedelta(days=365)).isoformat()
     i0 = next((i for i, x in enumerate(s) if x[0] > cut), len(s))
     if code in YIELDS:
         unit, dg, ch = " 個百分點", 2, lambda i: s[i][1] - s[i - 1][1]
@@ -2138,6 +2143,8 @@ def themed(page):
 # ---------- 組頁面 ----------
 def build():
     series_map = {code: load(code) for code, *_ in ROWS}
+    v3 = dict(load("vix3m"))   # 期限結構＝同一天的 VIX ÷ VIX3M（兩個都是 Yahoo，日期一樣）
+    series_map["vixts"] = [(d, round(v / v3[d], 4)) for d, v in series_map["vix"] if v3.get(d)]
     load_official_pct()
     missing = [name for code, name, *_ in ROWS if not series_map[code]]
     hist = weather_history(series_map["taiex"], series_map["spx"], series_map["vix"])

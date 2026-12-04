@@ -789,10 +789,13 @@ def chart_block(code, kind):
 SRC_OF = {"turnover_all": "證交所、櫃買中心", "margin_all": "證交所、櫃買中心", "pcr": "期交所", "taiex": "證交所", "2330": "證交所", "otc": "櫃買中心", "tw10y": "櫃買中心", "txn": "期交所",
           "2330_pe": "證交所", "spx_pe": "multpl.com"}
 # 存圖（2026-11-27 Robert）：每張走勢圖右下角一顆淡色小按鈕，照現在的深淺色、漲跌顏色輸出；圖片底下自動加資料日期和來源
-XP_MENU = ('<details class="xp"><summary title="複製圖片、下載 PNG、列印或存 PDF">'
+# 2026-12-04 Robert：「直接快速分享給其他應用程式或 LINE」→ 最前面加「分享」：叫出手機（iPhone、Android 各自）的分享選單，
+# 圖片＋連到這一張圖的網址；不支援的瀏覽器改成複製連結
+XP_MENU = ('<details class="xp"><summary title="分享、複製圖片、下載 PNG、列印或存 PDF">'
            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-           '<path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>存圖</summary>'
-           '<div class="xp-menu"><button type="button" data-x="copy">複製圖片</button>'
+           '<path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>分享・存圖</summary>'
+           '<div class="xp-menu"><button type="button" data-x="share">分享</button>'
+           '<button type="button" data-x="copy">複製圖片</button>'
            '<button type="button" data-x="png">下載 PNG</button>'
            '<button type="button" data-x="pdf">列印／存 PDF</button></div>'
            '<span class="xp-msg" aria-live="polite"></span></details>')
@@ -1046,6 +1049,7 @@ def facts_block(code, kind, s):
 CHART_JS = r"""
 window.MW_SERIES = window.MW_SERIES || {};
 const DAY = 86400000, SVGNS = "http://www.w3.org/2000/svg";
+const SITE = "https://robert3h.github.io/market_weather/";   // 分享出去的連結一律用線上網址（本機預覽也一樣）
 const RANGE_LABEL = {"5D":"5天","1M":"1個月","3M":"3個月","6M":"6個月","YTD":"今年以來","1Y":"1年","3Y":"3年","5Y":"5年","MAX":"最長"};
 const loading = {};
 
@@ -1547,9 +1551,38 @@ document.querySelectorAll(".xp").forEach(xp => {
   const say = t => { msg.textContent = t; clearTimeout(xp._t); xp._t = setTimeout(() => { msg.textContent = ""; }, 4000); };
   const copyBtn = xp.querySelector('[data-x="copy"]');
   if (!(navigator.clipboard && window.ClipboardItem)) copyBtn.hidden = true;   // 不支援複製圖片的瀏覽器就不顯示這一項
+  // 分享（2026-12-04）：手機各自的分享選單（iPhone、Android 自動是自己的樣子），不用分開寫。
+  // iPhone 的 Safari 要「點下去的當下」就叫分享選單，所以選單一打開就先把圖做好放著；圖換了（期間、模式、顏色）就重做
+  const shareBtn = xp.querySelector('[data-x="share"]');
+  if (!navigator.share) shareBtn.textContent = "複製連結";
+  const link = SITE + "#" + ((box.closest("[id]") || {}).id || "");
+  const sig = () => [box._range, box._mode, box.querySelector(".readout").textContent,
+    document.documentElement.getAttribute("data-theme"), document.documentElement.getAttribute("data-updn")].join("|");
+  const prep = () => { const s = sig(); if (xp._sig === s) return; xp._sig = s; xp._shot = null;
+    chartImage(box).then(i => { if (xp._sig === s) xp._shot = i; }).catch(() => { xp._sig = null; }); };
+  xp.addEventListener("toggle", () => { if (xp.open && navigator.share) prep(); });
+  shareBtn.addEventListener("pointerenter", () => { if (navigator.share) prep(); });
+  const copyLink = () => (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject())
+    .then(() => say("已複製連結，可以貼到 LINE"), () => say("連結：" + link));
   xp.addEventListener("click", ev => {
     const btn = ev.target.closest("button[data-x]"); if (!btn) return;
     const act = btn.dataset.x;
+    if (act === "share") {
+      if (!navigator.share) { copyLink(); return; }
+      const go = info => {
+        const t = `${info.name}（資料至 ${info.last}）`;
+        const file = new File([info.blob], xpName(box, info), {type: "image/png"});
+        if (navigator.canShare && navigator.canShare({files: [file]}))
+          return navigator.share({files: [file], title: t, text: t + "\n" + link});
+        return navigator.share({title: t, text: t, url: link});   // 不能分享圖片檔（例如某些 App 內建瀏覽器）→ 分享網址
+      };
+      const ready = xp._sig === sig() && xp._shot;
+      (ready ? go(xp._shot) : chartImage(box).then(go)).then(() => say("已分享"), e => {
+        if (e && e.name === "AbortError") return;   // 自己按了取消
+        xp._sig = null; prep(); say("圖剛做好，請再按一次「分享」");   // iPhone：等做圖太久就不讓叫分享選單
+      });
+      return;
+    }
     if (act === "copy") {   // Safari 要在點擊當下就呼叫 clipboard.write，所以把「做圖」的 Promise 直接交給它
       const p = chartImage(box);
       navigator.clipboard.write([new ClipboardItem({"image/png": p.then(r => r.blob)})])
@@ -1581,6 +1614,14 @@ document.querySelectorAll(".xp").forEach(xp => {
     }).catch(() => say("圖還沒畫好，請先展開走勢圖"));
   });
 });
+// 分享出去的連結（#i-代號）：打開那一列和所在的分組，捲過去（2026-12-04）
+function openHash() {
+  const id = decodeURIComponent(location.hash.slice(1)), t = /^i-/.test(id) && document.getElementById(id);
+  if (!t) return;
+  for (let p = t; p; p = p.parentElement) if (p.tagName === "DETAILS") p.open = true;
+  setTimeout(() => t.scrollIntoView({block: "start"}), 120);
+}
+openHash(); addEventListener("hashchange", openHash);
 let resizeTimer;
 window.addEventListener("resize", () => {
   clearTimeout(resizeTimer);
@@ -1750,7 +1791,7 @@ def backtest_page(series_map, ndc, w, built, nav_links, has_ndc):
 </body>
 </html>
 """
-    (OUT.parent / "backtest.html").write_text(themed(page), encoding="utf-8", newline="\n")
+    (OUT.parent / "backtest.html").write_text(themed(page, "backtest.html"), encoding="utf-8", newline="\n")
     return as_of
 
 
@@ -1888,7 +1929,7 @@ def guide_page(w, built, nav_links):
 </section>
 </div>"""
     page = doc_shell("使用教學 · market_weather", body, w, built, nav_links, GUIDE_CSS, GUIDE_JS)
-    (OUT.parent / "guide.html").write_text(themed(page), encoding="utf-8", newline="\n")
+    (OUT.parent / "guide.html").write_text(themed(page, "guide.html"), encoding="utf-8", newline="\n")
     return True
 
 
@@ -2028,7 +2069,7 @@ def logbook_page(w, built, nav_links):
 {deck}
 </div>"""
     page = doc_shell("維修日誌 · market_weather", body, w, built, nav_links, GUIDE_CSS + LB_CSS, GUIDE_JS + OPEN_HASH_JS)
-    (OUT.parent / "logbook.html").write_text(themed(page), encoding="utf-8", newline="\n")
+    (OUT.parent / "logbook.html").write_text(themed(page, "logbook.html"), encoding="utf-8", newline="\n")
 
 
 # 網址帶 #某個 <details> 的 id 時打開它（首頁 #i-<代號>、維修日誌 #mx-…）：「去看看」一點就落在那個功能上，不用自己找、自己點開
@@ -2225,7 +2266,18 @@ THEME_CSS = (":root{color-scheme:dark;" + "".join(f"--c-{n}:{d};" for d, (n, _) 
              # 手機：只留國旗（字縮成 0 但還在，螢幕報讀和 title 照樣讀得到），才塞得進第一行
              "@media (max-width:480px){.updn{order:2;margin-left:6px}.updn button{min-height:30px;padding:0 8px;gap:0;font-size:0}}"
              ".theme-toggle:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}"
-             "@media (max-width:480px){.theme-toggle{order:2;margin-left:auto;min-height:30px}.site-header nav{order:3}}")
+             "@media (max-width:480px){.theme-toggle{order:2;margin-left:auto;min-height:30px}.site-header nav{order:3}}"
+             # 分享網站（2026-12-04）：和「切換淺色」同一種外框；手機只留圖示
+             ".share-site{font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:5px;color:var(--c-muted);background:transparent;"
+             "border:1px solid var(--c-rule3);border-radius:6px;padding:0 10px;min-height:32px;margin-left:8px;cursor:pointer;white-space:nowrap;flex:none}"
+             ".share-site svg{width:15px;height:15px}"
+             ".share-site:hover{color:var(--c-accent);border-color:var(--c-accent)}"
+             ".share-site:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}"
+             ".share-msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;max-width:calc(100vw - 32px);padding:10px 16px;"
+             "border-radius:8px;background:var(--c-ink);color:var(--c-bg);font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.3)}"
+             ".share-msg[hidden]{display:none}"
+             "@media print{.share-site,.share-msg{display:none!important}}"
+             "@media (max-width:480px){.share-site{order:2;min-height:30px;padding:0 8px;margin-left:6px}.share-site span{display:none}}")
 THEME_HEAD = ("<script>/* 畫面出現前套用上次選的主題和漲跌顏色，避免閃一下 */try{if(localStorage.getItem('theme')==='light')"
               "document.documentElement.setAttribute('data-theme','light');"
               # 2026-12-01 Robert：預設改成綠漲紅跌（美股）——「紅色代表危險」比較直觀；只有選過「台股」的人才是紅漲綠跌。
@@ -2310,11 +2362,59 @@ FAVICON = ('<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.
            '%3Cline x1=\'50\' y1=\'50\' x2=\'46\' y2=\'60\' stroke=\'%236b9bf0\'/%3E%3C/g%3E%3C/svg%3E">')
 
 
-def themed(page):
+# 分享網站（2026-12-04 Robert：「直接快速分享給其他應用程式或 LINE」）：手機叫出系統分享選單（iPhone、Android 各自的樣子），
+# 電腦不支援的就複製網址。分享出去的是線上網址，不是本機檔案
+SHARE_BTN = ('<button type="button" class="share-site" title="分享這一頁" aria-label="分享這一頁">'
+             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+             '<path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>分享</span></button>')
+SHARE_JS = """<script>
+(function(){
+  const b=document.querySelector('.share-site'), msg=document.querySelector('.share-msg'); if(!b) return;
+  const say=t=>{ msg.textContent=t; msg.hidden=false; clearTimeout(say.t); say.t=setTimeout(()=>{ msg.hidden=true; },3500); };
+  b.addEventListener('click',()=>{
+    const f=location.pathname.split('/').pop(), url='https://robert3h.github.io/market_weather/'+(f==='index.html'?'':f);
+    const d=document.querySelector('meta[property="og:description"]'), title=document.title;
+    if(navigator.share){ navigator.share({title, text: d ? d.content : title, url}).catch(()=>{}); return; }
+    (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>say('已複製網址，可以貼到 LINE'),()=>say(url));
+  });
+})();
+</script>"""
+
+
+# LINE、Facebook 預覽卡片（2026-12-04 Robert：分享到 LINE）：貼網址時顯示標題、一句話和預覽圖 og.png
+# （scripts/make_og.py 每次更新時用無頭 Chrome 截一張）。圖網址帶資料日期，LINE 才會換新圖
+SITE_URL = "https://robert3h.github.io/market_weather/"
+OG = {"w": "", "desc": "", "ver": ""}   # build() 算出今天的天氣後填
+PAGE_DESC = {"backtest.html": "長期來看：台股、美股長期持有和年線進出、景氣燈號的回測。只是過去的紀錄，不是投資建議。",
+             "guide.html": "股市晴雨表使用教學：怎麼看今天晴或雨、走勢圖、比較和存圖。",
+             "logbook.html": "股市晴雨表維修日誌：網站每一次改裝的紀錄。"}
+
+
+def og_tags(page, path):
+    m = re.search(r"<title>(.*?)</title>", page, re.S)
+    title = m.group(1).strip() if m else "股市晴雨表"
+    if path == "index.html":
+        title = f"股市晴雨表｜今天{OG['w']}" if OG["w"] else "股市晴雨表"
+        desc = OG["desc"] or "每天收盤後更新的台股、美股觀察小工具。"
+    else:
+        desc = PAGE_DESC.get(path, "每天收盤後更新的台股、美股觀察小工具。")
+    url = SITE_URL + ("" if path == "index.html" else path)
+    img = SITE_URL + "og.png" + (f"?v={OG['ver']}" if OG["ver"] else "")
+    e = lambda t: html.escape(t, quote=True)
+    return (f'<meta name="description" content="{e(desc)}">\n'
+            f'<meta property="og:type" content="website">\n<meta property="og:site_name" content="股市晴雨表 market_weather">\n'
+            f'<meta property="og:title" content="{e(title)}">\n<meta property="og:description" content="{e(desc)}">\n'
+            f'<meta property="og:url" content="{url}">\n<meta property="og:image" content="{img}">\n'
+            '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
+            f'<meta property="og:image:alt" content="股市晴雨表今天的天氣和台股、美股漲跌">\n'
+            '<meta name="twitter:card" content="summary_large_image">\n')
+
+
+def themed(page, path="index.html"):
     for dark, (name, _) in PALETTE.items():
         page = re.sub(dark, f"var(--c-{name})", page, flags=re.I)
     page = re.sub(r'\b(fill|stroke)="(var\(--c-[a-z0-9-]+\))"', r'style="\1:\2"', page)   # 靜態 SVG（小走勢圖）
-    page = page.replace("</head>", f"<style>{THEME_CSS}</style>\n{THEME_HEAD}\n{FAVICON}\n</head>", 1)
+    page = page.replace("</head>", f"{og_tags(page, path)}<style>{THEME_CSS}</style>\n{THEME_HEAD}\n{FAVICON}\n</head>", 1)
     # 2026-11-27 Robert：手冊（使用教學）和維修日誌另開新分頁
     page = re.sub(r'<a href="(guide|logbook)\.html"(?![^>]*target=)', r'<a href="\1.html" target="_blank" rel="noopener"', page)
     page = re.sub(r'(<nav aria-label="(?:網站導覽|跳到這一頁的區塊)">.*?</nav>)', r'\1\n    <button type="button" class="theme-toggle" aria-pressed="false">切換淺色</button><div class="updn" role="group" aria-label="漲跌顏色"><button type="button" data-v="tw" aria-pressed="true" title="紅漲綠跌（台灣習慣）"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#e8112d"/><rect width="15" height="10" fill="#0a2a8c"/><polygon points="7.50,1.40 8.06,2.92 9.30,1.88 9.02,3.48 10.62,3.20 9.58,4.44 11.10,5.00 9.58,5.56 10.62,6.80 9.02,6.52 9.30,8.12 8.06,7.08 7.50,8.60 6.94,7.08 5.70,8.12 5.98,6.52 4.38,6.80 5.42,5.56 3.90,5.00 5.42,4.44 4.38,3.20 5.98,3.48 5.70,1.88 6.94,2.92" fill="#fff"/><circle cx="7.5" cy="5" r="2.05" fill="#0a2a8c"/><circle cx="7.5" cy="5" r="1.75" fill="#fff"/></svg>台股</button><button type="button" data-v="us" aria-pressed="false" title="綠漲紅跌（美國習慣）"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="0.000" width="30" height="1.538" fill="#b31942"/><rect y="3.077" width="30" height="1.538" fill="#b31942"/><rect y="6.154" width="30" height="1.538" fill="#b31942"/><rect y="9.231" width="30" height="1.538" fill="#b31942"/><rect y="12.308" width="30" height="1.538" fill="#b31942"/><rect y="15.385" width="30" height="1.538" fill="#b31942"/><rect y="18.462" width="30" height="1.538" fill="#b31942"/><rect width="12" height="10.769" fill="#0a3161"/><circle cx="1.4" cy="1.30" r=".45" fill="#fff"/><circle cx="3.8" cy="1.30" r=".45" fill="#fff"/><circle cx="6.2" cy="1.30" r=".45" fill="#fff"/><circle cx="8.6" cy="1.30" r=".45" fill="#fff"/><circle cx="11.0" cy="1.30" r=".45" fill="#fff"/><circle cx="2.6" cy="3.05" r=".45" fill="#fff"/><circle cx="5.0" cy="3.05" r=".45" fill="#fff"/><circle cx="7.4" cy="3.05" r=".45" fill="#fff"/><circle cx="9.8" cy="3.05" r=".45" fill="#fff"/><circle cx="1.4" cy="4.80" r=".45" fill="#fff"/><circle cx="3.8" cy="4.80" r=".45" fill="#fff"/><circle cx="6.2" cy="4.80" r=".45" fill="#fff"/><circle cx="8.6" cy="4.80" r=".45" fill="#fff"/><circle cx="11.0" cy="4.80" r=".45" fill="#fff"/><circle cx="2.6" cy="6.55" r=".45" fill="#fff"/><circle cx="5.0" cy="6.55" r=".45" fill="#fff"/><circle cx="7.4" cy="6.55" r=".45" fill="#fff"/><circle cx="9.8" cy="6.55" r=".45" fill="#fff"/><circle cx="1.4" cy="8.30" r=".45" fill="#fff"/><circle cx="3.8" cy="8.30" r=".45" fill="#fff"/><circle cx="6.2" cy="8.30" r=".45" fill="#fff"/><circle cx="8.6" cy="8.30" r=".45" fill="#fff"/><circle cx="11.0" cy="8.30" r=".45" fill="#fff"/><circle cx="2.6" cy="10.05" r=".45" fill="#fff"/><circle cx="5.0" cy="10.05" r=".45" fill="#fff"/><circle cx="7.4" cy="10.05" r=".45" fill="#fff"/><circle cx="9.8" cy="10.05" r=".45" fill="#fff"/></svg>美股</button><span class="updn-key" title="上漲、下跌現在的顏色"><b class="k-up">▲</b><b class="k-dn">▼</b></span></div>', page, count=1, flags=re.S)
@@ -2327,7 +2427,8 @@ def themed(page):
     to_top = ('<button type="button" class="to-top" aria-label="回到頂端" title="回到頂端">'
               '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
               '<path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></button>')
-    return page.replace("</body>", to_top + "\n" + THEME_JS + "\n</body>", 1)
+    page = re.sub(r'(<div class="updn" .*?</span></div>)', lambda m: m.group(1) + SHARE_BTN, page, count=1, flags=re.S)
+    return page.replace("</body>", to_top + '<p class="share-msg" role="status" hidden></p>' + "\n" + THEME_JS + SHARE_JS + "\n</body>", 1)
 
 
 # ---------- 組頁面 ----------
@@ -2356,6 +2457,7 @@ def build():
     today = {"date": tx[-1][0], "us_date": sx[-1][0], "tw": pct(tx, len(tx) - 1),
              "spx": pct(sx, len(sx) - 1), "vix": vx[-1][1]}
     today["w"] = w = judge_day(today["tw"], today["spx"], today["vix"])
+    OG.update(w=w, desc=f"今天{w}。" + reason_text(today), ver=max(today["date"], today["us_date"]).replace("-", ""))
     # 台指期夜盤：只在它比台股最新收盤還新時（＝今天台股開盤前）顯示一行，收盤後就不顯示，免得拿過去的夜盤誤導（2026-11-27）
     night_line = ""
     nt = series_map.get("txn") or []

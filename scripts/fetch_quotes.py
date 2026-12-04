@@ -19,6 +19,7 @@ import argparse
 import csv
 import datetime as dt
 import json
+import random
 import re
 import sys
 import time
@@ -165,6 +166,7 @@ def fetch_twse_index(_, months=TWSE_MONTHS):
 # 新指標第一次只抓近期；之後每次執行除了近期，再往更早補 CHIP_BACK_MONTHS 個月（一天一問的補 CHIP_BACK_DAYS 天），直到 floor。
 # 每天跑好幾次，大約一兩週補完，證交所也不會因為一次抓太多而封鎖。
 CHIP_BACK_MONTHS = 12
+CHIP_PAUSE = (3, 5)   # 台股籌碼每次請求之間等幾秒（隨機）
 
 
 def fetch_twse_turnover_month(ym):
@@ -213,8 +215,8 @@ def run_backfill(fetch_unit, recent, older):
     往前補的單位還是失敗就停在那裡（下次從 CSV 最早的日子接著補，不會留缺口）。回傳 (資料, 補到哪一個單位, 錯誤)。"""
     rows, done, errors, last_recent = {}, None, [], None
     for i, u in enumerate(recent + older):
-        if i:
-            time.sleep(TWSE_PAUSE)
+        if i:   # 2026-12-04 Robert：間隔 3～5 秒隨機（平均 4 秒，比固定 3 秒更客氣；不偽裝成真人、不改程式的身分標示）
+            time.sleep(random.uniform(*CHIP_PAUSE))
         for attempt in (1, 2):   # 偶爾網路查詢失敗、對方回應太慢（2026-12-04 GitHub 上遇過）
             try:
                 got = fetch_unit(u)

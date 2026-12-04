@@ -29,7 +29,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25       # 2026-12-04 從 15 放寬：台股籌碼補歷史時抓資料約 14 分鐘，加上裝字型、截預覽圖
     environment:
       name: github-pages
       url: ${{ steps.deploy_retry.outputs.page_url || steps.deploy_first.outputs.page_url }}
@@ -41,6 +41,16 @@ jobs:
 
       - name: 重建網站
         run: python3 -I scripts/build_site.py
+
+      # 分享到 LINE 時網址下面那張預覽圖（2026-12-04）：無頭 Chrome 截圖，要先裝中文字型，不然中文變方框。
+      # 截圖失敗不擋更新（舊的 og.png 留著）
+      - name: 安裝中文字型
+        continue-on-error: true
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+
+      - name: 產生分享預覽圖
+        continue-on-error: true
+        run: python3 -I scripts/make_og.py
 
       - name: 有新資料才 commit
         run: |

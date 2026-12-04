@@ -1936,7 +1936,7 @@ section h2 .log{margin-right:6px}
 .mx-card summary::after{content:"+";position:absolute;right:16px;top:10px;font-size:22px;line-height:1.2;color:#a7a59e}
 .mx-card[open] summary::after{content:"−"}
 .mx-card summary:focus-visible{outline:2px solid #d97757;outline-offset:2px}
-.mx-card h3{margin:4px 0 0;font-size:16px;line-height:1.45;font-weight:600}
+.mx-card h3{margin:4px 0 0;font-size:16px;line-height:1.45;font-weight:600;min-height:2.9em}
 .mx-body{padding:0 16px 16px}
 .mx-dl{margin:0;display:flex;flex-direction:column;gap:10px}
 .mx-dl dt{font-size:12px;color:#8f8d87;margin-bottom:2px}

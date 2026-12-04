@@ -161,6 +161,60 @@ def fetch_twse_index(_, months=TWSE_MONTHS):
     return rows, "TWSE FMTQIK"
 
 
+# ---------- 台股籌碼（2026-12-04 Robert：「會被擋的東西，慢慢從比較近期開始抓，不急」） ----------
+# 新指標第一次只抓近 2 個月；之後每次執行除了近 2 個月，再往更早補 CHIP_BACK_MONTHS 個月，直到 floor。
+# 每天跑好幾次，大約一兩週補完，證交所也不會因為一次抓太多而封鎖。
+CHIP_BACK_MONTHS = 12
+
+
+def fetch_twse_turnover_month(ym):
+    """證交所『市場成交資訊』（和加權指數同一張表）：上市股票每日成交金額，換成億元。"""
+    js = json.loads(get(f"https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?date={ym}01&response=json"))
+    if js.get("stat") != "OK":
+        return {}
+    k = js["fields"].index("成交金額")
+    return {roc_to_date(r[0]): round(num(r[k]) / 1e8, 2) for r in js["data"]}
+
+
+def prev_months(ym, n, floor):
+    """ym（例 '202611'）之前的 n 個月，由近到遠，不早於 floor。"""
+    y, m, out = int(ym[:4]), int(ym[4:]), []
+    for _ in range(n):
+        y, m = (y - 1, 12) if m == 1 else (y, m - 1)
+        if f"{y:04d}{m:02d}" < floor:
+            break
+        out.append(f"{y:04d}{m:02d}")
+    return out
+
+
+def first_date(code):
+    path = DATA_DIR / f"{code}.csv"
+    if not path.exists():
+        return None
+    with path.open(encoding="utf-8") as f:
+        r = next(csv.DictReader(f), None)
+    return r["date"] if r else None
+
+
+def fetch_monthly_backfill(code, fetch_month, floor):
+    """近 2 個月＋往前補 CHIP_BACK_MONTHS 個月（從目前最早的那個月再往前）。回傳 (資料, 這次補到哪個月)。"""
+    recent = [s[:6] for s in month_starts(TWSE_MONTHS_DAILY)]
+    first = first_date(code)
+    older = prev_months(first[:4] + first[5:7] if first else recent[0], CHIP_BACK_MONTHS, floor)
+    rows = {}
+    for i, ym in enumerate(recent + older):
+        if i:
+            time.sleep(TWSE_PAUSE)
+        rows.update(fetch_month(ym))
+    return rows, (older[-1] if older else None)
+
+
+# 代號 → (顯示名稱, 每月抓取函式, 最早補到哪個月, 來源說明)
+CHIPS = {
+    "turnover": ("台股成交金額（億元）", fetch_twse_turnover_month, "200001", "TWSE FMTQIK"),
+}
+
+
 def fetch_twse_stock(code, months=TWSE_MONTHS):
     """證交所『個股日成交資訊』：每日收盤價。"""
     rows = {}
@@ -702,6 +756,23 @@ def main():
             ok += 1
         except Exception as e:
             log(args.where, code, "twse_pe", "FAIL", "", 0, repr(e)[:200])
+            print(f"FAIL {name:<18} {e!r}"[:200])
+
+    for code, (name, fetch_month, floor, source) in CHIPS.items():   # 台股籌碼：近期＋慢慢補歷史
+        if args.only and code not in args.only:
+            continue
+        try:
+            rows, back = fetch_monthly_backfill(code, fetch_month, floor)
+            if not rows:
+                raise ValueError("回傳沒有資料")
+            total = save_csv(code, rows, source)
+            last = max(rows)
+            note = f"歷史補到 {back[:4]}-{back[4:]}" if back else "歷史已補完"
+            log(args.where, code, source, "OK", last, total, note)
+            print(f"OK   {name:<18} 最新 {last}  {rows[last]}  （共 {total} 天，{note}）")
+            ok += 1
+        except Exception as e:
+            log(args.where, code, source, "FAIL", "", 0, repr(e)[:200])
             print(f"FAIL {name:<18} {e!r}"[:200])
 
     if not args.only or "spx_pe" in args.only:   # 標普 500 本益比（multpl.com，每月）

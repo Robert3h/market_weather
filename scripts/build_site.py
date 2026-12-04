@@ -25,8 +25,9 @@ SPARK_DAYS = 63      # 小走勢圖：約 3 個月的交易日
 CALENDAR_WEEKS = 6   # 天氣日曆：最近幾週（一列一週，一～五；2026-11-30 從「30 格、一列 10 格」改）
 HISTORY_DAYS = 400   # 晴雨只算最近這麼多個台股交易日（日曆、連續天數夠用）
 TPE = dt.timezone(dt.timedelta(hours=8))   # 一律用台灣時間（GitHub Actions 的機器是 UTC）
-YIELDS = ("us10y", "tw10y")   # 殖利率：顯示成 %，漲跌用「個百分點」（2026-11-24 加台債）
-DIGITS = {"taiex": 2, "otc": 2, "txn": 0, "spx": 2, "dji": 2, "ixic": 2, "2330": 1, "vix": 2, "vixts": 2, "us10y": 3, "tw10y": 3, "usdtwd": 3, "2330_pe": 2, "gold": 1, "btc": 0}   # 走勢圖數字的小數位
+YIELDS = ("us10y", "tw10y")
+SUFFIX = {"us10y": "%", "tw10y": "%", "turnover": " 億"}   # 走勢圖、比較圖數字後面加的單位   # 殖利率：顯示成 %，漲跌用「個百分點」（2026-11-24 加台債）
+DIGITS = {"taiex": 2, "otc": 2, "txn": 0, "spx": 2, "dji": 2, "ixic": 2, "2330": 1, "vix": 2, "vixts": 2, "turnover": 0, "us10y": 3, "tw10y": 3, "usdtwd": 3, "2330_pe": 2, "gold": 1, "btc": 0}   # 走勢圖數字的小數位
 
 UP, DN, FLAT = "#ef6a5f", "#3fb27f", "#a7a59e"   # 紅漲綠跌（台股習慣），風向組用灰色
 WEATHER = {
@@ -36,7 +37,7 @@ WEATHER = {
 }
 
 # (代號, 名稱, 副標, 組別, 顯示方式)  顯示方式：price＝漲跌用 %，point＝漲跌用點數、不上紅綠
-GROUP_IDS = {"台股": "list", "美股": "us", "風向": "wind", "其他資產": "other"}
+GROUP_IDS = {"台股": "list", "美股": "us", "風向": "wind", "台股籌碼": "chips", "其他資產": "other"}
 ROWS = [
     ("taiex", "加權指數", "TAIEX", "台股", "price"),
     ("otc", "櫃買指數", "TPEx · 上櫃股票", "台股", "price"),   # 2026-11-24 加（櫃買中心）
@@ -58,15 +59,17 @@ ROWS = [
     ("us10y", "美債 10 年殖利率", "US10Y · 漲跌用 bp（1 bp＝0.01 個百分點）", "風向", "bp"),   # 2026-12-01：利率漲跌改用 bp（業界慣例）
     ("tw10y", "台債 10 年殖利率", "指標公債 · 櫃買中心 · 沒成交的日子官方沿用前一筆 · 漲跌用 bp", "風向", "bp"),   # 2026-11-24 加
     ("usdtwd", "美元兌台幣", "USD/TWD", "風向", "point"),
+    # 台股籌碼（2026-12-04 Robert）：vol＝漲跌用 %，但不上紅綠（量變大、融資增加不是單純的好或壞）
+    ("turnover", "成交金額", "上市股票 · 證交所 · 億元", "台股籌碼", "vol"),
     ("gold", "黃金", "紐約期貨 · 美元／盎司", "其他資產", "price"),   # 2026-11-22 加：只看走勢，和其他資產比較
     ("btc", "比特幣", "BTC · 美元 · 週末也交易", "其他資產", "price"),
 ]
-SOURCES_TEXT = "證交所（台股）、櫃買中心（櫃買指數、台債 10 年）、期交所（台指期夜盤）、Yahoo Finance（美股、VIX、美債、匯率、黃金、比特幣）、國發會（景氣燈號，政府資料開放平台）"
+SOURCES_TEXT = "證交所（台股、成交金額）、櫃買中心（櫃買指數、台債 10 年）、期交所（台指期夜盤）、Yahoo Finance（美股、VIX、美債、匯率、黃金、比特幣）、國發會（景氣燈號，政府資料開放平台）"
 
 # 指標旁的小國旗（2026-12-01 Robert：「標記一下是屬於台股還是美股」）：圖和右上角漲跌顏色切換的國旗同一組
 FLAG_SVG = {"tw": ("台灣", '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#e8112d"/><rect width="15" height="10" fill="#0a2a8c"/><polygon points="7.50,1.40 8.06,2.92 9.30,1.88 9.02,3.48 10.62,3.20 9.58,4.44 11.10,5.00 9.58,5.56 10.62,6.80 9.02,6.52 9.30,8.12 8.06,7.08 7.50,8.60 6.94,7.08 5.70,8.12 5.98,6.52 4.38,6.80 5.42,5.56 3.90,5.00 5.42,4.44 4.38,3.20 5.98,3.48 5.70,1.88 6.94,2.92" fill="#fff"/><circle cx="7.5" cy="5" r="2.05" fill="#0a2a8c"/><circle cx="7.5" cy="5" r="1.75" fill="#fff"/></svg>'),
             "us": ("美國", '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="0.000" width="30" height="1.538" fill="#b31942"/><rect y="3.077" width="30" height="1.538" fill="#b31942"/><rect y="6.154" width="30" height="1.538" fill="#b31942"/><rect y="9.231" width="30" height="1.538" fill="#b31942"/><rect y="12.308" width="30" height="1.538" fill="#b31942"/><rect y="15.385" width="30" height="1.538" fill="#b31942"/><rect y="18.462" width="30" height="1.538" fill="#b31942"/><rect width="12" height="10.769" fill="#0a3161"/><circle cx="1.4" cy="1.30" r=".45" fill="#fff"/><circle cx="3.8" cy="1.30" r=".45" fill="#fff"/><circle cx="6.2" cy="1.30" r=".45" fill="#fff"/><circle cx="8.6" cy="1.30" r=".45" fill="#fff"/><circle cx="11.0" cy="1.30" r=".45" fill="#fff"/><circle cx="2.6" cy="3.05" r=".45" fill="#fff"/><circle cx="5.0" cy="3.05" r=".45" fill="#fff"/><circle cx="7.4" cy="3.05" r=".45" fill="#fff"/><circle cx="9.8" cy="3.05" r=".45" fill="#fff"/><circle cx="1.4" cy="4.80" r=".45" fill="#fff"/><circle cx="3.8" cy="4.80" r=".45" fill="#fff"/><circle cx="6.2" cy="4.80" r=".45" fill="#fff"/><circle cx="8.6" cy="4.80" r=".45" fill="#fff"/><circle cx="11.0" cy="4.80" r=".45" fill="#fff"/><circle cx="2.6" cy="6.55" r=".45" fill="#fff"/><circle cx="5.0" cy="6.55" r=".45" fill="#fff"/><circle cx="7.4" cy="6.55" r=".45" fill="#fff"/><circle cx="9.8" cy="6.55" r=".45" fill="#fff"/><circle cx="1.4" cy="8.30" r=".45" fill="#fff"/><circle cx="3.8" cy="8.30" r=".45" fill="#fff"/><circle cx="6.2" cy="8.30" r=".45" fill="#fff"/><circle cx="8.6" cy="8.30" r=".45" fill="#fff"/><circle cx="11.0" cy="8.30" r=".45" fill="#fff"/><circle cx="2.6" cy="10.05" r=".45" fill="#fff"/><circle cx="5.0" cy="10.05" r=".45" fill="#fff"/><circle cx="7.4" cy="10.05" r=".45" fill="#fff"/><circle cx="9.8" cy="10.05" r=".45" fill="#fff"/></svg>')}
-COUNTRY = {**dict.fromkeys(["taiex", "otc", "txn", "2330", "tw10y", "ndc"], "tw"),
+COUNTRY = {**dict.fromkeys(["taiex", "otc", "txn", "2330", "tw10y", "ndc", "turnover"], "tw"),
            **dict.fromkeys(["spx", "dji", "ixic", "qqq", "sox", "smh", "nvda", "tsm", "tsla", "spcx", "vix", "vixts", "us10y"], "us"),
            "usdtwd": "us tw"}   # 黃金、比特幣是全球市場，不放
 
@@ -167,6 +170,8 @@ def fmt_value(code, v):
         return f"{v:.2f}"
     if code == "usdtwd":
         return f"{v:.3f}"
+    if code == "turnover":
+        return f"{v:,.0f} 億"
     if code == "gold":
         return f"{v:,.1f}"
     if code == "btc":
@@ -202,6 +207,9 @@ def fmt_change(code, kind, series):
         return f"{arrow} {abs(c):.2f}%", UP if c > 0 else DN if c < 0 else FLAT
     c = b - a
     arrow = "▲" if c > 0 else "▼" if c < 0 else "－"
+    if kind == "vol":   # 量類：漲跌用 %，不上紅綠
+        c = pct(series, len(series) - 1)
+        return f"{arrow} {abs(c):.1f}%", FLAT
     if kind == "bp":   # 利率：兩天相減 × 100 ＝ bp（1 bp＝0.01 個百分點）
         return f"{arrow} {abs(c) * 100:.1f} bp", FLAT
     digits = 3 if code in (*YIELDS, "usdtwd") else 2
@@ -702,7 +710,7 @@ def chart_block(code, kind):
     buttons = "".join(
         f'<button type="button" data-r="{r}"{" aria-pressed=true" if r == "1Y" else " aria-pressed=false"}>{label}</button>'
         for r, label in RANGES)
-    suf = ' data-suf="%"' if code in YIELDS else ""
+    suf = f' data-suf="{SUFFIX[code]}"' if code in SUFFIX else ""
     # 灰色水平虛線＝期間起點（2026-11-27 Robert：「每張線圖都有橫向的虛線，那到底是什麼？我忘記了」→ 加進圖例）
     legend = ('<span title="選的期間第一天的收盤；走勢線在它上面＝比那天高"><i style="border-color:#5a5d64"></i>期間起點</span>')
     if kind == "price":   # 均線圖例：季線、年線（顏色和 JS 的 MA_LINES 一致）
@@ -741,7 +749,7 @@ def chart_block(code, kind):
 
 
 # 存圖時圖片底下寫的資料來源（和 SOURCES_TEXT 一致；沒列的是 Yahoo Finance）
-SRC_OF = {"taiex": "證交所", "2330": "證交所", "otc": "櫃買中心", "tw10y": "櫃買中心", "txn": "期交所",
+SRC_OF = {"turnover": "證交所", "taiex": "證交所", "2330": "證交所", "otc": "櫃買中心", "tw10y": "櫃買中心", "txn": "期交所",
           "2330_pe": "證交所", "spx_pe": "multpl.com"}
 # 存圖（2026-11-27 Robert）：每張走勢圖右下角一顆淡色小按鈕，照現在的深淺色、漲跌顏色輸出；圖片底下自動加資料日期和來源
 XP_MENU = ('<details class="xp"><summary title="複製圖片、下載 PNG、列印或存 PDF">'
@@ -871,7 +879,7 @@ def swing_fact(code, kind, s):
     """平常一天震多大（2026-11-27 Robert：標準差區間放掉，改加這一行）。
     用近一年「每天的漲跌」實際排名（中位數、九成），不假設常態分布：真正的大跌比常態分布說的更常發生。
     價格類和匯率用 %，殖利率用「個百分點」，VIX 用「點」。夜盤的漲跌是和前一天結算比，不是收盤對收盤，不算。"""
-    if code in ("txn", "vixts"):   # 期限結構是比值，看的是在 1 的上面或下面，不看一天變多少
+    if code in ("txn", "vixts") or kind == "vol":   # 期限結構是比值，看的是在 1 的上面或下面，不看一天變多少
         return ""
     cut =(dt.date.fromisoformat(s[-1][0]) - dt.timedelta(days=365)).isoformat()
     i0 = next((i for i, x in enumerate(s) if x[0] > cut), len(s))
@@ -1076,6 +1084,7 @@ function change(a, b, kind, dg) {
     return {text: arrow + " " + Math.abs(p).toFixed(2) + "%", color: p >= 0 ? UP : DN};
   }
   // 利率：兩天相減 × 100 ＝ bp（1 bp＝0.01 個百分點）
+  if (kind === "vol") return {text: arrow + " " + Math.abs((b / a - 1) * 100).toFixed(1) + "%", color: NEUTRAL};
   if (kind === "bp") return {text: arrow + " " + (Math.abs(diff) * 100).toFixed(1) + " bp", color: NEUTRAL};
   return {text: arrow + " " + Math.abs(diff).toFixed(dg), color: NEUTRAL};
 }
@@ -2295,8 +2304,8 @@ def build():
 
     # 指標列表
     groups_html, tiles_html = [], []
-    newest = {"台股": tw_last, "美股": us_last, "風向": us_last, "其他資產": us_last}
-    for group in ("台股", "美股", "風向", "其他資產"):
+    newest = {"台股": tw_last, "美股": us_last, "風向": us_last, "台股籌碼": tw_last, "其他資產": us_last}
+    for group in ("台股", "美股", "風向", "台股籌碼", "其他資產"):
         rows_html, group_tiles, stats_in = [], [], []
         gid = GROUP_IDS[group]
         for code, name, sub, g, kind in ROWS:
@@ -2365,7 +2374,7 @@ def build():
     logbook_page(w, built, links("logbook.html"))
     missing_html = f'<p class="warn">抓不到：{"、".join(missing)}</p>' if missing else ""
     ma_js = json.dumps([{"n": n, "color": col} for n, col, _ in MA_LINES])
-    cmp_meta = {code: {"name": name, "kind": kind, "dg": DIGITS.get(code, 2), "suf": "%" if code in YIELDS else ""}
+    cmp_meta = {code: {"name": name, "kind": kind, "dg": DIGITS.get(code, 2), "suf": SUFFIX.get(code, "")}
                 for code, name, _, _, kind in ROWS if series_map[code]}
     if ndc:
         cmp_meta["ndc"] = {"name": "景氣燈號", "kind": "score", "dg": 0, "suf": " 分"}

@@ -26,8 +26,8 @@ CALENDAR_WEEKS = 6   # 天氣日曆：最近幾週（一列一週，一～五；
 HISTORY_DAYS = 400   # 晴雨只算最近這麼多個台股交易日（日曆、連續天數夠用）
 TPE = dt.timezone(dt.timedelta(hours=8))   # 一律用台灣時間（GitHub Actions 的機器是 UTC）
 YIELDS = ("us10y", "tw10y")
-SUFFIX = {"us10y": "%", "tw10y": "%", "turnover": " 億"}   # 走勢圖、比較圖數字後面加的單位   # 殖利率：顯示成 %，漲跌用「個百分點」（2026-11-24 加台債）
-DIGITS = {"taiex": 2, "otc": 2, "txn": 0, "spx": 2, "dji": 2, "ixic": 2, "2330": 1, "vix": 2, "vixts": 2, "turnover": 0, "us10y": 3, "tw10y": 3, "usdtwd": 3, "2330_pe": 2, "gold": 1, "btc": 0}   # 走勢圖數字的小數位
+SUFFIX = {"us10y": "%", "tw10y": "%", "turnover": " 億", "pcr": "%"}   # 走勢圖、比較圖數字後面加的單位   # 殖利率：顯示成 %，漲跌用「個百分點」（2026-11-24 加台債）
+DIGITS = {"taiex": 2, "otc": 2, "txn": 0, "spx": 2, "dji": 2, "ixic": 2, "2330": 1, "vix": 2, "vixts": 2, "turnover": 0, "pcr": 1, "us10y": 3, "tw10y": 3, "usdtwd": 3, "2330_pe": 2, "gold": 1, "btc": 0}   # 走勢圖數字的小數位
 
 UP, DN, FLAT = "#ef6a5f", "#3fb27f", "#a7a59e"   # 紅漲綠跌（台股習慣），風向組用灰色
 WEATHER = {
@@ -61,15 +61,17 @@ ROWS = [
     ("usdtwd", "美元兌台幣", "USD/TWD", "風向", "point"),
     # 台股籌碼（2026-12-04 Robert）：vol＝漲跌用 %，但不上紅綠（量變大、融資增加不是單純的好或壞）
     ("turnover", "成交金額", "上市股票 · 證交所 · 億元", "台股籌碼", "vol"),
+    # 賣權未平倉 ÷ 買權未平倉（期交所）。只寫數字，不寫「高＝支撐強」這類解讀（台灣說法很多、常互相矛盾）
+    ("pcr", "選擇權 P/C 比", "台指選擇權 · 未平倉量 · 期交所 · 漲跌用個百分點", "台股籌碼", "point"),
     ("gold", "黃金", "紐約期貨 · 美元／盎司", "其他資產", "price"),   # 2026-11-22 加：只看走勢，和其他資產比較
     ("btc", "比特幣", "BTC · 美元 · 週末也交易", "其他資產", "price"),
 ]
-SOURCES_TEXT = "證交所（台股、成交金額）、櫃買中心（櫃買指數、台債 10 年）、期交所（台指期夜盤）、Yahoo Finance（美股、VIX、美債、匯率、黃金、比特幣）、國發會（景氣燈號，政府資料開放平台）"
+SOURCES_TEXT = "證交所（台股、成交金額）、櫃買中心（櫃買指數、台債 10 年）、期交所（台指期夜盤、選擇權 P/C 比）、Yahoo Finance（美股、VIX、美債、匯率、黃金、比特幣）、國發會（景氣燈號，政府資料開放平台）"
 
 # 指標旁的小國旗（2026-12-01 Robert：「標記一下是屬於台股還是美股」）：圖和右上角漲跌顏色切換的國旗同一組
 FLAG_SVG = {"tw": ("台灣", '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#e8112d"/><rect width="15" height="10" fill="#0a2a8c"/><polygon points="7.50,1.40 8.06,2.92 9.30,1.88 9.02,3.48 10.62,3.20 9.58,4.44 11.10,5.00 9.58,5.56 10.62,6.80 9.02,6.52 9.30,8.12 8.06,7.08 7.50,8.60 6.94,7.08 5.70,8.12 5.98,6.52 4.38,6.80 5.42,5.56 3.90,5.00 5.42,4.44 4.38,3.20 5.98,3.48 5.70,1.88 6.94,2.92" fill="#fff"/><circle cx="7.5" cy="5" r="2.05" fill="#0a2a8c"/><circle cx="7.5" cy="5" r="1.75" fill="#fff"/></svg>'),
             "us": ("美國", '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="0.000" width="30" height="1.538" fill="#b31942"/><rect y="3.077" width="30" height="1.538" fill="#b31942"/><rect y="6.154" width="30" height="1.538" fill="#b31942"/><rect y="9.231" width="30" height="1.538" fill="#b31942"/><rect y="12.308" width="30" height="1.538" fill="#b31942"/><rect y="15.385" width="30" height="1.538" fill="#b31942"/><rect y="18.462" width="30" height="1.538" fill="#b31942"/><rect width="12" height="10.769" fill="#0a3161"/><circle cx="1.4" cy="1.30" r=".45" fill="#fff"/><circle cx="3.8" cy="1.30" r=".45" fill="#fff"/><circle cx="6.2" cy="1.30" r=".45" fill="#fff"/><circle cx="8.6" cy="1.30" r=".45" fill="#fff"/><circle cx="11.0" cy="1.30" r=".45" fill="#fff"/><circle cx="2.6" cy="3.05" r=".45" fill="#fff"/><circle cx="5.0" cy="3.05" r=".45" fill="#fff"/><circle cx="7.4" cy="3.05" r=".45" fill="#fff"/><circle cx="9.8" cy="3.05" r=".45" fill="#fff"/><circle cx="1.4" cy="4.80" r=".45" fill="#fff"/><circle cx="3.8" cy="4.80" r=".45" fill="#fff"/><circle cx="6.2" cy="4.80" r=".45" fill="#fff"/><circle cx="8.6" cy="4.80" r=".45" fill="#fff"/><circle cx="11.0" cy="4.80" r=".45" fill="#fff"/><circle cx="2.6" cy="6.55" r=".45" fill="#fff"/><circle cx="5.0" cy="6.55" r=".45" fill="#fff"/><circle cx="7.4" cy="6.55" r=".45" fill="#fff"/><circle cx="9.8" cy="6.55" r=".45" fill="#fff"/><circle cx="1.4" cy="8.30" r=".45" fill="#fff"/><circle cx="3.8" cy="8.30" r=".45" fill="#fff"/><circle cx="6.2" cy="8.30" r=".45" fill="#fff"/><circle cx="8.6" cy="8.30" r=".45" fill="#fff"/><circle cx="11.0" cy="8.30" r=".45" fill="#fff"/><circle cx="2.6" cy="10.05" r=".45" fill="#fff"/><circle cx="5.0" cy="10.05" r=".45" fill="#fff"/><circle cx="7.4" cy="10.05" r=".45" fill="#fff"/><circle cx="9.8" cy="10.05" r=".45" fill="#fff"/></svg>')}
-COUNTRY = {**dict.fromkeys(["taiex", "otc", "txn", "2330", "tw10y", "ndc", "turnover"], "tw"),
+COUNTRY = {**dict.fromkeys(["taiex", "otc", "txn", "2330", "tw10y", "ndc", "turnover", "pcr"], "tw"),
            **dict.fromkeys(["spx", "dji", "ixic", "qqq", "sox", "smh", "nvda", "tsm", "tsla", "spcx", "vix", "vixts", "us10y"], "us"),
            "usdtwd": "us tw"}   # 黃金、比特幣是全球市場，不放
 
@@ -172,6 +174,8 @@ def fmt_value(code, v):
         return f"{v:.3f}"
     if code == "turnover":
         return f"{v:,.0f} 億"
+    if code == "pcr":
+        return f"{v:.1f}%"
     if code == "gold":
         return f"{v:,.1f}"
     if code == "btc":
@@ -212,7 +216,7 @@ def fmt_change(code, kind, series):
         return f"{arrow} {abs(c):.1f}%", FLAT
     if kind == "bp":   # 利率：兩天相減 × 100 ＝ bp（1 bp＝0.01 個百分點）
         return f"{arrow} {abs(c) * 100:.1f} bp", FLAT
-    digits = 3 if code in (*YIELDS, "usdtwd") else 2
+    digits = 3 if code in (*YIELDS, "usdtwd") else 1 if code == "pcr" else 2
     return f"{arrow} {abs(c):.{digits}f}", FLAT
 
 
@@ -749,7 +753,7 @@ def chart_block(code, kind):
 
 
 # 存圖時圖片底下寫的資料來源（和 SOURCES_TEXT 一致；沒列的是 Yahoo Finance）
-SRC_OF = {"turnover": "證交所", "taiex": "證交所", "2330": "證交所", "otc": "櫃買中心", "tw10y": "櫃買中心", "txn": "期交所",
+SRC_OF = {"turnover": "證交所", "pcr": "期交所", "taiex": "證交所", "2330": "證交所", "otc": "櫃買中心", "tw10y": "櫃買中心", "txn": "期交所",
           "2330_pe": "證交所", "spx_pe": "multpl.com"}
 # 存圖（2026-11-27 Robert）：每張走勢圖右下角一顆淡色小按鈕，照現在的深淺色、漲跌顏色輸出；圖片底下自動加資料日期和來源
 XP_MENU = ('<details class="xp"><summary title="複製圖片、下載 PNG、列印或存 PDF">'
@@ -883,7 +887,9 @@ def swing_fact(code, kind, s):
         return ""
     cut =(dt.date.fromisoformat(s[-1][0]) - dt.timedelta(days=365)).isoformat()
     i0 = next((i for i, x in enumerate(s) if x[0] > cut), len(s))
-    if code in YIELDS:
+    if code == "pcr":
+        unit, dg, ch = " 個百分點", 1, lambda i: s[i][1] - s[i - 1][1]
+    elif code in YIELDS:
         unit, dg, ch = " bp", 1, lambda i: (s[i][1] - s[i - 1][1]) * 100
     elif kind == "price" or code == "usdtwd":
         unit, dg, ch = "%", 2, lambda i: (s[i][1] / s[i - 1][1] - 1) * 100

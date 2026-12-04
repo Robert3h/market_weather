@@ -209,9 +209,25 @@ def fetch_monthly_backfill(code, fetch_month, floor):
     return rows, (older[-1] if older else None)
 
 
+def fetch_taifex_pc_month(ym):
+    """期交所『臺指選擇權 Put/Call Ratio』：每日「買賣權未平倉量比率 %」（賣權未平倉 ÷ 買權未平倉）。
+    下載檔一次最多約一個月，結束日不能超過今天。"""
+    y, m = int(ym[:4]), int(ym[4:])
+    end = min(dt.date(y + (m == 12), m % 12 + 1, 1) - dt.timedelta(days=1), dt.datetime.now(TPE).date())
+    text = get(f"https://www.taifex.com.tw/cht/3/pcRatioDown?queryStartDate={y}/{m:02d}/01"
+               f"&queryEndDate={end:%Y/%m/%d}").decode("utf-8", "replace")
+    rows = {}
+    for line in text.splitlines():
+        p = line.split(",")
+        if len(p) >= 7 and len(p[0]) == 10 and p[0][4] == "/" and p[0][:4].isdigit():
+            rows[p[0].replace("/", "-")] = float(p[6])
+    return rows
+
+
 # 代號 → (顯示名稱, 每月抓取函式, 最早補到哪個月, 來源說明)
 CHIPS = {
     "turnover": ("台股成交金額（億元）", fetch_twse_turnover_month, "200001", "TWSE FMTQIK"),
+    "pcr": ("台指選擇權 P/C 比（未平倉 %）", fetch_taifex_pc_month, "200201", "TAIFEX pcRatio"),   # 2026-12-04 加
 }
 
 

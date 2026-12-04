@@ -26,6 +26,9 @@ CALENDAR_WEEKS = 6   # 天氣日曆：最近幾週（一列一週，一～五；
 HISTORY_DAYS = 400   # 晴雨只算最近這麼多個台股交易日（日曆、連續天數夠用）
 TPE = dt.timezone(dt.timedelta(hours=8))   # 一律用台灣時間（GitHub Actions 的機器是 UTC）
 YIELDS = ("us10y", "tw10y")
+# 走勢圖虛線改成「期間平均（交易日）」的指標：pct＝比平均差幾 %（量），diff＝差幾個百分點（比率）
+# 2026-12-04 Robert：成交金額、選擇權 P/C 比用平均；融資餘額是存量，維持跟起點比（看增減）
+AVG_MODE = {"turnover_all": "pct", "pcr": "diff"}
 SERIES_EXTRA = {}   # 走勢檔多帶的資料（例：成交金額的上市 a、上櫃 b），build() 時填
 STACK_COLORS = ("#7fa7d9", "#d97757")   # 堆疊面積：上市（藍）、上櫃（橘）
 LISTED_LATE = ("spcx",)   # 真的是新上市；其他資料不滿一年的（例如台股籌碼還在補歷史）寫「有資料以來」
@@ -63,7 +66,7 @@ ROWS = [
     ("tw10y", "台債 10 年殖利率", "指標公債 · 櫃買中心 · 沒成交的日子官方沿用前一筆 · 漲跌用 bp", "風向", "bp"),   # 2026-11-24 加
     ("usdtwd", "美元兌台幣", "USD/TWD", "風向", "point"),
     # 台股籌碼（2026-12-04 Robert）：vol＝漲跌用 %，但不上紅綠（量變大、融資增加不是單純的好或壞）
-    # 2026-12-05 Robert：「上櫃通常也會一起看交易量，可以選擇上市＋上櫃堆起來」→ 磚塊、列表顯示合計；走勢圖可切上市＋上櫃（堆疊）｜上市｜上櫃
+    # 2026-12-04 Robert：「上櫃通常也會一起看交易量，可以選擇上市＋上櫃堆起來」→ 磚塊、列表顯示合計；走勢圖可切上市＋上櫃（堆疊）｜上市｜上櫃
     ("turnover_all", "成交金額", "上市＋上櫃 · 證交所、櫃買中心 · 億元", "台股籌碼", "vol"),
     # 賣權未平倉 ÷ 買權未平倉（期交所）。只寫數字，不寫「高＝支撐強」這類解讀（台灣說法很多、常互相矛盾）
     # 融資餘額（證交所）：散戶借錢買股票的總額。增減用「億」，不上紅綠
@@ -726,13 +729,13 @@ def chart_block(code, kind):
     suf = f' data-suf="{SUFFIX[code]}"' if code in SUFFIX else ""
     # 灰色水平虛線＝期間起點（2026-11-27 Robert：「每張線圖都有橫向的虛線，那到底是什麼？我忘記了」→ 加進圖例）
     legend = ('<span title="選的期間第一天的收盤；走勢線在它上面＝比那天高"><i style="border-color:#5a5d64"></i>期間起點</span>')
-    if kind == "vol":   # 量類（成交金額）：虛線改成期間平均（2026-12-04 Robert：「交易金額比較適合採取平均」；台灣看量習慣和均量比）
+    if code in AVG_MODE:   # 成交金額、P/C 比：虛線改成期間平均（2026-12-04 Robert：「交易金額比較適合採取平均」；台灣看量習慣和均量比）
         legend = ('<span title="這段期間每個交易日的平均（沒交易的日子不算）；走勢線在它上面＝比平常大量">'
                   '<i style="border-color:#5a5d64"></i>期間平均（交易日）</span>')
     if kind == "price":   # 均線圖例：季線、年線（顏色和 JS 的 MA_LINES 一致）
         legend += "".join(f'<span><i style="border-color:{col}"></i>{label}</span>' for _, col, label in MA_LINES)
     legend = f'<p class="legend" data-for="price">{legend}</p>'
-    if code == "turnover_all":   # 2026-12-05：預設堆疊（下層上市、上層上櫃，頂端＝合計）；也可以單獨看上市或上櫃
+    if code == "turnover_all":   # 2026-12-04：預設堆疊（下層上市、上層上櫃，頂端＝合計）；也可以單獨看上市或上櫃
         sq = lambda col, t: f'<span><i style="border:0;height:9px;background:{col};opacity:.7"></i>{t}</span>'
         avg_t = ('<span title="這段期間每個交易日的平均（沒交易的日子不算）"><i style="border-color:#5a5d64"></i>期間平均（交易日）</span>')
         legend = (f'<p class="legend" data-for="price">{sq(STACK_COLORS[0], "上市")}{sq(STACK_COLORS[1], "上櫃")}'
@@ -762,10 +765,11 @@ def chart_block(code, kind):
         legend += (f'<p class="legend" data-for="pe" hidden><span><i style="border-color:{PE_MEAN}"></i>期間平均</span>'
                    f'<span><i style="border-color:{PE_BAND}"></i>±1 標準差</span><span>（{PE_NOTE.get(pe_code, "")}）</span>{pe_warn}</p>')
     src_attr = f' data-src="{SRC_OF.get(code, "Yahoo Finance")}"'
+    avg_attr = f' data-avg="{AVG_MODE[code]}"' if code in AVG_MODE else ""
     if pe_code:
         src_attr += f' data-pesrc="{SRC_OF.get(pe_code, "")}"'
     mk = "台股" if code in ("taiex", "otc", "txn", "2330", "usdtwd", "tw10y") else "美股"   # 事件的「市場」：台股事件只標在台股、台幣
-    return f"""<div class="chart" data-code="{code}" data-kind="{kind}" data-dg="{DIGITS.get(code, 2)}" data-mk="{mk}"{suf}{pe_attr}{src_attr}>
+    return f"""<div class="chart" data-code="{code}" data-kind="{kind}" data-dg="{DIGITS.get(code, 2)}" data-mk="{mk}"{suf}{pe_attr}{src_attr}{avg_attr}>
   {modes}<div class="ranges" role="group" aria-label="選擇期間">{buttons}</div>
   <p class="readout" aria-live="polite">載入中…</p>
   <div class="plot"></div>
@@ -1156,7 +1160,7 @@ function render(box) {
   const river = box._mode === "river";           // 「河流圖」模式：股價＋每股盈餘 × 倍數的色帶（2026-11-29）
   const data = pe ? box._pe : box._data; if (!data || (river && !box._pe)) return;
   const kind = pe ? "pe" : box.dataset.kind, dg = pe ? 2 : +box.dataset.dg, suf = pe ? "" : (box.dataset.suf || "");
-  // 成交金額（2026-12-05）：選「上市」「上櫃」時換成那一條；預設合計，畫成堆疊（Y 軸從 0 起，才看得出比例）
+  // 成交金額（2026-12-04）：選「上市」「上櫃」時換成那一條；預設合計，畫成堆疊（Y 軸從 0 起，才看得出比例）
   const part = !pe && !river && (box._mode === "a" || box._mode === "b") && data[box._mode] ? box._mode : null;
   const stack = !pe && !river && !part && data.a && data.b;
   const r = box._range, days = data.days, c = part ? data[part] : data.c, n = days.length;
@@ -1211,9 +1215,11 @@ function render(box) {
   }
   const peLabels = [];
   // 量類：期間平均（交易日平均，只算有資料的日子）；虛線畫在這裡，摘要和指到某天時都跟它比
-  const volMode = kind === "vol" && !pe && !rv;
+  const volMode = !!box.dataset.avg && !pe && !rv;   // 成交金額、P/C 比（data-avg）
   let avg = 0; for (let k = i0; k <= last; k++) avg += c[k]; avg /= (last - i0 + 1);
-  const vsAvg = v => { const p = (v / avg - 1) * 100; return (p >= 0 ? "+" : "−") + Math.abs(p).toFixed(0) + "%"; };
+  const vsAvg = v => {   // pct：差幾 %；diff（P/C 比這種比率）：差幾個百分點
+    if (box.dataset.avg === "diff") { const d = v - avg; return (d >= 0 ? "+" : "−") + Math.abs(d).toFixed(dg) + " 個百分點"; }
+    const p = (v / avg - 1) * 100; return (p >= 0 ? "+" : "−") + Math.abs(p).toFixed(0) + "%"; };
   const otcShare = (a, b) => { let sb = 0, st = 0; for (let k = a; k <= b; k++) { sb += data.b[k]; st += c[k]; } return (st ? sb / st * 100 : 0).toFixed(0) + "%"; };
   if (stat) {                                    // 平均線、±1 標準差線，左邊標數字
     for (const [v, col, label] of [[stat.mean, PE_MEAN, "平均"], [stat.mean + stat.sd, PE_BAND, "+1σ"], [stat.mean - stat.sd, PE_BAND, "−1σ"]]) {
@@ -1296,7 +1302,7 @@ function render(box) {
     : pe
     ? `<b>${RANGE_LABEL[r]}</b>　本益比 ${c[last].toFixed(2)} 倍${estTag(last)}　<span class="nw"><span style="color:#8f8d87">平均</span> ${stat.mean.toFixed(1)}</span>　<span class="nw"><span style="color:#8f8d87">位置</span> ${zText(c[last])}</span>`
     : volMode
-    ? `<b>${RANGE_LABEL[r]}</b>　<span class="nw"><span style="color:#8f8d87">平均每日</span> ${fmt(avg, dg, suf)}</span>　<span class="nw"><span style="color:#8f8d87">最新</span> ${fmt(c[last], dg, suf)}（比平均 ${vsAvg(c[last])}）</span>${stack ? `　<span class="nw"><span style="color:#8f8d87">上櫃占</span> ${otcShare(i0, last)}</span>` : ""}`
+    ? `<b>${RANGE_LABEL[r]}</b>　<span class="nw"><span style="color:#8f8d87">${box.dataset.avg === "diff" ? "期間平均" : "平均每日"}</span> ${fmt(avg, dg, suf)}</span>　<span class="nw"><span style="color:#8f8d87">最新</span> ${fmt(c[last], dg, suf)}（比平均 ${vsAvg(c[last])}）</span>${stack ? `　<span class="nw"><span style="color:#8f8d87">上櫃占</span> ${otcShare(i0, last)}</span>` : ""}`
     : `<b>${RANGE_LABEL[r]}</b>　<span style="color:${ch.color}">${ch.text}</span>　<span style="color:#8f8d87">${iso(days[i0])} → ${iso(days[last])}</span>`;
   readout.innerHTML = summary;
 

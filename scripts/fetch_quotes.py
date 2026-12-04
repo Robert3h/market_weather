@@ -277,7 +277,7 @@ CHIP_BACK_DAYS = 60   # 一天一問的來源，每次往前補幾個週一～�
 # 代號 → (顯示名稱, 一次抓一個月 month／一天 day, 抓取函式, 最早補到哪個月 YYYY-MM, 來源說明)
 CHIPS = {
     "turnover": ("台股成交金額（億元）", "month", fetch_twse_turnover_month, "2000-01", "TWSE FMTQIK"),
-    # 2026-12-05 Robert：「台灣的上櫃通常也會一起看交易量」→ 網站把上市＋上櫃加成合計、可以堆疊看
+    # 2026-12-04 Robert：「台灣的上櫃通常也會一起看交易量」→ 網站把上市＋上櫃加成合計、可以堆疊看
     "turnover_otc": ("上櫃成交金額（億元）", "month", lambda ym: fetch_tpex_turnover_month(ym), "2000-01", "TPEx tradingIndex"),
     "pcr": ("台指選擇權 P/C 比（未平倉 %）", "month", fetch_taifex_pc_month, "2002-01", "TAIFEX pcRatio"),   # 2026-12-04 加
     "margin": ("融資餘額（億元）", "day", fetch_twse_margin_day, "2001-01", "TWSE MI_MARGN"),   # 2026-12-04 加

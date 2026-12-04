@@ -1,23 +1,64 @@
 name: 每天寄信
 
 # 每天早上把「股市晴雨表」首頁寄給訂閱名單（2026-11-30）。
-# 時間用 UTC：00:07 UTC＝台灣 08:07，週二～週六（前一晚有美股收盤；週一早上沒有新的美股）。
-# 避開整點最擠的時段；GitHub 排程常會晚幾分鐘到半小時。
 # 寄件帳號、密碼、收件名單都放在 repo 的 Secrets（Settings → Secrets and variables → Actions），程式裡沒有。
+#
+# 誰來叫它寄（2026-12-04 改，Robert 選 A 方案）：
+#   1. 主要：Robert 的電腦用 Windows 工作排程器，週二～六 08:00 叫一次（工具/trigger_mail.ps1）。
+#   2. 備援：GitHub 自己的排程（下面的 cron）。GitHub 免費排程常晚很久（12/2 的信晚了約 16 小時、12/3 的晚了約 21 小時），
+#      所以排程叫的時候，台灣時間不在 07:00～14:00 之間就不寄（半夜才到的信沒有用）。
+#   3. 不管誰叫，同一天（台灣日期）已經寄過就不再寄。Robert 在網頁手動試寄時，勾「force」可以照寄。
 on:
   schedule:
-    - cron: "7 0 * * 2-6"
-  workflow_dispatch:           # 在 GitHub 網頁 Actions 頁籤可以手動按「Run workflow」試寄
+    - cron: "7 0 * * 2-6"      # UTC 00:07＝台灣 08:07，週二～週六（前一晚有美股收盤）
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "今天寄過也照寄（手動試寄用）"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  actions: read                # 查「今天寄過了沒」要讀這個 workflow 以前的執行紀錄
 
-concurrency:
+concurrency:                   # 同時被叫兩次時排隊，第二次會看到第一次已經寄了
   group: mail
   cancel-in-progress: false
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      send: ${{ steps.c.outputs.send }}
+    steps:
+      - name: 今天寄過了嗎
+        id: c
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          EVENT: ${{ github.event_name }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          today=$(TZ=Asia/Taipei date +%F); hour=$(TZ=Asia/Taipei date +%-H)
+          if [ "$FORCE" = "true" ]; then echo "手動勾了 force：照寄"; echo "send=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$EVENT" = "schedule" ] && { [ "$hour" -lt 7 ] || [ "$hour" -ge 14 ]; }; then
+            echo "GitHub 排程晚到（台灣 ${hour} 點），不在 07:00～14:00，這次不寄"; echo "send=0" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # 今天（台灣日期）其他次執行裡，有「寄信」那一段成功的，就是寄過了
+          ids=$(gh run list -R "$REPO" -w mail.yml -L 30 --json databaseId,createdAt \
+            -q ".[] | select(.databaseId != $RUN_ID) | select((.createdAt | fromdateiso8601 + 28800 | strftime(\"%Y-%m-%d\")) == \"$today\") | .databaseId")
+          for id in $ids; do
+            c=$(gh api "repos/$REPO/actions/runs/$id/jobs" -q '.jobs[] | select(.name == "mail") | .conclusion')
+            if [ "$c" = "success" ]; then echo "今天（$today）已經寄過了（run $id），這次不寄"; echo "send=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          done
+          echo "今天（$today）還沒寄：寄"; echo "send=1" >> "$GITHUB_OUTPUT"
+
   mail:
+    needs: check
+    if: needs.check.outputs.send == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -28,8 +69,8 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
 
       # 寄信前自己先抓一次行情、重建網頁（2026-11-30 Robert：「先做寄信前自動更新資料」）。
-      # 原因：「每日更新」的排程常晚很久（11/30 15:17 那次晚了 1.5 小時以上），美股 06:47／07:47 的更新萬一晚到 08:07 之後，
-      # 信就會是前一天的資料。這裡只在這台機器上更新、拿來寄信，不 commit、不部署（那是「每日更新」的工作）。
+      # 原因：「每日更新」的排程常晚很久，美股的更新萬一晚到寄信之後，信就會是前一天的資料。
+      # 這裡只在這台機器上更新、拿來寄信，不 commit、不部署（那是「每日更新」的工作）。
       # 抓不到的指標沿用 repo 裡現成的資料（fetch_quotes 抓失敗不會覆蓋舊資料），所以這一步失敗也照樣寄。
       - name: 先抓最新行情（不 commit）
         continue-on-error: true

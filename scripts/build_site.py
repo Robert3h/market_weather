@@ -1830,7 +1830,32 @@ def deck_pair(folder, name, alts=None, eager=2):
         dls = ('<p class="dls">下載 PDF：' + "　".join(
             f'<a href="{folder}/{r}/{f.name}" download>{DECK_LABEL[r][0]}（{f.stat().st_size / 1048576:.1f} MB）</a>' for r, f in pdfs)
             + '</p>')
+        # 2026-12-04 Robert：「手冊應該要標記出版日期，下載處也標註網站目前最新的版本日期」
+        # 出版日期、版次從 PDF 檔名讀（<比例>_<名稱>_<YYYYMMDD>_v<版>.pdf）；網站版本＝歷史版本清單最新一筆
+        m = re.search(r"_(\d{8})_v(\d+)\.pdf$", pdfs[0][1].name)
+        site = site_version()
+        if m:
+            pub = f"{m.group(1)[:4]}-{m.group(1)[4:6]}-{m.group(1)[6:]}"
+            line = f'第 {m.group(2)} 版 · 出版日期 {pub}'
+            if site:
+                later = sum(1 for v in site["all"] if v["date"] > pub)
+                line += (f'　網站目前版本 {site["date"]}（{html.escape(site["title"])}）'
+                         + (f'<br><span class="stale">手冊出版後網站又改版 {later} 次，畫面可能和手冊不完全一樣，以網站為準。</span>' if later else ""))
+            dls += f'<p class="dls muted">{line}</p>'
     return f'<div class="pick" role="group" aria-label="選擇版本">{picks}</div>\n  {dls}\n  {decks}'
+
+
+def site_version():
+    """網站目前版本＝website/History/versions.json 最新一筆（snapshot_site.py 每次改版推上線前存的）。"""
+    f = OUT.parent / "History" / "versions.json"
+    try:
+        vs = json.loads(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not vs:
+        return None
+    last = max(vs, key=lambda v: (v["date"], vs.index(v)))
+    return {"date": last["date"], "title": last.get("title", ""), "all": vs}
 
 
 def guide_page(w, built, nav_links):

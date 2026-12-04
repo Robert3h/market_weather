@@ -1509,3 +1509,29 @@ run_at,where,indicator,source,status,last_date,rows,note
 2026-12-04 05:51:10,GitHub Actions,txn,TAIFEX futDataDown,OK,2026-12-04,2327,
 2026-12-04 05:51:12,GitHub Actions,events_cbc,cbc.gov.tw,OK,2026-09-17,122,升降息 55 次、維持 64 次
 2026-12-04 05:51:13,GitHub Actions,ndc_signal,data.gov.tw 6099,OK,2026-10,538,
+2026-12-04 09:29:39,GitHub Actions,taiex,TWSE FMTQIK,OK,2026-12-03,7210,
+2026-12-04 09:29:44,GitHub Actions,2330,TWSE STOCK_DAY,OK,2026-12-03,6692,
+2026-12-04 09:29:44,GitHub Actions,tsm,Yahoo TSM,OK,2026-12-03,7333,
+2026-12-04 09:29:46,GitHub Actions,otc,TPEx 櫃買指數,OK,2026-12-03,6739,
+2026-12-04 09:29:46,GitHub Actions,spx,Yahoo ^GSPC,OK,2026-12-03,14353,
+2026-12-04 09:29:47,GitHub Actions,dji,Yahoo ^DJI,OK,2026-12-03,8793,
+2026-12-04 09:29:47,GitHub Actions,ixic,Yahoo ^IXIC,OK,2026-12-03,14075,
+2026-12-04 09:29:47,GitHub Actions,qqq,Yahoo QQQ,OK,2026-12-03,6978,
+2026-12-04 09:29:47,GitHub Actions,smh,Yahoo SMH,OK,2026-12-03,6665,
+2026-12-04 09:29:48,GitHub Actions,sox,Yahoo ^SOX,OK,2026-12-03,8202,
+2026-12-04 09:29:48,GitHub Actions,nvda,Yahoo NVDA,OK,2026-12-03,7010,
+2026-12-04 09:29:48,GitHub Actions,tsla,Yahoo TSLA,OK,2026-12-03,4134,
+2026-12-04 09:29:48,GitHub Actions,spcx,Yahoo SPCX,OK,2026-12-03,121,
+2026-12-04 09:29:49,GitHub Actions,vix,Yahoo ^VIX,OK,2026-12-03,9302,
+2026-12-04 09:29:49,GitHub Actions,vix3m,Yahoo ^VIX3M,OK,2026-12-03,5129,
+2026-12-04 09:29:49,GitHub Actions,us10y,Yahoo ^TNX,OK,2026-12-03,14251,
+2026-12-04 09:29:51,GitHub Actions,tw10y,TPEx 公債殖利率曲線,OK,2026-12-03,5141,沒有新的日子
+2026-12-04 09:29:51,GitHub Actions,usdtwd,Yahoo TWD=X,OK,2026-12-03,5476,
+2026-12-04 09:29:52,GitHub Actions,gold,Yahoo GC=F,OK,2026-12-02,6590,
+2026-12-04 09:29:52,GitHub Actions,btc,Yahoo BTC-USD,OK,2026-12-02,4460,
+2026-12-04 09:29:57,GitHub Actions,2330_pe,TWSE BWIBBU,OK,2026-12-03,5226,
+2026-12-04 09:29:57,GitHub Actions,spx_pe,multpl.com,FAIL,,0,"URLError(ConnectionRefusedError(111, 'Connection refused'))"
+2026-12-04 09:29:57,GitHub Actions,events_fed,federalreserve.gov,OK,2026-09-16,60,60 筆連到聲明稿
+2026-12-04 09:30:00,GitHub Actions,txn,TAIFEX futDataDown,OK,2026-12-04,2327,
+2026-12-04 09:30:02,GitHub Actions,events_cbc,cbc.gov.tw,OK,2026-09-17,122,升降息 55 次、維持 64 次
+2026-12-04 09:30:04,GitHub Actions,ndc_signal,data.gov.tw 6099,OK,2026-10,538,

@@ -772,12 +772,12 @@ tr.inside td{white-space:normal;font-size:12px;line-height:1.6;color:var(--c-mut
   <details class="xp"><summary title="分享、複製圖片、下載 PNG、列印或存 PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>分享・存圖</summary><div class="xp-menu"><button type="button" data-x="share">分享</button><button type="button" data-x="copy">複製圖片</button><button type="button" data-x="png">下載 PNG</button><button type="button" data-x="pdf">列印／存 PDF</button></div><span class="xp-msg" aria-live="polite"></span></details>
 </div>
   <div class="facts"><div class="fact">
-    <h3>有資料以來（2026-03-18 起）高低</h3>
-    <div class="range" role="img" aria-label="有資料以來（2026-03-18 起）最低 5,196 億，最高 8,817 億，現在 5,717 億，在區間的 14% 位置">
-      <span class="bar"><i style="left:14.4%"></i></span>
-      <span class="lo">5,196 億<small>2026-03-31</small></span><span class="hi">8,817 億<small>2026-10-12</small></span>
+    <h3>有資料以來（2025-12-24 起）高低</h3>
+    <div class="range" role="img" aria-label="有資料以來（2025-12-24 起）最低 4,537 億，最高 8,817 億，現在 5,717 億，在區間的 28% 位置">
+      <span class="bar"><i style="left:27.6%"></i></span>
+      <span class="lo">4,537 億<small>2025-12-24</small></span><span class="hi">8,817 億<small>2026-10-12</small></span>
     </div>
-  </div><div class="fact"><h3>平常一天震多大</h3><p>有資料以來 176 個交易日：一半的日子漲跌在 ±73 億 以內，九成在 ±204 億 以內；最大一天 <b style="color:var(--c-muted)">▼ 637 億</b>（2026-11-20）。</p><p>最新一天（2026-12-03）<b style="color:var(--c-muted)">▲ 63 億</b>：算平常。</p><p class="note">這是過去一年的實際紀錄，不是預測；市場緊張時，會連續好幾天震得比平常大。</p></div></div>
+  </div><div class="fact"><h3>平常一天震多大</h3><p>有資料以來 226 個交易日：一半的日子漲跌在 ±64 億 以內，九成在 ±167 億 以內；最大一天 <b style="color:var(--c-muted)">▼ 637 億</b>（2026-11-20）。</p><p>最新一天（2026-12-03）<b style="color:var(--c-muted)">▲ 63 億</b>：算平常。</p><p class="note">這是過去一年的實際紀錄，不是預測；市場緊張時，會連續好幾天震得比平常大。</p></div></div>
 </details><details id="i-pcr">
   <summary class="row">
     <span class="name"><span class="nm">選擇權 P/C 比<span class="mfs"><span class="mf" role="img" aria-label="台灣" title="台灣"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#e8112d"/><rect width="15" height="10" fill="#0a2a8c"/><polygon points="7.50,1.40 8.06,2.92 9.30,1.88 9.02,3.48 10.62,3.20 9.58,4.44 11.10,5.00 9.58,5.56 10.62,6.80 9.02,6.52 9.30,8.12 8.06,7.08 7.50,8.60 6.94,7.08 5.70,8.12 5.98,6.52 4.38,6.80 5.42,5.56 3.90,5.00 5.42,4.44 4.38,3.20 5.98,3.48 5.70,1.88 6.94,2.92" fill="#fff"/><circle cx="7.5" cy="5" r="2.05" fill="#0a2a8c"/><circle cx="7.5" cy="5" r="1.75" fill="#fff"/></svg></span></span></span><small>台指選擇權 · 未平倉量 · 期交所 · 漲跌用個百分點</small></span>
@@ -890,7 +890,7 @@ tr.inside td{white-space:normal;font-size:12px;line-height:1.6;color:var(--c-mut
     <p><a href="backtest.html">長期來看：回測</a>（年線進出、景氣燈號 vs 長期持有）</p>
     <p><a href="logbook.html" target="_blank" rel="noopener">維修日誌</a>（這個小工具每一次改了什麼、為什麼這樣改）</p>
     <p><a href="History/index.html">歷史版本</a>（每次改版前存一份當時的畫面）</p>
-    <p>網頁更新於 2026-12-04 19:35（台灣時間）。只整理公開行情，用來觀察市場，不是投資建議。</p>
+    <p>網頁更新於 2026-12-04 19:56（台灣時間）。只整理公開行情，用來觀察市場，不是投資建議。</p>
     <p><a href="https://robert3h.github.io/lsa711/">Robert Huang 黃星翰</a> 的小工具 · © 2026</p>
   </div>
 </footer>
@@ -917,7 +917,7 @@ function loadSeries(code) {
   if (MW_SERIES[code]) return Promise.resolve(decode(MW_SERIES[code]));
   if (!loading[code]) loading[code] = new Promise((ok, fail) => {
     const s = document.createElement("script");
-    s.src = "series/" + code + ".js?v=202612041935";
+    s.src = "series/" + code + ".js?v=202612041956";
     s.onload = () => MW_SERIES[code] ? ok(decode(MW_SERIES[code])) : fail();
     s.onerror = fail;
     document.head.appendChild(s);

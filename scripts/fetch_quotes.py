@@ -281,6 +281,8 @@ CHIPS = {
     "turnover_otc": ("上櫃成交金額（億元）", "month", lambda ym: fetch_tpex_turnover_month(ym), "2000-01", "TPEx tradingIndex"),
     "pcr": ("台指選擇權 P/C 比（未平倉 %）", "month", fetch_taifex_pc_month, "2002-01", "TAIFEX pcRatio"),   # 2026-12-04 加
     "margin": ("融資餘額（億元）", "day", fetch_twse_margin_day, "2001-01", "TWSE MI_MARGN"),   # 2026-12-04 加
+    # 2026-12-04 Robert：「融資餘額也可以像交易量，預設上市＋上櫃，但又可以選擇單獨上市／上櫃」
+    "margin_otc": ("上櫃融資餘額（億元）", "day", lambda d: fetch_tpex_margin_day(d), "2007-01", "TPEx margin balance"),
 }
 
 
@@ -350,6 +352,17 @@ def fetch_tpex_turnover_month(ym):
     for r in tpex_json(f"/www/zh-tw/afterTrading/tradingIndex?date={ym[:4]}/{ym[4:6]}/01&response=json"):
         rows[roc_to_date(r[0])] = round(num(r[2]) / 1e5, 2)
     return rows
+
+
+def fetch_tpex_margin_day(d):
+    """櫃買中心『上櫃股票融資融券餘額』：一次一天、925 檔個股明細，表尾 summary 的「融資金(仟元)」那一列是整個上櫃市場的
+    融資金額，換成億元。2007-01-02 起才有這一列。回傳格式和 fetch_twse_margin_day 一樣（「前資餘額」更正前一天）。"""
+    j = json.loads(tpex_get(f"/www/zh-tw/margin/balance?date={d:%Y/%m/%d}&response=json"))
+    t = (j.get("tables") or [{}])[0]
+    for r in t.get("summary", []):
+        if len(r) > 6 and "融資金" in r[1]:
+            return {d.isoformat(): round(num(r[6]) / 1e5, 2), "_prev": round(num(r[2]) / 1e5, 2)}   # 6＝資餘額、2＝前資餘額
+    return {}   # 休市（或 2007 年以前）
 
 
 def fetch_tpex_index(_, months):

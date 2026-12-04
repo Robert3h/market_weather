@@ -162,7 +162,7 @@ def fetch_twse_index(_, months=TWSE_MONTHS):
 
 
 # ---------- 台股籌碼（2026-12-04 Robert：「會被擋的東西，慢慢從比較近期開始抓，不急」） ----------
-# 新指標第一次只抓近 2 個月；之後每次執行除了近 2 個月，再往更早補 CHIP_BACK_MONTHS 個月，直到 floor。
+# 新指標第一次只抓近期；之後每次執行除了近期，再往更早補 CHIP_BACK_MONTHS 個月（一天一問的補 CHIP_BACK_DAYS 天），直到 floor。
 # 每天跑好幾次，大約一兩週補完，證交所也不會因為一次抓太多而封鎖。
 CHIP_BACK_MONTHS = 12
 
@@ -196,17 +196,50 @@ def first_date(code):
     return r["date"] if r else None
 
 
-def fetch_monthly_backfill(code, fetch_month, floor):
-    """近 2 個月＋往前補 CHIP_BACK_MONTHS 個月（從目前最早的那個月再往前）。回傳 (資料, 這次補到哪個月)。"""
-    recent = [s[:6] for s in month_starts(TWSE_MONTHS_DAILY)]
-    first = first_date(code)
-    older = prev_months(first[:4] + first[5:7] if first else recent[0], CHIP_BACK_MONTHS, floor)
-    rows = {}
-    for i, ym in enumerate(recent + older):
+def prev_weekdays(day, n, floor):
+    """day（date）之前的 n 個週一～五，由近到遠，不早於 floor（'YYYY-MM' 那個月的 1 號）。國定假日照樣問，回傳空的就跳過。"""
+    stop, out, d = dt.date(int(floor[:4]), int(floor[5:]), 1), [], day
+    while len(out) < n:
+        d -= dt.timedelta(days=1)
+        if d < stop:
+            break
+        if d.weekday() < 5:
+            out.append(d)
+    return out
+
+
+def run_backfill(fetch_unit, recent, older):
+    """依序抓 recent（近期，由舊到新）再抓 older（往前補，由近到遠）。每個單位失敗等 10 秒重試一次；
+    往前補的單位還是失敗就停在那裡（下次從 CSV 最早的日子接著補，不會留缺口）。回傳 (資料, 補到哪一個單位, 錯誤)。"""
+    rows, done, errors, last_recent = {}, None, [], None
+    for i, u in enumerate(recent + older):
         if i:
             time.sleep(TWSE_PAUSE)
-        rows.update(fetch_month(ym))
-    return rows, (older[-1] if older else None)
+        for attempt in (1, 2):   # 偶爾網路查詢失敗、對方回應太慢（2026-12-04 GitHub 上遇過）
+            try:
+                got = fetch_unit(u)
+                break
+            except Exception as e:
+                if attempt == 2:
+                    errors.append(f"{u}：{e!r}"[:120])
+                else:
+                    time.sleep(10)
+        else:
+            if u in older:
+                break
+            continue
+        prev = got.pop("_prev", None)   # 融資：今天這一筆裡的「前日餘額」才是前一個交易日的最終數字，拿來更正
+        if u in recent:
+            if prev is not None and last_recent:
+                rows[last_recent] = prev
+            if got:
+                last_recent = max(got)
+        rows.update(got)
+        if u in older:
+            done = u
+    if errors and not rows:
+        raise ValueError("；".join(errors))
+    return rows, done, errors
 
 
 def fetch_taifex_pc_month(ym):
@@ -224,11 +257,45 @@ def fetch_taifex_pc_month(ym):
     return rows
 
 
-# 代號 → (顯示名稱, 每月抓取函式, 最早補到哪個月, 來源說明)
+def fetch_twse_margin_day(d):
+    """證交所『信用交易統計』：某一天整個上市市場的融資金額餘額，換成億元（原始單位仟元）。一次只能問一天。
+    回傳 {日期: 今日餘額, "_prev": 前日餘額}；證交所說「前日餘額」才是最終數字，run_backfill 拿它更正前一天。"""
+    js = json.loads(get(f"https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?date={d:%Y%m%d}&selectType=MS&response=json"))
+    if js.get("stat") != "OK" or not js.get("tables") or not js["tables"][0].get("data"):
+        return {}   # 休市
+    t = js["tables"][0]
+    for r in t["data"]:
+        if r[0].startswith("融資金額"):
+            f = t["fields"]
+            return {d.isoformat(): round(num(r[f.index("今日餘額")]) / 1e5, 2),
+                    "_prev": round(num(r[f.index("前日餘額")]) / 1e5, 2)}
+    return {}
+
+
+CHIP_BACK_DAYS = 60   # 一天一問的來源，每次往前補幾個週一～五（60 次 × 3 秒 ≈ 3 分鐘）
+
+# 代號 → (顯示名稱, 一次抓一個月 month／一天 day, 抓取函式, 最早補到哪個月 YYYY-MM, 來源說明)
 CHIPS = {
-    "turnover": ("台股成交金額（億元）", fetch_twse_turnover_month, "200001", "TWSE FMTQIK"),
-    "pcr": ("台指選擇權 P/C 比（未平倉 %）", fetch_taifex_pc_month, "200201", "TAIFEX pcRatio"),   # 2026-12-04 加
+    "turnover": ("台股成交金額（億元）", "month", fetch_twse_turnover_month, "2000-01", "TWSE FMTQIK"),
+    "pcr": ("台指選擇權 P/C 比（未平倉 %）", "month", fetch_taifex_pc_month, "2002-01", "TAIFEX pcRatio"),   # 2026-12-04 加
+    "margin": ("融資餘額（億元）", "day", fetch_twse_margin_day, "2001-01", "TWSE MI_MARGN"),   # 2026-12-04 加
 }
+
+
+def fetch_chip(code, mode, fetch_unit, floor, backfill=True):
+    first = first_date(code)
+    if mode == "month":
+        recent = [m[:6] for m in month_starts(TWSE_MONTHS_DAILY)]
+        start = first[:4] + first[5:7] if first else recent[0]
+        older = prev_months(start, CHIP_BACK_MONTHS, floor.replace("-", "")) if backfill else []
+    else:
+        today = dt.datetime.now(TPE).date()
+        recent = [today - dt.timedelta(days=k) for k in range(9, -1, -1) if (today - dt.timedelta(days=k)).weekday() < 5]
+        start = dt.date.fromisoformat(first) if first else recent[0]
+        older = prev_weekdays(start, CHIP_BACK_DAYS, floor) if backfill else []
+    rows, done, errors = run_backfill(fetch_unit, recent, older)
+    back = None if done is None else (f"{done[:4]}-{done[4:]}" if mode == "month" else done.isoformat())
+    return rows, back, errors
 
 
 def fetch_twse_stock(code, months=TWSE_MONTHS):
@@ -711,6 +778,7 @@ def main():
     ap.add_argument("--where", default="本機", help="在哪裡跑：本機（預設）或 GitHub Actions")
     ap.add_argument("--only", nargs="*", help="只抓這幾個代號（測試用）")
     ap.add_argument("--full", action="store_true", help="重抓全部歷史（第一次會自動做）")
+    ap.add_argument("--no-backfill", action="store_true", help="台股籌碼只抓近期、不往前補歷史（寄信前的更新用）")
     args = ap.parse_args()
     DATA_DIR.mkdir(exist_ok=True)
 
@@ -774,16 +842,20 @@ def main():
             log(args.where, code, "twse_pe", "FAIL", "", 0, repr(e)[:200])
             print(f"FAIL {name:<18} {e!r}"[:200])
 
-    for code, (name, fetch_month, floor, source) in CHIPS.items():   # 台股籌碼：近期＋慢慢補歷史
+    for code, (name, mode, fetch_unit, floor, source) in CHIPS.items():   # 台股籌碼：近期＋慢慢補歷史
         if args.only and code not in args.only:
             continue
         try:
-            rows, back = fetch_monthly_backfill(code, fetch_month, floor)
+            rows, back, errors = fetch_chip(code, mode, fetch_unit, floor, backfill=not args.no_backfill)
             if not rows:
                 raise ValueError("回傳沒有資料")
             total = save_csv(code, rows, source)
             last = max(rows)
-            note = f"歷史補到 {back[:4]}-{back[4:]}" if back else "歷史已補完"
+            first = first_date(code)
+            note = (f"歷史補到 {back}" if back else "歷史已補完" if first and first[:7] <= floor
+                    else "這次不補歷史" if args.no_backfill else f"這次沒有往前補（最早 {first}）")
+            if errors:
+                note += f"；有 {len(errors)} 次沒抓到：{errors[0]}"
             log(args.where, code, source, "OK", last, total, note)
             print(f"OK   {name:<18} 最新 {last}  {rows[last]}  （共 {total} 天，{note}）")
             ok += 1

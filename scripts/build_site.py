@@ -26,8 +26,9 @@ CALENDAR_WEEKS = 6   # 天氣日曆：最近幾週（一列一週，一～五；
 HISTORY_DAYS = 400   # 晴雨只算最近這麼多個台股交易日（日曆、連續天數夠用）
 TPE = dt.timezone(dt.timedelta(hours=8))   # 一律用台灣時間（GitHub Actions 的機器是 UTC）
 YIELDS = ("us10y", "tw10y")
-SUFFIX = {"us10y": "%", "tw10y": "%", "turnover": " 億", "pcr": "%"}   # 走勢圖、比較圖數字後面加的單位   # 殖利率：顯示成 %，漲跌用「個百分點」（2026-11-24 加台債）
-DIGITS = {"taiex": 2, "otc": 2, "txn": 0, "spx": 2, "dji": 2, "ixic": 2, "2330": 1, "vix": 2, "vixts": 2, "turnover": 0, "pcr": 1, "us10y": 3, "tw10y": 3, "usdtwd": 3, "2330_pe": 2, "gold": 1, "btc": 0}   # 走勢圖數字的小數位
+LISTED_LATE = ("spcx",)   # 真的是新上市；其他資料不滿一年的（例如台股籌碼還在補歷史）寫「有資料以來」
+SUFFIX = {"us10y": "%", "tw10y": "%", "turnover": " 億", "margin": " 億", "pcr": "%"}   # 走勢圖、比較圖數字後面加的單位   # 殖利率：顯示成 %，漲跌用「個百分點」（2026-11-24 加台債）
+DIGITS = {"taiex": 2, "otc": 2, "txn": 0, "spx": 2, "dji": 2, "ixic": 2, "2330": 1, "vix": 2, "vixts": 2, "turnover": 0, "pcr": 1, "margin": 0, "us10y": 3, "tw10y": 3, "usdtwd": 3, "2330_pe": 2, "gold": 1, "btc": 0}   # 走勢圖數字的小數位
 
 UP, DN, FLAT = "#ef6a5f", "#3fb27f", "#a7a59e"   # 紅漲綠跌（台股習慣），風向組用灰色
 WEATHER = {
@@ -62,16 +63,18 @@ ROWS = [
     # 台股籌碼（2026-12-04 Robert）：vol＝漲跌用 %，但不上紅綠（量變大、融資增加不是單純的好或壞）
     ("turnover", "成交金額", "上市股票 · 證交所 · 億元", "台股籌碼", "vol"),
     # 賣權未平倉 ÷ 買權未平倉（期交所）。只寫數字，不寫「高＝支撐強」這類解讀（台灣說法很多、常互相矛盾）
+    # 融資餘額（證交所）：散戶借錢買股票的總額。增減用「億」，不上紅綠
+    ("margin", "融資餘額", "上市股票 · 證交所 · 借錢買股票的總額", "台股籌碼", "point"),
     ("pcr", "選擇權 P/C 比", "台指選擇權 · 未平倉量 · 期交所 · 漲跌用個百分點", "台股籌碼", "point"),
     ("gold", "黃金", "紐約期貨 · 美元／盎司", "其他資產", "price"),   # 2026-11-22 加：只看走勢，和其他資產比較
     ("btc", "比特幣", "BTC · 美元 · 週末也交易", "其他資產", "price"),
 ]
-SOURCES_TEXT = "證交所（台股、成交金額）、櫃買中心（櫃買指數、台債 10 年）、期交所（台指期夜盤、選擇權 P/C 比）、Yahoo Finance（美股、VIX、美債、匯率、黃金、比特幣）、國發會（景氣燈號，政府資料開放平台）"
+SOURCES_TEXT = "證交所（台股、成交金額、融資餘額）、櫃買中心（櫃買指數、台債 10 年）、期交所（台指期夜盤、選擇權 P/C 比）、Yahoo Finance（美股、VIX、美債、匯率、黃金、比特幣）、國發會（景氣燈號，政府資料開放平台）"
 
 # 指標旁的小國旗（2026-12-01 Robert：「標記一下是屬於台股還是美股」）：圖和右上角漲跌顏色切換的國旗同一組
 FLAG_SVG = {"tw": ("台灣", '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#e8112d"/><rect width="15" height="10" fill="#0a2a8c"/><polygon points="7.50,1.40 8.06,2.92 9.30,1.88 9.02,3.48 10.62,3.20 9.58,4.44 11.10,5.00 9.58,5.56 10.62,6.80 9.02,6.52 9.30,8.12 8.06,7.08 7.50,8.60 6.94,7.08 5.70,8.12 5.98,6.52 4.38,6.80 5.42,5.56 3.90,5.00 5.42,4.44 4.38,3.20 5.98,3.48 5.70,1.88 6.94,2.92" fill="#fff"/><circle cx="7.5" cy="5" r="2.05" fill="#0a2a8c"/><circle cx="7.5" cy="5" r="1.75" fill="#fff"/></svg>'),
             "us": ("美國", '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="0.000" width="30" height="1.538" fill="#b31942"/><rect y="3.077" width="30" height="1.538" fill="#b31942"/><rect y="6.154" width="30" height="1.538" fill="#b31942"/><rect y="9.231" width="30" height="1.538" fill="#b31942"/><rect y="12.308" width="30" height="1.538" fill="#b31942"/><rect y="15.385" width="30" height="1.538" fill="#b31942"/><rect y="18.462" width="30" height="1.538" fill="#b31942"/><rect width="12" height="10.769" fill="#0a3161"/><circle cx="1.4" cy="1.30" r=".45" fill="#fff"/><circle cx="3.8" cy="1.30" r=".45" fill="#fff"/><circle cx="6.2" cy="1.30" r=".45" fill="#fff"/><circle cx="8.6" cy="1.30" r=".45" fill="#fff"/><circle cx="11.0" cy="1.30" r=".45" fill="#fff"/><circle cx="2.6" cy="3.05" r=".45" fill="#fff"/><circle cx="5.0" cy="3.05" r=".45" fill="#fff"/><circle cx="7.4" cy="3.05" r=".45" fill="#fff"/><circle cx="9.8" cy="3.05" r=".45" fill="#fff"/><circle cx="1.4" cy="4.80" r=".45" fill="#fff"/><circle cx="3.8" cy="4.80" r=".45" fill="#fff"/><circle cx="6.2" cy="4.80" r=".45" fill="#fff"/><circle cx="8.6" cy="4.80" r=".45" fill="#fff"/><circle cx="11.0" cy="4.80" r=".45" fill="#fff"/><circle cx="2.6" cy="6.55" r=".45" fill="#fff"/><circle cx="5.0" cy="6.55" r=".45" fill="#fff"/><circle cx="7.4" cy="6.55" r=".45" fill="#fff"/><circle cx="9.8" cy="6.55" r=".45" fill="#fff"/><circle cx="1.4" cy="8.30" r=".45" fill="#fff"/><circle cx="3.8" cy="8.30" r=".45" fill="#fff"/><circle cx="6.2" cy="8.30" r=".45" fill="#fff"/><circle cx="8.6" cy="8.30" r=".45" fill="#fff"/><circle cx="11.0" cy="8.30" r=".45" fill="#fff"/><circle cx="2.6" cy="10.05" r=".45" fill="#fff"/><circle cx="5.0" cy="10.05" r=".45" fill="#fff"/><circle cx="7.4" cy="10.05" r=".45" fill="#fff"/><circle cx="9.8" cy="10.05" r=".45" fill="#fff"/></svg>')}
-COUNTRY = {**dict.fromkeys(["taiex", "otc", "txn", "2330", "tw10y", "ndc", "turnover", "pcr"], "tw"),
+COUNTRY = {**dict.fromkeys(["taiex", "otc", "txn", "2330", "tw10y", "ndc", "turnover", "pcr", "margin"], "tw"),
            **dict.fromkeys(["spx", "dji", "ixic", "qqq", "sox", "smh", "nvda", "tsm", "tsla", "spcx", "vix", "vixts", "us10y"], "us"),
            "usdtwd": "us tw"}   # 黃金、比特幣是全球市場，不放
 
@@ -172,7 +175,7 @@ def fmt_value(code, v):
         return f"{v:.2f}"
     if code == "usdtwd":
         return f"{v:.3f}"
-    if code == "turnover":
+    if code in ("turnover", "margin"):
         return f"{v:,.0f} 億"
     if code == "pcr":
         return f"{v:.1f}%"
@@ -214,6 +217,8 @@ def fmt_change(code, kind, series):
     if kind == "vol":   # 量類：漲跌用 %，不上紅綠
         c = pct(series, len(series) - 1)
         return f"{arrow} {abs(c):.1f}%", FLAT
+    if code == "margin":   # 融資：增減幾億
+        return f"{arrow} {abs(c):,.0f} 億", FLAT
     if kind == "bp":   # 利率：兩天相減 × 100 ＝ bp（1 bp＝0.01 個百分點）
         return f"{arrow} {abs(c) * 100:.1f} bp", FLAT
     digits = 3 if code in (*YIELDS, "usdtwd") else 1 if code == "pcr" else 2
@@ -717,6 +722,9 @@ def chart_block(code, kind):
     suf = f' data-suf="{SUFFIX[code]}"' if code in SUFFIX else ""
     # 灰色水平虛線＝期間起點（2026-11-27 Robert：「每張線圖都有橫向的虛線，那到底是什麼？我忘記了」→ 加進圖例）
     legend = ('<span title="選的期間第一天的收盤；走勢線在它上面＝比那天高"><i style="border-color:#5a5d64"></i>期間起點</span>')
+    if kind == "vol":   # 量類（成交金額）：虛線改成期間平均（2026-12-04 Robert：「交易金額比較適合採取平均」；台灣看量習慣和均量比）
+        legend = ('<span title="這段期間每個交易日的平均（沒交易的日子不算）；走勢線在它上面＝比平常大量">'
+                  '<i style="border-color:#5a5d64"></i>期間平均（交易日）</span>')
     if kind == "price":   # 均線圖例：季線、年線（顏色和 JS 的 MA_LINES 一致）
         legend += "".join(f'<span><i style="border-color:{col}"></i>{label}</span>' for _, col, label in MA_LINES)
     legend = f'<p class="legend" data-for="price">{legend}</p>'
@@ -753,7 +761,7 @@ def chart_block(code, kind):
 
 
 # 存圖時圖片底下寫的資料來源（和 SOURCES_TEXT 一致；沒列的是 Yahoo Finance）
-SRC_OF = {"turnover": "證交所", "pcr": "期交所", "taiex": "證交所", "2330": "證交所", "otc": "櫃買中心", "tw10y": "櫃買中心", "txn": "期交所",
+SRC_OF = {"turnover": "證交所", "margin": "證交所", "pcr": "期交所", "taiex": "證交所", "2330": "證交所", "otc": "櫃買中心", "tw10y": "櫃買中心", "txn": "期交所",
           "2330_pe": "證交所", "spx_pe": "multpl.com"}
 # 存圖（2026-11-27 Robert）：每張走勢圖右下角一顆淡色小按鈕，照現在的深淺色、漲跌顏色輸出；圖片底下自動加資料日期和來源
 XP_MENU = ('<details class="xp"><summary title="複製圖片、下載 PNG、列印或存 PDF">'
@@ -887,7 +895,9 @@ def swing_fact(code, kind, s):
         return ""
     cut =(dt.date.fromisoformat(s[-1][0]) - dt.timedelta(days=365)).isoformat()
     i0 = next((i for i, x in enumerate(s) if x[0] > cut), len(s))
-    if code == "pcr":
+    if code == "margin":
+        unit, dg, ch = " 億", 0, lambda i: s[i][1] - s[i - 1][1]
+    elif code == "pcr":
         unit, dg, ch = " 個百分點", 1, lambda i: s[i][1] - s[i - 1][1]
     elif code in YIELDS:
         unit, dg, ch = " bp", 1, lambda i: (s[i][1] - s[i - 1][1]) * 100
@@ -916,7 +926,7 @@ def swing_fact(code, kind, s):
     else:
         how = "近一年震得最大的一天"
     return (f'<div class="fact"><h3>平常一天震多大</h3>'
-            f'<p>{"近一年" if s[0][0] <= (dt.date.fromisoformat(s[-1][0]) - dt.timedelta(days=365)).isoformat() else "上市以來"} {len(moves)} 個交易日：一半的日子漲跌在 ±{half:.{dg}f}{unit} 以內，九成在 ±{ninety:.{dg}f}{unit} 以內；'
+            f'<p>{"近一年" if s[0][0] <= (dt.date.fromisoformat(s[-1][0]) - dt.timedelta(days=365)).isoformat() else ("上市以來" if code in LISTED_LATE else "有資料以來")} {len(moves)} 個交易日：一半的日子漲跌在 ±{half:.{dg}f}{unit} 以內，九成在 ±{ninety:.{dg}f}{unit} 以內；'
             f'最大一天 {v(big_m)}（{big_d}）。</p>'
             f'<p>最新一天（{last_d}）{v(last_m)}：{how}。</p>'
             f'<p class="note">這是過去一年的實際紀錄，不是預測；市場緊張時，會連續好幾天震得比平常大。</p></div>')
@@ -933,7 +943,7 @@ def facts_block(code, kind, s):
     lo_d, lo_v = min(win, key=lambda x: x[1])
     pos = (last_v - lo_v) / (hi_v - lo_v) * 100 if hi_v > lo_v else 50
     f = lambda v: fmt_value(code, v)
-    rng = "52 週" if s[0][0] <= cut else f"上市以來（{s[0][0]} 起）"   # 2026-11-29：SpaceX 上市不到一年
+    rng = "52 週" if s[0][0] <= cut else f"{'上市以來' if code in LISTED_LATE else '有資料以來'}（{s[0][0]} 起）"   # 2026-11-29：SpaceX 上市不到一年
     parts = [f"""<div class="fact">
     <h3>{rng}高低</h3>
     <div class="range" role="img" aria-label="{rng}最低 {f(lo_v)}，最高 {f(hi_v)}，現在 {f(last_v)}，在區間的 {pos:.0f}% 位置">
@@ -1176,6 +1186,10 @@ function render(box) {
       t.toLocaleString("en-US", {minimumFractionDigits: tdg, maximumFractionDigits: tdg}) + suf;
   }
   const peLabels = [];
+  // 量類：期間平均（交易日平均，只算有資料的日子）；虛線畫在這裡，摘要和指到某天時都跟它比
+  const volMode = kind === "vol" && !pe && !rv;
+  let avg = 0; for (let k = i0; k <= last; k++) avg += c[k]; avg /= (last - i0 + 1);
+  const vsAvg = v => { const p = (v / avg - 1) * 100; return (p >= 0 ? "+" : "−") + Math.abs(p).toFixed(0) + "%"; };
   if (stat) {                                    // 平均線、±1 標準差線，左邊標數字
     for (const [v, col, label] of [[stat.mean, PE_MEAN, "平均"], [stat.mean + stat.sd, PE_BAND, "+1σ"], [stat.mean - stat.sd, PE_BAND, "−1σ"]]) {
       el("line", {x1: pl, x2: W - pr, y1: Y(v), y2: Y(v), stroke: col, "stroke-dasharray": "5 4", "stroke-width": 1.1}, svg);
@@ -1195,8 +1209,11 @@ function render(box) {
       const y = Y(eL * m);
       if (prevY - y >= 12) { peLabels.push([y + 4, "#c9c7c0", `${m} 倍`, true]); prevY = y; }
     }
-  } else {
-    el("line", {x1: pl, x2: W - pr, y1: Y(c[i0]), y2: Y(c[i0]), stroke: "#5a5d64", "stroke-dasharray": "3 4"}, svg);
+  } else {   // 虛線旁直接標字（2026-12-04 Robert：「虛線需要標記清楚是什麼」）；標在右端，左端是走勢線的起點會疊在一起
+    const base = volMode ? avg : c[i0];
+    el("line", {x1: pl, x2: W - pr, y1: Y(base), y2: Y(base), stroke: "#5a5d64", "stroke-dasharray": "3 4"}, svg);
+    // 「起點」標在右端（左端是走勢線的起點）；「期間平均」標在左端（右端最近的日子線常常很密）
+    peLabels.push([Y(base) - 5, "#8f8d87", volMode ? `期間平均 ${fmt(avg, dg, suf)}` : "起點", !volMode]);
   }
   for (const m of mas) {
     const p = pts.filter(i => m.v[i] != null).map(i => X(i).toFixed(1) + "," + Y(m.v[i]).toFixed(1));
@@ -1253,6 +1270,8 @@ function render(box) {
     : river ? "這段期間沒有本益比資料。"
     : pe
     ? `<b>${RANGE_LABEL[r]}</b>　本益比 ${c[last].toFixed(2)} 倍${estTag(last)}　<span class="nw"><span style="color:#8f8d87">平均</span> ${stat.mean.toFixed(1)}</span>　<span class="nw"><span style="color:#8f8d87">位置</span> ${zText(c[last])}</span>`
+    : volMode
+    ? `<b>${RANGE_LABEL[r]}</b>　<span class="nw"><span style="color:#8f8d87">平均每日</span> ${fmt(avg, dg, suf)}</span>　<span class="nw"><span style="color:#8f8d87">最新</span> ${fmt(c[last], dg, suf)}（比平均 ${vsAvg(c[last])}）</span>`
     : `<b>${RANGE_LABEL[r]}</b>　<span style="color:${ch.color}">${ch.text}</span>　<span style="color:#8f8d87">${iso(days[i0])} → ${iso(days[last])}</span>`;
   readout.innerHTML = summary;
 
@@ -1269,6 +1288,10 @@ function render(box) {
     if (rv) { readout.innerHTML = `<b>${iso(days[i])}</b>　股價 ${fmt(c[i], dg, suf)}　${riverText(i)}`; return; }
     if (pe) {
       readout.innerHTML = `<b>${iso(days[i])}</b>　本益比 ${c[i].toFixed(2)} 倍${estTag(i)}　<span class="nw"><span style="color:#8f8d87">較期間平均</span> ${zText(c[i])}</span>`;
+      return;
+    }
+    if (volMode) {
+      readout.innerHTML = `<b>${iso(days[i])}</b>　${fmt(c[i], dg, suf)}　<span style="color:#8f8d87">比期間平均</span> ${vsAvg(c[i])}`;
       return;
     }
     const ci = change(c[i0], c[i], kind, dg);

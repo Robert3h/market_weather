@@ -74,7 +74,8 @@ jobs:
       # 抓不到的指標沿用 repo 裡現成的資料（fetch_quotes 抓失敗不會覆蓋舊資料），所以這一步失敗也照樣寄。
       - name: 先抓最新行情（不 commit）
         continue-on-error: true
-        run: python3 -I scripts/fetch_quotes.py --where "GitHub Actions"
+        # --no-backfill：台股籌碼只抓近期（往前補歷史是「每日更新」的事，這裡補了也不會存，白花 4 分鐘）
+        run: python3 -I scripts/fetch_quotes.py --where "GitHub Actions" --no-backfill
 
       - name: 用最新資料重建網頁
         run: python3 -I scripts/build_site.py

@@ -78,7 +78,7 @@ section h2 .log{margin-right:6px}
 .mx-card summary::after{content:"+";position:absolute;right:16px;top:10px;font-size:22px;line-height:1.2;color:var(--c-muted)}
 .mx-card[open] summary::after{content:"−"}
 .mx-card summary:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
-.mx-card h3{margin:4px 0 0;font-size:16px;line-height:1.45;font-weight:600}
+.mx-card h3{margin:4px 0 0;font-size:16px;line-height:1.45;font-weight:600;min-height:2.9em}
 .mx-body{padding:0 16px 16px}
 .mx-dl{margin:0;display:flex;flex-direction:column;gap:10px}
 .mx-dl dt{font-size:12px;color:var(--c-muted2);margin-bottom:2px}
@@ -112,9 +112,9 @@ section h2 .log{margin-right:6px}
 <header class="lb-head">
   <p class="log">SW711 TECH LOG // 維修日誌</p>
   <h1>這個小工具是怎麼改出來的</h1>
-  <p class="lead">從 2026-11-20 開工到現在，進廠改裝過 28 次。每一次，都在回答同樣三件事。</p>
+  <p class="lead">從 2026-11-20 開工到現在，進廠改裝過 44 次。每一次，都在回答同樣三件事。</p>
   <ol class="lb-stack"><li><a href="#glance"><span class="log">初衷 01</span><b>一眼看懂</b><span>先看結論，細節點開才有</span></a></li><li><a href="#fact"><span class="log">初衷 02</span><b>只講事實</b><span>數字有來源、有日期，不說買賣</span></a></li><li><a href="#long"><span class="log">初衷 03</span><b>看長一點</b><span>把今天放進歷史裡看</span></a></li></ol>
-  <p class="quick">字太多了嗎？<a href="#deck">看機長和座艙長的投影片版（電腦版 16:9 · 32 頁、手機版 4:5 · 10 張）↓</a></p>
+  <p class="quick">字太多了嗎？<a href="#deck">看機長和座艙長的投影片版（電腦版 16:9 · 48 頁、手機版 4:5 · 10 張）↓</a></p>
 </header>
 
 <section aria-labelledby="glance">
@@ -204,6 +204,55 @@ section h2 .log{margin-right:6px}
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>加進期交所的台指期夜盤（近月、2017 年起）：台股開盤前，「今天」大字下面多一行夜盤收盤和「比前一天結算」的漲跌，台股那排多一塊磚，點開有完整走勢。台股收盤後那一行就收起來。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不說它能預測收盤：寫明「參考開盤方向，不是收盤預測」；不算進晴雨，也不算進台股的漲跌統計。</dd></div>
   </dl><blockquote class="mx-quote"><p>「常聽 podcast 提到台指期跟夜盤，可以高度預測隔日台股的漲跌，但我不是很確定要看些什麼」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#i-txn">看台指期夜盤 →</a></div>
+</details></li><li><details class="mx-card" id="mx-1127-21">
+  <summary><span class="log">MX-1127-21 · 2026-11-27</span><h3>存圖：一鍵傳給家人</h3></summary>
+  <div class="mx-body"><dl class="mx-dl">
+    <div><dt>讀者遇到什麼</dt><dd>想把某張走勢圖傳給家人，只能截整個螢幕，還要另外說明是哪一天、哪個指標。</dd></div>
+    <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>每張走勢圖、比較圖右下角一顆淡淡的「存圖」：複製圖片、下載 PNG、列印或存 PDF。圖會照現在的深淺色和漲跌顏色，下面自動寫上資料日期和來源。</dd></div>
+    <div><dt>✕ 選擇不做</dt><dd>不做大大的分享按鈕：存圖是偶爾才用的功能，收在角落，看得到但不打擾。</dd></div>
+  </dl><blockquote class="mx-quote"><p>「每個圖表不太打擾但可以找到的地方，列印出／存檔成為 PDF／PNG」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#i-taiex">打開加權指數找「存圖」 →</a></div>
+</details></li><li><details class="mx-card" id="mx-1127-28">
+  <summary><span class="log">MX-1127-28 · 2026-11-27</span><h3>晴雨日曆：太陽、雲、雨，一列一週</h3></summary>
+  <div class="mx-body"><dl class="mx-dl">
+    <div><dt>讀者遇到什麼</dt><dd>日曆只有顏色，一眼掃過去要自己對照哪個顏色是晴；電腦上格子又小，看不出每週的變化。</dd></div>
+    <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>每一格換成太陽、雲、雨的小圖示（11/27）；11/30 再改成一列一週（一～五），左邊寫那週週一的日期，休市的日子留虛線空格。</dd></div>
+    <div><dt>✕ 選擇不做</dt><dd>不改成月曆：一個月 20 多格太擠，最近 6 週剛好看得出節奏。</dd></div>
+  </dl><blockquote class="mx-quote"><p>「通常一週是 5 個交易日，這樣也比較看得出來每一週變化」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#today">看晴雨日曆 →</a></div>
+</details></li><li><details class="mx-card" id="mx-1129-05">
+  <summary><span class="log">MX-1129-05 · 2026-11-29</span><h3>小飛機和段落選單：長長一頁不迷路</h3></summary>
+  <div class="mx-body"><dl class="mx-dl">
+    <div><dt>讀者遇到什麼</dt><dd>指標越來越多，頁面越來越長，捲到一半不知道自己在哪裡，想跳到別的段落也找不到。</dd></div>
+    <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>頁首底線上一架小飛機，往下捲就往右飛，飛到最右邊就是頁尾；捲下去後頁首下方出現「目前段落 ▾」，點開直接跳到比較、景氣或任一組，右下角還有回到頂端。</dd></div>
+    <div><dt>✕ 選擇不做</dt><dd>小飛機只是裝飾，不能點、報讀軟體會跳過；段落少於 3 個的頁面不放選單。</dd></div>
+  </dl><blockquote class="mx-quote"><p>「希望還能夠有下拉選單可以快速定位」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#compare">往下捲看看小飛機 →</a></div>
+</details></li><li><details class="mx-card" id="mx-1130-03">
+  <summary><span class="log">MX-1130-03 · 2026-11-30</span><h3>每天早上，信箱收到今天的天氣</h3></summary>
+  <div class="mx-body"><dl class="mx-dl">
+    <div><dt>讀者遇到什麼</dt><dd>家人不會每天自己打開網站，想知道今天天氣還得問作者。</dd></div>
+    <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>週二到週六早上 8 點左右，把首頁寄到家人的信箱：信裡寫晴陰雨、原因和「今天值得注意」，附上整頁 PDF（淺色、印得出顏色）。名單只放在作者的電腦和加密的設定裡。</dd></div>
+    <div><dt>✕ 選擇不做</dt><dd>不做公開訂閱：只寄給作者自己加進名單的家人；程式和公開紀錄裡都看不到任何信箱。</dd></div>
+  </dl><blockquote class="mx-quote"><p>「以後每天固定時間就會發送某個網頁所見的 PDF」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html">看今天的首頁 →</a></div>
+</details></li><li><details class="mx-card" id="mx-1201-03">
+  <summary><span class="log">MX-1201-03 · 2026-12-01</span><h3>小國旗：一眼分台灣、美國</h3></summary>
+  <div class="mx-body"><dl class="mx-dl">
+    <div><dt>讀者遇到什麼</dt><dd>「風向」那組混著台灣和美國的指標，VIX、台債、匯率是哪一邊的，要看名字猜。</dd></div>
+    <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>每個指標名稱旁加一面小國旗：磚塊固定在右下角（長名字的磚塊也一樣高）、列表接在名稱後面、比較的按鈕也有；匯率兩面都放，黃金、比特幣是全球市場不放。</dd></div>
+    <div><dt>✕ 選擇不做</dt><dd>不用表情符號國旗：Windows 的瀏覽器顯示不出來，改用和頁首同一組畫出來的小圖。</dd></div>
+  </dl><blockquote class="mx-quote"><p>「可以標記一下是屬於台股還是美股嗎？或許在指標名稱旁邊放上小小的國旗」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#overview">看磚塊右下角 →</a></div>
+</details></li><li><details class="mx-card" id="mx-1201-04">
+  <summary><span class="log">MX-1201-04 · 2026-12-01</span><h3>按住拖曳，量一段期間</h3></summary>
+  <div class="mx-body"><dl class="mx-dl">
+    <div><dt>讀者遇到什麼</dt><dd>想知道「從這天到那天漲了多少」，要自己記下兩天的數字，再按計算機。</dd></div>
+    <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>在走勢圖上滑鼠按住拖曳、手指左右滑，起訖之間塗灰，上面直接寫漲跌幾 %、經過幾個交易日、期間最大回檔；放開後結果留著，再點一下清掉。</dd></div>
+    <div><dt>✕ 選擇不做</dt><dd>移動不到 6 像素不算拖曳，點一下看單日數字的習慣不變；本益比、河流圖模式不量。</dd></div>
+  </dl><blockquote class="mx-quote"><p>「當用滑鼠或是手指選取一個區間時，會自動算出這個區間的變化」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#i-taiex">打開加權指數拖拖看 →</a></div>
+</details></li><li><details class="mx-card" id="mx-1201-08">
+  <summary><span class="log">MX-1201-08 · 2026-12-01</span><h3>預設改成綠漲紅跌</h3></summary>
+  <div class="mx-body"><dl class="mx-dl">
+    <div><dt>讀者遇到什麼</dt><dd>紅色在很多人心裡代表危險；漲的時候整片紅，反而讓人緊張。</dd></div>
+    <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>打開網站預設是美股習慣的綠漲紅跌；按台灣國旗就換成紅漲綠跌，選擇記在瀏覽器。每天寄的信和 PDF 也是綠漲紅跌。</dd></div>
+    <div><dt>✕ 選擇不做</dt><dd>不強迫：習慣台股顏色的人按一下就換回來，之後打開都記得。</dd></div>
+  </dl><blockquote class="mx-quote"><p>「雖然我是台灣人，但 DNA 告訴我紅色代表危險」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html">看右上角的國旗 →</a></div>
 </details></li></ul>
 </section>
 <section aria-labelledby="fact">
@@ -265,6 +314,34 @@ section h2 .log{margin-right:6px}
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>照官方數字畫，副標寫明「沒成交的日子官方沿用前一筆」；抓取紀錄沒有新資料時也記一筆，看得出每天都有去抓。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不自己補值、不畫平滑線：官方沒有的數字就不編。</dd></div>
   </dl><a class="mx-go" href="index.html#i-tw10y">看台債 10 年 →</a></div>
+</details></li><li><details class="mx-card" id="mx-1127-19">
+  <summary><span class="log">MX-1127-19 · 2026-11-27</span><h3>抓不到，就寫停在哪一天</h3></summary>
+  <div class="mx-body"><dl class="mx-dl">
+    <div><dt>讀者遇到什麼</dt><dd>某個來源連不上時，數字停在好幾天前，看起來卻像是今天的。</dd></div>
+    <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>資料比同組其他指標舊，名稱下面就出現橘色「資料停在 MM/DD」，磚塊寫「停在 MM/DD」；本益比的來源連不上，也寫從哪天起連不上、每天會自動再試。</dd></div>
+    <div><dt>✕ 選擇不做</dt><dd>不換別的來源硬補、不繞過網站的封鎖：抓不到就照實寫。</dd></div>
+  </dl><blockquote class="mx-quote"><p>「繼續每天嘗試，抓不到時頁面或線圖要看得出來」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#other">看黃金、比特幣週末的樣子 →</a></div>
+</details></li><li><details class="mx-card" id="mx-1201-06">
+  <summary><span class="log">MX-1201-06 · 2026-12-01</span><h3>利率漲跌改用 bp</h3></summary>
+  <div class="mx-body"><dl class="mx-dl">
+    <div><dt>讀者遇到什麼</dt><dd>殖利率從 4.85% 到 4.94%，寫成「▲ 0.088」，要自己知道這是百分點；說「漲 1%」又容易誤會。</dd></div>
+    <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>美債、台債 10 年的漲跌改成業界慣用的 bp：兩天相減 × 100，「▲ 8.8 bp」；副標註明 1 bp＝0.01 個百分點，「平常一天震多大」也用 bp。</dd></div>
+    <div><dt>✕ 選擇不做</dt><dd>殖利率本身照舊寫 %；央行升降息維持「0.25 個百分點（1 碼）」的官方說法。</dd></div>
+  </dl><blockquote class="mx-quote"><p>「利率的變化是不是通常都是使用跳動多少 bp 來看」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#i-us10y">打開美債 10 年 →</a></div>
+</details></li><li><details class="mx-card" id="mx-1204-05">
+  <summary><span class="log">MX-1204-05 · 2026-12-04</span><h3>虛線直接寫它是什麼</h3></summary>
+  <div class="mx-body"><dl class="mx-dl">
+    <div><dt>讀者遇到什麼</dt><dd>每張走勢圖都有一條灰色虛線，圖例寫在圖下面，看圖的時候常常忘了它是什麼。</dd></div>
+    <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>虛線旁直接寫字：一般的圖寫「起點」；成交金額、選擇權 P/C 比改成「期間平均（交易日）」，因為它們每天跳很大，跟起點那一天比會失真。</dd></div>
+    <div><dt>✕ 選擇不做</dt><dd>融資餘額不改：它是累積的總額，大家看的是這段期間增加或減少多少，跟起點比才直觀。</dd></div>
+  </dl><blockquote class="mx-quote"><p>「虛線需要標記清楚是什麼」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#i-turnover_all">打開成交金額 →</a></div>
+</details></li><li><details class="mx-card" id="mx-1204-09">
+  <summary><span class="log">MX-1204-09 · 2026-12-04</span><h3>手冊寫上出版日期</h3></summary>
+  <div class="mx-body"><dl class="mx-dl">
+    <div><dt>讀者遇到什麼</dt><dd>網站一直在改，看手冊時不知道它是哪時候做的，畫面對不上也不知道為什麼。</dd></div>
+    <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>使用教學和這本日誌的封面、每一頁右上角都印版次和出版日期；手冊頁的下載處寫「網站目前版本」，手冊出版後網站又改過，就提醒改了幾次、以網站為準。</dd></div>
+    <div><dt>✕ 選擇不做</dt><dd>不追著每次改版重做手冊：先把日期寫清楚，讓讀者自己判斷。</dd></div>
+  </dl><blockquote class="mx-quote"><p>「手冊應該要標記一下出版日期」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="guide.html">看手冊頁的下載處 →</a></div>
 </details></li></ul>
 </section>
 <section aria-labelledby="long">
@@ -326,26 +403,61 @@ section h2 .log{margin-right:6px}
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>點表格裡的任一次，走勢圖自動跳到那段期間，從高點到回到前高的「水面下」塗上顏色，並列出那段期間裡又跌超過 20% 的幾次。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不預測這次多久會回來：只列過去花了多久，回到前高的時間用中位數。</dd></div>
   </dl><a class="mx-go" href="index.html#i-spx">點標普 500 的大跌表格 →</a></div>
+</details></li><li><details class="mx-card" id="mx-1127-23">
+  <summary><span class="log">MX-1127-23 · 2026-11-27</span><h3>平常一天震多大</h3></summary>
+  <div class="mx-body"><dl class="mx-dl">
+    <div><dt>讀者遇到什麼</dt><dd>今天跌 1.5%，不知道算大還是平常。</dd></div>
+    <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>展開細節加一行：近一年每天漲跌的實際排名，一半的日子在多少以內、九成在多少以內、最大一天多少，最新一天落在哪裡（算平常、偏大但常見、少見）。</dd></div>
+    <div><dt>✕ 選擇不做</dt><dd>不用常態分布的標準差：真正的大跌比常態分布說的更常發生；也不畫標準差區間在點位上。</dd></div>
+  </dl><blockquote class="mx-quote"><p>「標準差放掉，加「平常一天震多大」那一行」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#i-spx">打開標普 500 往下看 →</a></div>
+</details></li><li><details class="mx-card" id="mx-1129-01">
+  <summary><span class="log">MX-1129-01 · 2026-11-29</span><h3>特斯拉、SpaceX 上機</h3></summary>
+  <div class="mx-body"><dl class="mx-dl">
+    <div><dt>讀者遇到什麼</dt><dd>作者喜歡的兩家公司，不在網站上。</dd></div>
+    <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>美股加特斯拉（TSLA）和 2026-06-12 上市的 SpaceX（SPCX），走勢、比較、細節都有；SpaceX 歷史不到一年，「52 週高低」自動改寫成「上市以來」。</dd></div>
+    <div><dt>✕ 選擇不做</dt><dd>只放數字和走勢，不分析這兩家公司，也不說買賣。</dd></div>
+  </dl><blockquote class="mx-quote"><p>「特別喜歡這兩家公司」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#i-spcx">打開 SpaceX →</a></div>
+</details></li><li><details class="mx-card" id="mx-1129-04">
+  <summary><span class="log">MX-1129-04 · 2026-11-29</span><h3>台積電河流圖</h3></summary>
+  <div class="mx-body"><dl class="mx-dl">
+    <div><dt>讀者遇到什麼</dt><dd>台積電的本益比和股價分開看，看不出股價落在「幾倍本益比」的哪一帶。</dd></div>
+    <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>台積電展開後多一顆「河流圖」：每股盈餘（近四季）乘上幾個倍數畫成色帶，股價線穿過哪一帶，上方直接寫「位置 20～25 倍那一帶」；倍數依所選期間自動定。</dd></div>
+    <div><dt>✕ 選擇不做</dt><dd>不寫「貴」「便宜」：只說和過去比落在哪裡，不是買賣訊號。</dd></div>
+  </dl><blockquote class="mx-quote"><p>「河流圖先從台積電做」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#i-2330">打開台積電 →</a></div>
+</details></li><li><details class="mx-card" id="mx-1201-02">
+  <summary><span class="log">MX-1201-02 · 2026-12-01</span><h3>VIX 期限結構</h3></summary>
+  <div class="mx-body"><dl class="mx-dl">
+    <div><dt>讀者遇到什麼</dt><dd>VIX 只說市場現在緊不緊張，看不出是一時的恐慌，還是長期的擔心。</dd></div>
+    <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>風向加 VIX ÷ VIX3M（3 個月）：平常小於 1；大於 1 代表眼前的恐慌高過 3 個月後，2006 年以來約 11% 的日子，最高 1.43（2008-10-24）。大於 1 時列進「今天值得注意」。</dd></div>
+    <div><dt>✕ 選擇不做</dt><dd>不寫「大於 1 就該買」這類訊號：只標出位置。</dd></div>
+  </dl><blockquote class="mx-quote"><p>「有沒有什麼指標適合拿來理解市場的 sentiment？VIX 應該就算是一種」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#i-vixts">打開 VIX 期限結構 →</a></div>
+</details></li><li><details class="mx-card" id="mx-1204-02">
+  <summary><span class="log">MX-1204-02 · 2026-12-04</span><h3>台股籌碼：成交量、融資、P/C 比</h3></summary>
+  <div class="mx-body"><dl class="mx-dl">
+    <div><dt>讀者遇到什麼</dt><dd>台股的熱度除了漲跌，還要看量、看大家借了多少錢、選擇權的避險；這些都不在網站上。</dd></div>
+    <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>新增「台股籌碼」一組：成交金額（上市＋上櫃，預設藍橘堆疊、可切上市或上櫃）、融資餘額、台指選擇權 P/C 比（未平倉）。資料來自證交所、櫃買中心、期交所，從近期開始，每天往前補歷史。</dd></div>
+    <div><dt>✕ 選擇不做</dt><dd>不上紅綠、不寫解讀：量大、融資增加、P/C 比高都不是單純的好或壞；會被擋的官方來源，一次只抓一點。</dd></div>
+  </dl><blockquote class="mx-quote"><p>「台灣的上櫃通常也會一起看交易量，是否也可以選擇上市＋上櫃堆起來」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#chips">看台股籌碼 →</a></div>
 </details></li></ul>
 </section>
 <section aria-labelledby="ground">
   <h2 id="ground"><span class="log">GROUND CREW</span>看不見的地勤</h2>
   <p class="sub">讀者看不到這些，但每天準時更新，都靠它們。</p>
-  <ul class="lb-ground"><li><p class="log">MX-1121-05</p><h3>每個交易日自動更新兩次</h3><p>台灣時間 15:00（台股收盤後）、06:30（美股收盤後），GitHub 自動抓資料、重建網站；證交所抓不到時改用 Yahoo。</p></li><li><p class="log">MX-1121-01</p><h3>台股數字對過兩個來源</h3><p>近期的台股以證交所為準，和 Yahoo 比對 255 天一致；更早的資料才用 Yahoo 補。</p></li><li><p class="log">MX-1121-03</p><h3>只公開網站那一半</h3><p>公開的只有網頁和行情資料；私人的檔案留在作者自己的電腦，不會被推上去。</p></li><li><p class="log">MX-1122-06</p><h3>每次改版，留一份當時的樣子</h3><p>推上線前，把整個網頁連同當時的資料存一份；「歷史版本」打得開每一版。</p></li><li><p class="log">MX-1124-04</p><h3>排程避開整點，再多排幾次</h3><p>GitHub 的排程整點最擠，常晚好幾小時甚至跳過；改成 15:17、16:47、06:47、07:47、08:47，資料沒變就不會多一筆更新。</p></li><li><p class="log">MX-1124-14</p><h3>部署失敗，自己再試一次</h3><p>打包好的網站偶爾還沒登記好就去部署；先等 15 秒，失敗再等 30 秒重試。</p></li><li><p class="log">MX-1124-02</p><h3>收盤價空白時的補救</h3><p>Yahoo 偶爾最後一天的收盤是空的；確定已經收盤，才改用當天收盤價補上。</p></li><li><p class="log">MX-1125-01</p><h3>官方網站斷線，等一下再試</h3><p>櫃買中心偶爾直接斷線；等 10 秒重試，最多 3 次，讀到一半先存起來。</p></li></ul>
+  <ul class="lb-ground"><li><p class="log">MX-1121-05</p><h3>每個交易日自動更新兩次</h3><p>台灣時間 15:00（台股收盤後）、06:30（美股收盤後），GitHub 自動抓資料、重建網站；證交所抓不到時改用 Yahoo。</p></li><li><p class="log">MX-1121-01</p><h3>台股數字對過兩個來源</h3><p>近期的台股以證交所為準，和 Yahoo 比對 255 天一致；更早的資料才用 Yahoo 補。</p></li><li><p class="log">MX-1121-03</p><h3>只公開網站那一半</h3><p>公開的只有網頁和行情資料；私人的檔案留在作者自己的電腦，不會被推上去。</p></li><li><p class="log">MX-1122-06</p><h3>每次改版，留一份當時的樣子</h3><p>推上線前，把整個網頁連同當時的資料存一份；「歷史版本」打得開每一版。</p></li><li><p class="log">MX-1124-04</p><h3>排程避開整點，再多排幾次</h3><p>GitHub 的排程整點最擠，常晚好幾小時甚至跳過；改成 15:17、16:47、06:47、07:47、08:47，資料沒變就不會多一筆更新。</p></li><li><p class="log">MX-1124-14</p><h3>部署失敗，自己再試一次</h3><p>打包好的網站偶爾還沒登記好就去部署；先等 15 秒，失敗再等 30 秒重試。</p></li><li><p class="log">MX-1124-02</p><h3>收盤價空白時的補救</h3><p>Yahoo 偶爾最後一天的收盤是空的；確定已經收盤，才改用當天收盤價補上。</p></li><li><p class="log">MX-1125-01</p><h3>官方網站斷線，等一下再試</h3><p>櫃買中心偶爾直接斷線；等 10 秒重試，最多 3 次，讀到一半先存起來。</p></li><li><p class="log">MX-1130-06</p><h3>寄信前，先抓最新資料</h3><p>寄信那台機器自己先抓一次行情、重建網頁，信裡不會是前一天的數字。</p></li><li><p class="log">MX-1204-01</p><h3>寄信改由電腦準時叫</h3><p>GitHub 排程常晚好幾小時；改由作者的電腦每天 8:00 叫 GitHub 寄，同一天只寄一封，排程晚到下午就不寄。</p></li><li><p class="log">MX-1204-04</p><h3>會被擋的來源，慢慢補歷史</h3><p>證交所、期交所一次抓太多會被擋；每次只往前補一年（融資 60 天），失敗就停，下次接著補。</p></li></ul>
 </section>
 
 <section aria-labelledby="deck">
   <h2 id="deck">投影片版</h2>
   <p class="sub">同一份維修日誌做成簡報：子琦廣播帶路，雙宇引用 Robert 改裝當天說的話。</p>
-  <div class="pick" role="group" aria-label="選擇版本"><button type="button" data-r="16x9" aria-pressed="false">電腦版 16:9 · 32 頁</button><button type="button" data-r="4x5" aria-pressed="false">手機版 4:5 · 10 張</button></div>
-  <p class="dls">下載 PDF：<a href="logbook/16x9/16x9_維修日誌_20261127_v2.pdf" download>電腦版 16:9（9.9 MB）</a>　<a href="logbook/4x5/4x5_維修日誌_20261127_v2.pdf" download>手機版 4:5（4.1 MB）</a></p><p class="dls muted">第 2 版 · 出版日期 2026-11-27　網站目前版本 2026-12-04（使用教學 v5；手冊頁標出版日期和網站目前版本）<br><span class="stale">手冊出版後網站又改版 14 次，畫面可能和手冊不完全一樣，以網站為準。</span></p>
-  <div class="deck" data-r="16x9"><div class="strip" tabindex="0" aria-label="維修日誌 電腦版 16:9，左右滑動"><img src="logbook/16x9/01.jpg" alt="封面：SW711 TECH LOG 維修日誌，股市晴雨表是怎麼改出來的。機長陳雙宇與座艙長永瀨子琦。" loading="lazy"><img src="logbook/16x9/02.jpg" alt="飛行紀錄：2026-11-20 開工到 11-23 的時間軸，以及三個設計初衷：一眼看懂、只講事實、看長一點。" loading="lazy"><img src="logbook/16x9/03.jpg" alt="MX-1120-06：最上面一個大字：晴、陰、雨" loading="lazy"><img src="logbook/16x9/04.jpg" alt="MX-1123-04：頁首一直都在" loading="lazy"><img src="logbook/16x9/05.jpg" alt="MX-1122-03：比較：把指標放在一起看" loading="lazy"><img src="logbook/16x9/06.jpg" alt="MX-1122-07：勾選按鈕直接露出來" loading="lazy"><img src="logbook/16x9/07.jpg" alt="MX-1123-13：使用教學：機長和座艙長帶你看" loading="lazy"><img src="logbook/16x9/08.jpg" alt="MX-1123-15：全螢幕時，手機自己轉橫向" loading="lazy"><img src="logbook/16x9/09.jpg" alt="MX-1123-17：維修日誌：每一次改裝都記下來" loading="lazy"><img src="logbook/16x9/10.jpg" alt="MX-1126-01：磚塊總覽：17 個指標一頁看完" loading="lazy"><img src="logbook/16x9/11.jpg" alt="MX-1125-03：晴雨日曆：上半台股、下半美股" loading="lazy"><img src="logbook/16x9/12.jpg" alt="MX-1123-21：深色、淺色，自己選" loading="lazy"><img src="logbook/16x9/13.jpg" alt="MX-1127-01：漲跌顏色：紅漲綠跌，也可以綠漲紅跌" loading="lazy"><img src="logbook/16x9/14.jpg" alt="MX-1127-07：台指期夜盤：明天開盤前的溫度計" loading="lazy"><img src="logbook/16x9/15.jpg" alt="MX-1120-05：風向指標不上紅綠" loading="lazy"><img src="logbook/16x9/16.jpg" alt="MX-1123-06：名字寫錯了，就改" loading="lazy"><img src="logbook/16x9/17.jpg" alt="MX-1123-07：本益比：估計值標「估計」" loading="lazy"><img src="logbook/16x9/18.jpg" alt="MX-1121-10：台積電本益比：和自己的過去比" loading="lazy"><img src="logbook/16x9/19.jpg" alt="MX-1122-11：黃金、比特幣：放一組，但不吵" loading="lazy"><img src="logbook/16x9/20.jpg" alt="MX-1125-04：晴雨規則：VIX 高，只降一級" loading="lazy"><img src="logbook/16x9/21.jpg" alt="MX-1123-19：走勢圖上標事件" loading="lazy"><img src="logbook/16x9/22.jpg" alt="MX-1127-03：台債：沒成交的日子，官方沿用前一筆" loading="lazy"><img src="logbook/16x9/23.jpg" alt="MX-1121-01：走勢圖：5 天到最長" loading="lazy"><img src="logbook/16x9/24.jpg" alt="MX-1121-09：季線、年線：參考座標" loading="lazy"><img src="logbook/16x9/25.jpg" alt="MX-1121-13：景氣燈號：每月一根" loading="lazy"><img src="logbook/16x9/26.jpg" alt="MX-1123-11：比較裡的景氣燈號，看得出顏色" loading="lazy"><img src="logbook/16x9/27.jpg" alt="MX-1123-05：展開細節：這次跌得算深嗎" loading="lazy"><img src="logbook/16x9/28.jpg" alt="MX-1123-09：回測：長期持有、年線、景氣燈號" loading="lazy"><img src="logbook/16x9/29.jpg" alt="MX-1124-16：新增四個指標：櫃買、道瓊、那斯達克綜合、台債 10 年" loading="lazy"><img src="logbook/16x9/30.jpg" alt="MX-1123-23：大跌表格：點一下，標出「水面下」那一段" loading="lazy"><img src="logbook/16x9/31.jpg" alt="看不見的地勤：每個交易日自動更新兩次、台股數字對過兩個來源、只公開網站那一半、每次改版，留一份當時的樣子、排程避開整點，再多排幾次、部署失敗，自己再試一次、收盤價空白時的補救、官方網站斷線，等一下再試。" loading="lazy"><img src="logbook/16x9/32.jpg" alt="結尾：市場有晴有雨，這個小工具還在改。" loading="lazy"></div><div class="ctl"><button type="button" class="prev" aria-label="上一張">‹</button><span class="pos" aria-live="polite">1 / 32</span><button type="button" class="next" aria-label="下一張">›</button><button type="button" class="fs">全螢幕</button></div></div><div class="deck" data-r="4x5"><div class="strip" tabindex="0" aria-label="維修日誌 手機版 4:5，左右滑動"><img src="logbook/4x5/01.jpg" alt="封面：SW711 TECH LOG 維修日誌。機長陳雙宇與座艙長永瀨子琦。" loading="lazy"><img src="logbook/4x5/02.jpg" alt="飛行紀錄：每一次改裝，都在回答三件事：一眼看懂、只講事實、看長一點。" loading="lazy"><img src="logbook/4x5/03.jpg" alt="初衷 01「一眼看懂」的所有改裝：最上面一個大字：晴、陰、雨、頁首一直都在、比較：把指標放在一起看、勾選按鈕直接露出來、使用教學：機長和座艙長帶你看、全螢幕時，手機自己轉橫向、維修日誌：每一次改裝都記下來、磚塊總覽：17 個指標一頁看完、晴雨日曆：上半台股、下半美股、深色、淺色，自己選、漲跌顏色：紅漲綠跌，也可以綠漲紅跌、台指期夜盤：明天開盤前的溫度計。" loading="lazy"><img src="logbook/4x5/04.jpg" alt="MX-1126-01：磚塊總覽：17 個指標一頁看完" loading="lazy"><img src="logbook/4x5/05.jpg" alt="初衷 02「只講事實」的所有改裝：風向指標不上紅綠、名字寫錯了，就改、本益比：估計值標「估計」、台積電本益比：和自己的過去比、黃金、比特幣：放一組，但不吵、晴雨規則：VIX 高，只降一級、走勢圖上標事件、台債：沒成交的日子，官方沿用前一筆。" loading="lazy"><img src="logbook/4x5/06.jpg" alt="MX-1125-04：晴雨規則：VIX 高，只降一級" loading="lazy"><img src="logbook/4x5/07.jpg" alt="初衷 03「看長一點」的所有改裝：走勢圖：5 天到最長、季線、年線：參考座標、景氣燈號：每月一根、比較裡的景氣燈號，看得出顏色、展開細節：這次跌得算深嗎、回測：長期持有、年線、景氣燈號、新增四個指標：櫃買、道瓊、那斯達克綜合、台債 10 年、大跌表格：點一下，標出「水面下」那一段。" loading="lazy"><img src="logbook/4x5/08.jpg" alt="MX-1124-16：新增四個指標：櫃買、道瓊、那斯達克綜合、台債 10 年" loading="lazy"><img src="logbook/4x5/09.jpg" alt="看不見的地勤：每個交易日自動更新兩次、台股數字對過兩個來源、只公開網站那一半、每次改版，留一份當時的樣子、排程避開整點，再多排幾次、部署失敗，自己再試一次、收盤價空白時的補救、官方網站斷線，等一下再試。" loading="lazy"><img src="logbook/4x5/10.jpg" alt="結尾：市場有晴有雨，這個小工具還在改。" loading="lazy"></div><div class="ctl"><button type="button" class="prev" aria-label="上一張">‹</button><span class="pos" aria-live="polite">1 / 10</span><button type="button" class="next" aria-label="下一張">›</button><button type="button" class="fs">全螢幕</button></div></div>
+  <div class="pick" role="group" aria-label="選擇版本"><button type="button" data-r="16x9" aria-pressed="false">電腦版 16:9 · 48 頁</button><button type="button" data-r="4x5" aria-pressed="false">手機版 4:5 · 10 張</button></div>
+  <p class="dls">下載 PDF：<a href="logbook/16x9/16x9_維修日誌_20261204_v3.pdf" download>電腦版 16:9（14.1 MB）</a>　<a href="logbook/4x5/4x5_維修日誌_20261204_v3.pdf" download>手機版 4:5（4.1 MB）</a></p><p class="dls muted">第 3 版 · 出版日期 2026-12-04　網站目前版本 2026-12-04（維修日誌 v3（44 張改裝卡，每頁印版次與出版日期））</p>
+  <div class="deck" data-r="16x9"><div class="strip" tabindex="0" aria-label="維修日誌 電腦版 16:9，左右滑動"><img src="logbook/16x9/01.jpg" alt="封面：SW711 TECH LOG 維修日誌，股市晴雨表是怎麼改出來的。機長陳雙宇與座艙長永瀨子琦。" loading="lazy"><img src="logbook/16x9/02.jpg" alt="飛行紀錄：2026-11-20 開工到 11-23 的時間軸，以及三個設計初衷：一眼看懂、只講事實、看長一點。" loading="lazy"><img src="logbook/16x9/03.jpg" alt="MX-1120-06：最上面一個大字：晴、陰、雨" loading="lazy"><img src="logbook/16x9/04.jpg" alt="MX-1123-04：頁首一直都在" loading="lazy"><img src="logbook/16x9/05.jpg" alt="MX-1122-03：比較：把指標放在一起看" loading="lazy"><img src="logbook/16x9/06.jpg" alt="MX-1122-07：勾選按鈕直接露出來" loading="lazy"><img src="logbook/16x9/07.jpg" alt="MX-1123-13：使用教學：機長和座艙長帶你看" loading="lazy"><img src="logbook/16x9/08.jpg" alt="MX-1123-15：全螢幕時，手機自己轉橫向" loading="lazy"><img src="logbook/16x9/09.jpg" alt="MX-1123-17：維修日誌：每一次改裝都記下來" loading="lazy"><img src="logbook/16x9/10.jpg" alt="MX-1126-01：磚塊總覽：17 個指標一頁看完" loading="lazy"><img src="logbook/16x9/11.jpg" alt="MX-1125-03：晴雨日曆：上半台股、下半美股" loading="lazy"><img src="logbook/16x9/12.jpg" alt="MX-1123-21：深色、淺色，自己選" loading="lazy"><img src="logbook/16x9/13.jpg" alt="MX-1127-01：漲跌顏色：紅漲綠跌，也可以綠漲紅跌" loading="lazy"><img src="logbook/16x9/14.jpg" alt="MX-1127-07：台指期夜盤：明天開盤前的溫度計" loading="lazy"><img src="logbook/16x9/15.jpg" alt="MX-1120-05：風向指標不上紅綠" loading="lazy"><img src="logbook/16x9/16.jpg" alt="MX-1123-06：名字寫錯了，就改" loading="lazy"><img src="logbook/16x9/17.jpg" alt="MX-1123-07：本益比：估計值標「估計」" loading="lazy"><img src="logbook/16x9/18.jpg" alt="MX-1121-10：台積電本益比：和自己的過去比" loading="lazy"><img src="logbook/16x9/19.jpg" alt="MX-1122-11：黃金、比特幣：放一組，但不吵" loading="lazy"><img src="logbook/16x9/20.jpg" alt="MX-1125-04：晴雨規則：VIX 高，只降一級" loading="lazy"><img src="logbook/16x9/21.jpg" alt="MX-1123-19：走勢圖上標事件" loading="lazy"><img src="logbook/16x9/22.jpg" alt="MX-1127-03：台債：沒成交的日子，官方沿用前一筆" loading="lazy"><img src="logbook/16x9/23.jpg" alt="MX-1121-01：走勢圖：5 天到最長" loading="lazy"><img src="logbook/16x9/24.jpg" alt="MX-1121-09：季線、年線：參考座標" loading="lazy"><img src="logbook/16x9/25.jpg" alt="MX-1121-13：景氣燈號：每月一根" loading="lazy"><img src="logbook/16x9/26.jpg" alt="MX-1123-11：比較裡的景氣燈號，看得出顏色" loading="lazy"><img src="logbook/16x9/27.jpg" alt="MX-1123-05：展開細節：這次跌得算深嗎" loading="lazy"><img src="logbook/16x9/28.jpg" alt="MX-1123-09：回測：長期持有、年線、景氣燈號" loading="lazy"><img src="logbook/16x9/29.jpg" alt="MX-1124-16：新增四個指標：櫃買、道瓊、那斯達克綜合、台債 10 年" loading="lazy"><img src="logbook/16x9/30.jpg" alt="MX-1123-23：大跌表格：點一下，標出「水面下」那一段" loading="lazy"><img src="logbook/16x9/31.jpg" alt="MX-1127-21：存圖：一鍵傳給家人" loading="lazy"><img src="logbook/16x9/32.jpg" alt="MX-1127-28：晴雨日曆：太陽、雲、雨，一列一週" loading="lazy"><img src="logbook/16x9/33.jpg" alt="MX-1129-05：小飛機和段落選單：長長一頁不迷路" loading="lazy"><img src="logbook/16x9/34.jpg" alt="MX-1130-03：每天早上，信箱收到今天的天氣" loading="lazy"><img src="logbook/16x9/35.jpg" alt="MX-1201-03：小國旗：一眼分台灣、美國" loading="lazy"><img src="logbook/16x9/36.jpg" alt="MX-1201-04：按住拖曳，量一段期間" loading="lazy"><img src="logbook/16x9/37.jpg" alt="MX-1201-08：預設改成綠漲紅跌" loading="lazy"><img src="logbook/16x9/38.jpg" alt="MX-1127-19：抓不到，就寫停在哪一天" loading="lazy"><img src="logbook/16x9/39.jpg" alt="MX-1201-06：利率漲跌改用 bp" loading="lazy"><img src="logbook/16x9/40.jpg" alt="MX-1204-05：虛線直接寫它是什麼" loading="lazy"><img src="logbook/16x9/41.jpg" alt="MX-1204-09：手冊寫上出版日期" loading="lazy"><img src="logbook/16x9/42.jpg" alt="MX-1127-23：平常一天震多大" loading="lazy"><img src="logbook/16x9/43.jpg" alt="MX-1129-01：特斯拉、SpaceX 上機" loading="lazy"><img src="logbook/16x9/44.jpg" alt="MX-1129-04：台積電河流圖" loading="lazy"><img src="logbook/16x9/45.jpg" alt="MX-1201-02：VIX 期限結構" loading="lazy"><img src="logbook/16x9/46.jpg" alt="MX-1204-02：台股籌碼：成交量、融資、P/C 比" loading="lazy"><img src="logbook/16x9/47.jpg" alt="看不見的地勤：每個交易日自動更新兩次、台股數字對過兩個來源、只公開網站那一半、每次改版，留一份當時的樣子、排程避開整點，再多排幾次、部署失敗，自己再試一次、收盤價空白時的補救、官方網站斷線，等一下再試、寄信前，先抓最新資料、寄信改由電腦準時叫、會被擋的來源，慢慢補歷史。" loading="lazy"><img src="logbook/16x9/48.jpg" alt="結尾：市場有晴有雨，這個小工具還在改。" loading="lazy"></div><div class="ctl"><button type="button" class="prev" aria-label="上一張">‹</button><span class="pos" aria-live="polite">1 / 48</span><button type="button" class="next" aria-label="下一張">›</button><button type="button" class="fs">全螢幕</button></div></div><div class="deck" data-r="4x5"><div class="strip" tabindex="0" aria-label="維修日誌 手機版 4:5，左右滑動"><img src="logbook/4x5/01.jpg" alt="封面：SW711 TECH LOG 維修日誌。機長陳雙宇與座艙長永瀨子琦。" loading="lazy"><img src="logbook/4x5/02.jpg" alt="飛行紀錄：每一次改裝，都在回答三件事：一眼看懂、只講事實、看長一點。" loading="lazy"><img src="logbook/4x5/03.jpg" alt="初衷 01「一眼看懂」的所有改裝：最上面一個大字：晴、陰、雨、頁首一直都在、比較：把指標放在一起看、勾選按鈕直接露出來、使用教學：機長和座艙長帶你看、全螢幕時，手機自己轉橫向、維修日誌：每一次改裝都記下來、磚塊總覽：17 個指標一頁看完、晴雨日曆：上半台股、下半美股、深色、淺色，自己選、漲跌顏色：紅漲綠跌，也可以綠漲紅跌、台指期夜盤：明天開盤前的溫度計、存圖：一鍵傳給家人、晴雨日曆：太陽、雲、雨，一列一週、小飛機和段落選單：長長一頁不迷路、每天早上，信箱收到今天的天氣、小國旗：一眼分台灣、美國、按住拖曳，量一段期間、預設改成綠漲紅跌。" loading="lazy"><img src="logbook/4x5/04.jpg" alt="MX-1201-04：按住拖曳，量一段期間" loading="lazy"><img src="logbook/4x5/05.jpg" alt="初衷 02「只講事實」的所有改裝：風向指標不上紅綠、名字寫錯了，就改、本益比：估計值標「估計」、台積電本益比：和自己的過去比、黃金、比特幣：放一組，但不吵、晴雨規則：VIX 高，只降一級、走勢圖上標事件、台債：沒成交的日子，官方沿用前一筆、抓不到，就寫停在哪一天、利率漲跌改用 bp、虛線直接寫它是什麼、手冊寫上出版日期。" loading="lazy"><img src="logbook/4x5/06.jpg" alt="MX-1204-05：虛線直接寫它是什麼" loading="lazy"><img src="logbook/4x5/07.jpg" alt="初衷 03「看長一點」的所有改裝：走勢圖：5 天到最長、季線、年線：參考座標、景氣燈號：每月一根、比較裡的景氣燈號，看得出顏色、展開細節：這次跌得算深嗎、回測：長期持有、年線、景氣燈號、新增四個指標：櫃買、道瓊、那斯達克綜合、台債 10 年、大跌表格：點一下，標出「水面下」那一段、平常一天震多大、特斯拉、SpaceX 上機、台積電河流圖、VIX 期限結構、台股籌碼：成交量、融資、P/C 比。" loading="lazy"><img src="logbook/4x5/08.jpg" alt="MX-1204-02：台股籌碼：成交量、融資、P/C 比" loading="lazy"><img src="logbook/4x5/09.jpg" alt="看不見的地勤：每個交易日自動更新兩次、台股數字對過兩個來源、只公開網站那一半、每次改版，留一份當時的樣子、排程避開整點，再多排幾次、部署失敗，自己再試一次、收盤價空白時的補救、官方網站斷線，等一下再試、寄信前，先抓最新資料、寄信改由電腦準時叫、會被擋的來源，慢慢補歷史。" loading="lazy"><img src="logbook/4x5/10.jpg" alt="結尾：市場有晴有雨，這個小工具還在改。" loading="lazy"></div><div class="ctl"><button type="button" class="prev" aria-label="上一張">‹</button><span class="pos" aria-live="polite">1 / 10</span><button type="button" class="next" aria-label="下一張">›</button><button type="button" class="fs">全螢幕</button></div></div>
 </section>
 </div>
 </main>
 <footer class="site-footer">
   <div class="foot">
-    <p>網頁更新於 2026-12-04 13:16（台灣時間）。只整理公開行情，用來觀察市場，不是投資建議。</p>
+    <p>網頁更新於 2026-12-04 13:43（台灣時間）。只整理公開行情，用來觀察市場，不是投資建議。</p>
     <p><a href="index.html">回到今天的天氣</a> · <a href="guide.html" target="_blank" rel="noopener">使用教學</a> · <a href="logbook.html" target="_blank" rel="noopener">維修日誌</a> · <a href="History/index.html">歷史版本</a></p>
     <p><a href="https://robert3h.github.io/lsa711/">Robert Huang 黃星翰</a> 的小工具 · © 2026</p>
   </div>

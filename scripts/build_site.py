@@ -1860,7 +1860,7 @@ def backtest_page(series_map, ndc, w, built, nav_links, has_ndc):
 <footer class="site-footer">
   <div class="foot">
     <p>網頁更新於 {built}（台灣時間）。只整理公開行情，用來觀察市場，不是投資建議。</p>
-    <p><a href="index.html">回到今天的天氣</a> · <a href="History/index.html">歷史版本</a></p>
+    <p><a href="index.html">回到今天的天氣</a></p>
     <p><a href="https://robert3h.github.io/lsa711/">Robert Huang 黃星翰</a> 的小工具 · © 2026</p>
   </div>
 </footer>
@@ -1980,8 +1980,9 @@ def deck_pair(folder, name, alts=None, eager=2):
 
 
 def site_version():
-    """網站目前版本＝website/History/versions.json 最新一筆（snapshot_site.py 每次改版推上線前存的）。"""
-    f = OUT.parent / "History" / "versions.json"
+    """網站目前版本＝scripts/site_versions.json 最新一筆（snapshot_site.py 每次改版推上線前存的）。
+    2026-12-05 起歷史版本不再放網站，只存本機壓縮檔；這份清單留在 scripts/，GitHub 上重建網站也讀得到。"""
+    f = Path(__file__).resolve().parent / "site_versions.json"
     try:
         vs = json.loads(f.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -2034,7 +2035,7 @@ def doc_shell(title, body, w, built, nav_links, extra_css="", extra_js=""):
 <footer class="site-footer">
   <div class="foot">
     <p>網頁更新於 {built}（台灣時間）。只整理公開行情，用來觀察市場，不是投資建議。</p>
-    <p><a href="index.html">回到今天的天氣</a> · <a href="guide.html">使用教學</a> · <a href="logbook.html">維修日誌</a> · <a href="History/index.html">歷史版本</a></p>
+    <p><a href="index.html">回到今天的天氣</a> · <a href="guide.html">使用教學</a> · <a href="logbook.html">維修日誌</a></p>
     <p><a href="https://robert3h.github.io/lsa711/">Robert Huang 黃星翰</a> 的小工具 · © 2026</p>
   </div>
 </footer>
@@ -2916,7 +2917,6 @@ tr.inside td{{white-space:normal;font-size:12px;line-height:1.6;color:#8f8d87;pa
     <p><a href="guide.html">使用教學</a>（雙宇和子琦帶你看懂這個網站）</p>
     <p><a href="backtest.html">長期來看：回測</a>（年線進出、景氣燈號 vs 長期持有）</p>
     <p><a href="logbook.html">維修日誌</a>（這個小工具每一次改了什麼、為什麼這樣改）</p>
-    <p><a href="History/index.html">歷史版本</a>（每次改版前存一份當時的畫面）</p>
     <p>網頁更新於 {built}（台灣時間）。只整理公開行情，用來觀察市場，不是投資建議。</p>
     <p><a href="https://robert3h.github.io/lsa711/">Robert Huang 黃星翰</a> 的小工具 · © 2026</p>
   </div>

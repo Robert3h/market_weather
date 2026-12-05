@@ -822,8 +822,8 @@ tr.inside td{white-space:normal;font-size:12px;line-height:1.6;color:var(--c-mut
   <details class="xp"><summary title="分享、複製圖片、下載 PNG、列印或存 PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>分享・存圖</summary><div class="xp-menu"><button type="button" data-x="share">分享</button><button type="button" data-x="copy">複製圖片</button><button type="button" data-x="png">下載 PNG</button><button type="button" data-x="pdf">列印／存 PDF</button></div><span class="xp-msg" aria-live="polite"></span></details>
 </div>
   <div class="facts"><div class="fact">
-    <h3>有資料以來（2025-12-26 起）單日最大賣超、買超</h3>
-    <div class="range" role="img" aria-label="有資料以來（2025-12-26 起）最低 賣超 3,026 億，最高 買超 1,178 億，現在 賣超 412 億，在區間的 62% 位置">
+    <h3>52 週單日最大賣超、買超</h3>
+    <div class="range" role="img" aria-label="52 週最低 賣超 3,026 億，最高 買超 1,178 億，現在 賣超 412 億，在區間的 62% 位置">
       <span class="bar"><i style="left:62.2%"></i></span>
       <span class="lo">賣超 3,026 億<small>2026-10-15</small></span><span class="hi">買超 1,178 億<small>2026-04-08</small></span>
     </div>
@@ -918,8 +918,7 @@ tr.inside td{white-space:normal;font-size:12px;line-height:1.6;color:var(--c-mut
     <p><a href="guide.html" target="_blank" rel="noopener">使用教學</a>（雙宇和子琦帶你看懂這個網站）</p>
     <p><a href="backtest.html">長期來看：回測</a>（年線進出、景氣燈號 vs 長期持有）</p>
     <p><a href="logbook.html" target="_blank" rel="noopener">維修日誌</a>（這個小工具每一次改了什麼、為什麼這樣改）</p>
-    <p><a href="History/index.html">歷史版本</a>（每次改版前存一份當時的畫面）</p>
-    <p>網頁更新於 2026-12-05 16:48（台灣時間）。只整理公開行情，用來觀察市場，不是投資建議。</p>
+    <p>網頁更新於 2026-12-05 22:26（台灣時間）。只整理公開行情，用來觀察市場，不是投資建議。</p>
     <p><a href="https://robert3h.github.io/lsa711/">Robert Huang 黃星翰</a> 的小工具 · © 2026</p>
   </div>
 </footer>
@@ -946,7 +945,7 @@ function loadSeries(code) {
   if (MW_SERIES[code]) return Promise.resolve(decode(MW_SERIES[code]));
   if (!loading[code]) loading[code] = new Promise((ok, fail) => {
     const s = document.createElement("script");
-    s.src = "series/" + code + ".js?v=202612051648";
+    s.src = "series/" + code + ".js?v=202612052226";
     s.onload = () => MW_SERIES[code] ? ok(decode(MW_SERIES[code])) : fail();
     s.onerror = fail;
     document.head.appendChild(s);

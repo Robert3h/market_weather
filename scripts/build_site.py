@@ -31,11 +31,13 @@ YIELDS = ("us10y", "tw10y")
 AVG_MODE = {"turnover_all": "pct", "pcr": "diff"}
 SERIES_EXTRA = {}   # 走勢檔多帶的資料（例：成交金額的上市 a、上櫃 b），build() 時填
 STACK_COLORS = ("#7fa7d9", "#d97757")
+# 三大法人累計線（2026-12-05）：代號（走勢檔裡的欄位，sum＝三個加總）、名稱、顏色（避開紅綠，紅綠留給漲跌）
+FLOW_LINES = [("c", "外資", "#7fa7d9"), ("t", "投信", "#e0a95a"), ("s", "自營商", "#5fc4b8"), ("sum", "三大法人合計", "#ecebe6")]
 # 上市＋上櫃合計的指標 → (上市代號, 上櫃代號)。合計只算兩邊都有的日子；切到「上市」「上櫃」時讀各自完整的走勢檔（上市融資 2001 起、上櫃 2007 起）
 PARTS = {"turnover_all": ("turnover", "turnover_otc"), "margin_all": ("margin", "margin_otc")}   # 堆疊面積：上市（藍）、上櫃（橘）
 LISTED_LATE = ("spcx",)   # 真的是新上市；其他資料不滿一年的（例如台股籌碼還在補歷史）寫「有資料以來」
-SUFFIX = {"us10y": "%", "tw10y": "%", "turnover_all": " 億", "margin_all": " 億", "pcr": "%"}   # 走勢圖、比較圖數字後面加的單位   # 殖利率：顯示成 %，漲跌用「個百分點」（2026-11-24 加台債）
-DIGITS = {"taiex": 2, "otc": 2, "txn": 0, "spx": 2, "dji": 2, "ixic": 2, "2330": 1, "vix": 2, "vixts": 2, "turnover_all": 0, "pcr": 1, "margin_all": 0, "turnover": 0, "turnover_otc": 0, "margin": 0, "margin_otc": 0, "us10y": 3, "tw10y": 3, "usdtwd": 3, "2330_pe": 2, "gold": 1, "btc": 0}   # 走勢圖數字的小數位
+SUFFIX = {"us10y": "%", "tw10y": "%", "turnover_all": " 億", "margin_all": " 億", "pcr": "%", "inst": " 億"}   # 走勢圖、比較圖數字後面加的單位   # 殖利率：顯示成 %，漲跌用「個百分點」（2026-11-24 加台債）
+DIGITS = {"taiex": 2, "otc": 2, "txn": 0, "spx": 2, "dji": 2, "ixic": 2, "2330": 1, "vix": 2, "vixts": 2, "turnover_all": 0, "pcr": 1, "inst": 1, "margin_all": 0, "turnover": 0, "turnover_otc": 0, "margin": 0, "margin_otc": 0, "us10y": 3, "tw10y": 3, "usdtwd": 3, "2330_pe": 2, "gold": 1, "btc": 0}   # 走勢圖數字的小數位
 
 UP, DN, FLAT = "#ef6a5f", "#3fb27f", "#a7a59e"   # 紅漲綠跌（台股習慣），風向組用灰色
 WEATHER = {
@@ -75,15 +77,17 @@ ROWS = [
     # 2026-12-04 Robert：「融資餘額也可以像交易量，預設上市＋上櫃，但又可以選擇單獨上市／上櫃」（上櫃 2007 年起）
     ("margin_all", "融資餘額", "上市＋上櫃 · 證交所、櫃買中心 · 借錢買股票的總額", "台股籌碼", "point"),
     ("pcr", "選擇權 P/C 比", "台指選擇權 · 未平倉量 · 期交所 · 漲跌用個百分點", "台股籌碼", "point"),
+    # 2026-12-05 Robert：「外資累計買賣超」；三大法人都上網站。flow＝每天的買賣超（有正有負），磚塊寫今天外資，走勢圖畫累計
+    ("inst", "外資買賣超", "上市 · 證交所 · 走勢圖看累計，可加投信、自營商 · 億元", "台股籌碼", "flow"),
     ("gold", "黃金", "紐約期貨 · 美元／盎司", "其他資產", "price"),   # 2026-11-22 加：只看走勢，和其他資產比較
     ("btc", "比特幣", "BTC · 美元 · 週末也交易", "其他資產", "price"),
 ]
-SOURCES_TEXT = "證交所（台股、上市成交金額、融資餘額）、櫃買中心（櫃買指數、上櫃成交金額、上櫃融資餘額、台債 10 年）、期交所（台指期夜盤、選擇權 P/C 比）、Yahoo Finance（美股、VIX、美債、匯率、黃金、比特幣）、國發會（景氣燈號，政府資料開放平台）"
+SOURCES_TEXT = "證交所（台股、上市成交金額、融資餘額、三大法人買賣超）、櫃買中心（櫃買指數、上櫃成交金額、上櫃融資餘額、台債 10 年）、期交所（台指期夜盤、選擇權 P/C 比）、Yahoo Finance（美股、VIX、美債、匯率、黃金、比特幣）、國發會（景氣燈號，政府資料開放平台）"
 
 # 指標旁的小國旗（2026-12-01 Robert：「標記一下是屬於台股還是美股」）：圖和右上角漲跌顏色切換的國旗同一組
 FLAG_SVG = {"tw": ("台灣", '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#e8112d"/><rect width="15" height="10" fill="#0a2a8c"/><polygon points="7.50,1.40 8.06,2.92 9.30,1.88 9.02,3.48 10.62,3.20 9.58,4.44 11.10,5.00 9.58,5.56 10.62,6.80 9.02,6.52 9.30,8.12 8.06,7.08 7.50,8.60 6.94,7.08 5.70,8.12 5.98,6.52 4.38,6.80 5.42,5.56 3.90,5.00 5.42,4.44 4.38,3.20 5.98,3.48 5.70,1.88 6.94,2.92" fill="#fff"/><circle cx="7.5" cy="5" r="2.05" fill="#0a2a8c"/><circle cx="7.5" cy="5" r="1.75" fill="#fff"/></svg>'),
             "us": ("美國", '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="0.000" width="30" height="1.538" fill="#b31942"/><rect y="3.077" width="30" height="1.538" fill="#b31942"/><rect y="6.154" width="30" height="1.538" fill="#b31942"/><rect y="9.231" width="30" height="1.538" fill="#b31942"/><rect y="12.308" width="30" height="1.538" fill="#b31942"/><rect y="15.385" width="30" height="1.538" fill="#b31942"/><rect y="18.462" width="30" height="1.538" fill="#b31942"/><rect width="12" height="10.769" fill="#0a3161"/><circle cx="1.4" cy="1.30" r=".45" fill="#fff"/><circle cx="3.8" cy="1.30" r=".45" fill="#fff"/><circle cx="6.2" cy="1.30" r=".45" fill="#fff"/><circle cx="8.6" cy="1.30" r=".45" fill="#fff"/><circle cx="11.0" cy="1.30" r=".45" fill="#fff"/><circle cx="2.6" cy="3.05" r=".45" fill="#fff"/><circle cx="5.0" cy="3.05" r=".45" fill="#fff"/><circle cx="7.4" cy="3.05" r=".45" fill="#fff"/><circle cx="9.8" cy="3.05" r=".45" fill="#fff"/><circle cx="1.4" cy="4.80" r=".45" fill="#fff"/><circle cx="3.8" cy="4.80" r=".45" fill="#fff"/><circle cx="6.2" cy="4.80" r=".45" fill="#fff"/><circle cx="8.6" cy="4.80" r=".45" fill="#fff"/><circle cx="11.0" cy="4.80" r=".45" fill="#fff"/><circle cx="2.6" cy="6.55" r=".45" fill="#fff"/><circle cx="5.0" cy="6.55" r=".45" fill="#fff"/><circle cx="7.4" cy="6.55" r=".45" fill="#fff"/><circle cx="9.8" cy="6.55" r=".45" fill="#fff"/><circle cx="1.4" cy="8.30" r=".45" fill="#fff"/><circle cx="3.8" cy="8.30" r=".45" fill="#fff"/><circle cx="6.2" cy="8.30" r=".45" fill="#fff"/><circle cx="8.6" cy="8.30" r=".45" fill="#fff"/><circle cx="11.0" cy="8.30" r=".45" fill="#fff"/><circle cx="2.6" cy="10.05" r=".45" fill="#fff"/><circle cx="5.0" cy="10.05" r=".45" fill="#fff"/><circle cx="7.4" cy="10.05" r=".45" fill="#fff"/><circle cx="9.8" cy="10.05" r=".45" fill="#fff"/></svg>')}
-COUNTRY = {**dict.fromkeys(["taiex", "otc", "txn", "2330", "tw10y", "ndc", "turnover_all", "pcr", "margin_all"], "tw"),
+COUNTRY = {**dict.fromkeys(["taiex", "otc", "txn", "2330", "tw10y", "ndc", "turnover_all", "pcr", "margin_all", "inst"], "tw"),
            **dict.fromkeys(["spx", "dji", "ixic", "qqq", "sox", "smh", "nvda", "tsm", "tsla", "spcx", "vix", "vixts", "us10y"], "us"),
            "usdtwd": "us tw"}   # 黃金、比特幣是全球市場，不放
 
@@ -188,6 +192,8 @@ def fmt_value(code, v):
         return f"{v:,.0f} 億"
     if code == "pcr":
         return f"{v:.1f}%"
+    if code == "inst":   # 買賣超：正＝買超、負＝賣超
+        return f"{'買超' if v >= 0 else '賣超'} {abs(v):,.0f} 億"
     if code == "gold":
         return f"{v:,.1f}"
     if code == "btc":
@@ -223,6 +229,9 @@ def fmt_change(code, kind, series):
         return f"{arrow} {abs(c):.2f}%", UP if c > 0 else DN if c < 0 else FLAT
     c = b - a
     arrow = "▲" if c > 0 else "▼" if c < 0 else "－"
+    if kind == "flow":   # 買賣超：「漲跌」那格改寫近 5 個交易日累計（單日數字已經寫在旁邊）
+        f5 = sum(v for _, v in series[-5:])
+        return f"5日{'買超' if f5 >= 0 else '賣超'} {abs(f5):,.0f} 億", FLAT
     if kind == "vol":   # 量類：漲跌用 %，不上紅綠
         c = pct(series, len(series) - 1)
         return f"{arrow} {abs(c):.1f}%", FLAT
@@ -752,6 +761,12 @@ def chart_block(code, kind):
                  '<button type="button" data-m="price" aria-pressed="true">上市＋上櫃</button>'
                  '<button type="button" data-m="a" aria-pressed="false">上市</button>'
                  '<button type="button" data-m="b" aria-pressed="false">上櫃</button></div>\n  ')
+    if kind == "flow":   # 三大法人：可以多選要看哪幾條累計線（預設全部）；有正有負，不疊面積
+        legend = ('<p class="legend" data-for="price"><span title="選的期間第一天＝0，往上＝這段期間累計買超、往下＝累計賣超">'
+                  '<i style="border-color:#5a5d64"></i>0＝期間起點</span><span>每條線＝從起點開始把每天的買賣超加起來</span></p>')
+        modes = ('<div class="flowsel" role="group" aria-label="看哪幾個法人（可多選）">'
+                 + "".join(f'<button type="button" data-f="{k}" aria-pressed="true"><i style="background:{col}"></i>{t}</button>'
+                           for k, t, col in FLOW_LINES) + '</div>\n  ')
     pe_attr = f' data-pa="{PARTS[code][0]}" data-pb="{PARTS[code][1]}"' if code in PARTS else ""   # 單獨看上市／上櫃時載入的走勢檔
     pe_code = PE_FOR.get(code)
     if pe_code and (DATA_DIR / f"{pe_code}.csv").exists():   # 有本益比資料才出現「股價｜本益比」切換
@@ -786,7 +801,7 @@ def chart_block(code, kind):
 
 
 # 存圖時圖片底下寫的資料來源（和 SOURCES_TEXT 一致；沒列的是 Yahoo Finance）
-SRC_OF = {"turnover_all": "證交所、櫃買中心", "margin_all": "證交所、櫃買中心", "pcr": "期交所", "taiex": "證交所", "2330": "證交所", "otc": "櫃買中心", "tw10y": "櫃買中心", "txn": "期交所",
+SRC_OF = {"inst": "證交所", "turnover_all": "證交所、櫃買中心", "margin_all": "證交所、櫃買中心", "pcr": "期交所", "taiex": "證交所", "2330": "證交所", "otc": "櫃買中心", "tw10y": "櫃買中心", "txn": "期交所",
           "2330_pe": "證交所", "spx_pe": "multpl.com"}
 # 存圖（2026-11-27 Robert）：每張走勢圖右下角一顆淡色小按鈕，照現在的深淺色、漲跌顏色輸出；圖片底下自動加資料日期和來源
 # 2026-12-04 Robert：「直接快速分享給其他應用程式或 LINE」→ 最前面加「分享」：叫出手機（iPhone、Android 各自）的分享選單，
@@ -919,7 +934,7 @@ def swing_fact(code, kind, s):
     """平常一天震多大（2026-11-27 Robert：標準差區間放掉，改加這一行）。
     用近一年「每天的漲跌」實際排名（中位數、九成），不假設常態分布：真正的大跌比常態分布說的更常發生。
     價格類和匯率用 %，殖利率用「個百分點」，VIX 用「點」。夜盤的漲跌是和前一天結算比，不是收盤對收盤，不算。"""
-    if code in ("txn", "vixts") or kind == "vol":   # 期限結構是比值，看的是在 1 的上面或下面，不看一天變多少
+    if code in ("txn", "vixts") or kind in ("vol", "flow"):   # 期限結構是比值，看的是在 1 的上面或下面，不看一天變多少
         return ""
     cut =(dt.date.fromisoformat(s[-1][0]) - dt.timedelta(days=365)).isoformat()
     i0 = next((i for i, x in enumerate(s) if x[0] > cut), len(s))
@@ -973,7 +988,7 @@ def facts_block(code, kind, s):
     f = lambda v: fmt_value(code, v)
     rng = "52 週" if s[0][0] <= cut else f"{'上市以來' if code in LISTED_LATE else '有資料以來'}（{s[0][0]} 起）"   # 2026-11-29：SpaceX 上市不到一年
     parts = [f"""<div class="fact">
-    <h3>{rng}高低</h3>
+    <h3>{rng}{"單日最大賣超、買超" if kind == "flow" else "高低"}</h3>
     <div class="range" role="img" aria-label="{rng}最低 {f(lo_v)}，最高 {f(hi_v)}，現在 {f(last_v)}，在區間的 {pos:.0f}% 位置">
       <span class="bar"><i style="left:{pos:.1f}%"></i></span>
       <span class="lo">{f(lo_v)}<small>{lo_d}</small></span><span class="hi">{f(hi_v)}<small>{hi_d}</small></span>
@@ -1166,7 +1181,64 @@ function riverPrep(pe, days, c, i0, last) {
   return {i0, peAt, mults, eps: i => peAt[i] == null ? null : c[i] / peAt[i]};
 }
 
+// 三大法人買賣超（2026-12-05 Robert）：每條線＝從期間起點開始把每天的買賣超加起來（起點那天＝0）；
+// 可以多選外資、投信、自營商、合計。有買超也有賣超（正負混在一起），所以畫成幾條線，不疊面積。
+function renderFlow(box) {
+  const data = box._data; if (!data) return;
+  const r = box._range, days = data.days, n = days.length, last = n - 1, i0 = startIndex(days, r);
+  const on = FLOW_LINES.filter(([k]) => box.querySelector(`.flowsel button[data-f="${k}"]`).getAttribute("aria-pressed") === "true");
+  const daily = k => k === "sum" ? (i => data.c[i] + data.t[i] + data.s[i]) : (i => data[k][i]);
+  const lines = on.map(([k, name, color]) => {
+    const f = daily(k), cum = new Array(n).fill(0);
+    for (let i = i0 + 1; i <= last; i++) cum[i] = cum[i - 1] + f(i);
+    return {k, name, color, f, cum};
+  });
+  const plot = box.querySelector(".plot"), readout = box.querySelector(".readout");
+  const bs = v => `${v >= 0 ? "買超" : "賣超"} ${Math.abs(v).toLocaleString("en-US", {maximumFractionDigits: 0})} 億`;
+  if (!lines.length) { plot.replaceChildren(); readout.textContent = "點上面的按鈕，選要看哪幾個法人。"; return; }
+  const W = Math.max(plot.clientWidth, 280), H = 230, pl = 4, pr = 58, pt = 10, pb = 34;
+  const step = Math.max(1, Math.floor((last - i0) / (W * 2)));
+  const pts = []; for (let i = i0; i <= last; i += step) pts.push(i); if (pts[pts.length - 1] !== last) pts.push(last);
+  let lo = 0, hi = 0;
+  for (const L of lines) for (let i = i0; i <= last; i++) { if (L.cum[i] < lo) lo = L.cum[i]; if (L.cum[i] > hi) hi = L.cum[i]; }
+  if (lo === hi) { lo -= 1; hi += 1; }
+  const pad = (hi - lo) * 0.05; lo -= pad; hi += pad;
+  const span = Math.max(last - i0, 1);
+  const X = i => pl + (i - i0) / span * (W - pl - pr), Y = v => pt + (1 - (v - lo) / (hi - lo)) * (H - pt - pb);
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `${RANGE_LABEL[r]}三大法人累計買賣超：${iso(days[i0])} 到 ${iso(days[last])}`});
+  const ticks = niceTicks(lo, hi, 4);
+  for (const t of ticks) {
+    el("line", {x1: pl, x2: W - pr, y1: Y(t), y2: Y(t), stroke: t === 0 ? "#5a5d64" : "#262930", "stroke-dasharray": t === 0 ? "3 4" : ""}, svg);
+    el("text", {x: W - pr + 6, y: Y(t) + 4}, svg).textContent = t.toLocaleString("en-US", {maximumFractionDigits: 0}) + " 億";
+  }
+  if (!ticks.includes(0)) el("line", {x1: pl, x2: W - pr, y1: Y(0), y2: Y(0), stroke: "#5a5d64", "stroke-dasharray": "3 4"}, svg);
+  for (const L of lines) el("polyline", {points: pts.map(i => X(i).toFixed(1) + "," + Y(L.cum[i]).toFixed(1)).join(" "), fill: "none",
+    stroke: L.color, "stroke-width": L.k === "sum" ? 1.2 : 1.8, "stroke-dasharray": L.k === "sum" ? "6 3" : "", "stroke-linejoin": "round"}, svg);
+  el("text", {x: pl, y: H - 6}, svg).textContent = iso(days[i0]);
+  el("text", {x: W - pr, y: H - 6, "text-anchor": "end"}, svg).textContent = iso(days[last]);
+  const vline = el("line", {y1: pt, y2: H - pb, stroke: "#8f8d87", visibility: "hidden"}, svg);
+  const dots = lines.map(L => el("circle", {r: 3.5, fill: L.color, stroke: "#14161a", "stroke-width": 2, visibility: "hidden"}, svg));
+  plot.replaceChildren(svg);
+  const dot = L => `<span style="color:${L.color}">●</span>`;
+  const summary = `<b>${RANGE_LABEL[r]}累計</b>　` + lines.map(L => `<span class="nw">${dot(L)} ${L.name} ${bs(L.cum[last])}</span>`).join("　")
+    + `　<span class="nw" style="color:#8f8d87">${iso(days[i0])} 起</span>`;
+  readout.innerHTML = summary;
+  const show = ev => {
+    const rect = svg.getBoundingClientRect(), x = (ev.clientX - rect.left) / rect.width * W;
+    const i = Math.max(i0, Math.min(last, Math.round(i0 + (x - pl) / (W - pl - pr) * span)));
+    vline.setAttribute("x1", X(i)); vline.setAttribute("x2", X(i)); vline.setAttribute("visibility", "visible");
+    lines.forEach((L, k) => { dots[k].setAttribute("cx", X(i)); dots[k].setAttribute("cy", Y(L.cum[i])); dots[k].setAttribute("visibility", "visible"); });
+    readout.innerHTML = `<b>${iso(days[i])}</b>　` + lines.map(L => `<span class="nw">${dot(L)} ${L.name} 當天${bs(L.f(i))}・累計${bs(L.cum[i])}</span>`).join("　");
+  };
+  const hide = () => { vline.setAttribute("visibility", "hidden"); dots.forEach(d => d.setAttribute("visibility", "hidden")); readout.innerHTML = summary; };
+  svg.addEventListener("pointerdown", show);
+  svg.addEventListener("pointermove", show);
+  svg.addEventListener("pointerleave", hide);
+  svg.addEventListener("pointercancel", hide);
+}
+
 function render(box) {
+  if (box.dataset.kind === "flow") return renderFlow(box);
   const pe = box._mode === "pe";                 // 「本益比」模式：畫本益比＋期間平均 ±1 標準差
   const river = box._mode === "river";           // 「河流圖」模式：股價＋每股盈餘 × 倍數的色帶（2026-11-29）
   // 成交金額、融資（2026-12-04）：選「上市」「上櫃」時換成那一條自己完整的走勢檔；預設合計，畫成堆疊（Y 軸從 0 起，才看得出比例）
@@ -1419,6 +1491,10 @@ document.querySelectorAll(".chart").forEach(box => {
   box.querySelectorAll(".ranges button").forEach(b => b.addEventListener("click", () => {
     box._range = b.dataset.r;
     box.querySelectorAll(".ranges button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    render(box);
+  }));
+  box.querySelectorAll(".flowsel button").forEach(b => b.addEventListener("click", () => {   // 三大法人：可多選
+    b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
     render(box);
   }));
   box.querySelectorAll(".modes button").forEach(b => b.addEventListener("click", () => {   // 股價｜本益比
@@ -2124,7 +2200,7 @@ def tile(code, name, kind, s, stale):
 
 def group_stats(items):
     """組標題列：幾漲幾跌；全部是漲跌類（price）時加平均漲跌。items＝[(kind, series)]"""
-    chgs = [(k, pct(s, len(s) - 1) if k == "price" else s[-1][1] - s[-2][1]) for k, s in items if len(s) >= 2]
+    chgs = [(k, pct(s, len(s) - 1) if k == "price" else s[-1][1] if k == "flow" else s[-1][1] - s[-2][1]) for k, s in items if len(s) >= 2]
     up, dn = sum(c > 0 for _, c in chgs), sum(c < 0 for _, c in chgs)
     if chgs and all(k == "price" for k, _ in chgs):
         avg = sum(c for _, c in chgs) / len(chgs)
@@ -2445,6 +2521,11 @@ def build():
         for code_, s_ in ((ca, sa), (cb, sb)):   # 單獨看上市、上櫃時用的完整走勢檔
             if s_:
                 write_series(code_, s_)
+    # 三大法人（2026-12-05）：走勢檔的 c＝外資，另帶投信 t、自營商 s；只算三個都有的日子
+    fo, tr, de = load("inst_foreign"), dict(load("inst_trust")), dict(load("inst_dealer"))
+    inst = [(d, v, tr[d], de[d]) for d, v in fo if d in tr and d in de]
+    series_map["inst"] = [(d, v) for d, v, _, _ in inst]
+    SERIES_EXTRA["inst"] = {"t": [round(x, 1) for _, _, x, _ in inst], "s": [round(x, 1) for _, _, _, x in inst]}
     load_official_pct()
     missing = [name for code, name, *_ in ROWS if not series_map[code]]
     hist = weather_history(series_map["taiex"], series_map["spx"], series_map["vix"])
@@ -2532,7 +2613,10 @@ def build():
                 group_tiles.append(f'<span class="tile nodata"><span class="tn">{name}{flags(code)}</span><span class="stale">抓不到資料</span></span>')
                 continue
             chg, color = fmt_change(code, kind, s)
-            spark = spark_points([v for _, v in s[-SPARK_DAYS:]])
+            sv = [v for _, v in s[-SPARK_DAYS:]]
+            if kind == "flow":   # 買賣超：小走勢圖畫累計，每天的數字跳來跳去看不出方向
+                sv = [sum(sv[:k + 1]) for k in range(len(sv))]
+            spark = spark_points(sv)
             stale = ""
             if s[-1][0] < newest[group]:
                 stale = f'<small class="stale">資料停在 {md(s[-1][0])}</small>'
@@ -2590,7 +2674,7 @@ def build():
     missing_html = f'<p class="warn">抓不到：{"、".join(missing)}</p>' if missing else ""
     ma_js = json.dumps([{"n": n, "color": col} for n, col, _ in MA_LINES])
     cmp_meta = {code: {"name": name, "kind": kind, "dg": DIGITS.get(code, 2), "suf": SUFFIX.get(code, "")}
-                for code, name, _, _, kind in ROWS if series_map[code]}
+                for code, name, _, _, kind in ROWS if series_map[code] and kind != "flow"}   # 買賣超要畫累計，比較圖先不放
     if ndc:
         cmp_meta["ndc"] = {"name": "景氣燈號", "kind": "score", "dg": 0, "suf": " 分"}
     cmp_meta = json.dumps(cmp_meta, ensure_ascii=False)
@@ -2698,6 +2782,13 @@ details.grp[open]>.ghead h2::before{{transform:rotate(90deg)}}
 .modes button:hover{{color:#ecebe6;background:#1c1f24}}
 .modes button:focus-visible{{outline:2px solid #d97757;outline-offset:-2px}}
 .modes button[aria-pressed=true]{{background:#d97757;color:#14161a;font-weight:600}}
+.flowsel{{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}}
+.flowsel button{{font:inherit;font-size:13px;min-height:34px;padding:0 12px;border:1px solid #3a3d44;border-radius:8px;background:transparent;color:#8f8d87;cursor:pointer;display:inline-flex;align-items:center;gap:6px}}
+.flowsel button i{{width:10px;height:10px;border-radius:50%;opacity:.35}}
+.flowsel button:hover{{color:#ecebe6}}
+.flowsel button:focus-visible{{outline:2px solid #d97757;outline-offset:1px}}
+.flowsel button[aria-pressed=true]{{color:#ecebe6;border-color:#8f8d87}}
+.flowsel button[aria-pressed=true] i{{opacity:1}}
 .ranges button{{font:inherit;font-size:13px;min-height:32px;min-width:44px;padding:0 8px;border-radius:16px;border:1px solid #3a3d44;background:transparent;color:#c9c7c0;cursor:pointer}}
 .ranges button:hover{{border-color:#8f8d87;color:#ecebe6}}
 .ranges button:focus-visible{{outline:2px solid #d97757;outline-offset:1px}}
@@ -2836,7 +2927,7 @@ const UP="{UP}", DN="{DN}", NEUTRAL="#c9c7c0";
 const MA_LINES = {ma_js};
 const PE_MEAN = "{PE_MEAN}", PE_BAND = "{PE_BAND}";
 const RIVER_COLORS = {json.dumps(RIVER_COLORS)};
-const STACK_COLORS = {json.dumps(STACK_COLORS)};
+const STACK_COLORS = {json.dumps(STACK_COLORS)}, FLOW_LINES = {json.dumps(FLOW_LINES, ensure_ascii=False)};
 const NDC_COLORS = {json.dumps([c for _, c, _ in NDC_LIGHTS])}, NDC_NAMES = {json.dumps([n for n, _, _ in NDC_LIGHTS], ensure_ascii=False)};
 const NDC_LEAD = "{NDC_LEAD}", NDC_COIN = "{NDC_COIN}";
 const EVENTS = {events_js}, EV_COLOR = "#8f8d87";

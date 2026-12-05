@@ -29,7 +29,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 25       # 2026-12-04 從 15 放寬：台股籌碼補歷史時抓資料約 14 分鐘，加上裝字型、截預覽圖
+    timeout-minutes: 35       # 2026-12-04 從 15 放寬；12-05 再從 25 放寬：加三大法人（一天一問，補歷史每次多約 4 分鐘）
     environment:
       name: github-pages
       url: ${{ steps.deploy_retry.outputs.page_url || steps.deploy_first.outputs.page_url }}

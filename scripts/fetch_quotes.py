@@ -215,7 +215,7 @@ def run_backfill(fetch_unit, recent, older):
     往前補的單位還是失敗就停在那裡（下次從 CSV 最早的日子接著補，不會留缺口）。回傳 (資料, 補到哪一個單位, 錯誤)。"""
     rows, done, errors, last_recent = {}, None, [], None
     for i, u in enumerate(recent + older):
-        if i:   # 2026-12-04 Robert：間隔 3～5 秒隨機（平均 4 秒，比固定 3 秒更客氣；不偽裝成真人、不改程式的身分標示）
+        if i and not getattr(fetch_unit, "cached", lambda _: False)(u):   # 2026-12-04 Robert：間隔 3～5 秒隨機（平均 4 秒，比固定 3 秒更客氣；不偽裝成真人、不改程式的身分標示）
             time.sleep(random.uniform(*CHIP_PAUSE))
         for attempt in (1, 2):   # 偶爾網路查詢失敗、對方回應太慢（2026-12-04 GitHub 上遇過）
             try:
@@ -274,6 +274,40 @@ def fetch_twse_margin_day(d):
     return {}
 
 
+INST_CACHE = {}   # 三大法人：同一天一次請求就有外資、投信、自營商三個數字，三個代號共用，不重複問證交所
+
+
+def fetch_twse_inst_day(d):
+    """證交所『三大法人買賣金額統計表』：某一天上市市場外資、投信、自營商的買賣差額（買超為正），換成億元。2004-04-07 起，一次一天。
+    外資＝「外資及陸資(不含外資自營商)」（2004 年舊表叫「外資」）；自營商＝自行買賣＋避險（舊表只有一列「自營商」）；
+    「外資自營商」已算在自營商裡，不另外加（證交所合計也這樣算）。"""
+    if d not in INST_CACHE:
+        js = json.loads(get(f"https://www.twse.com.tw/rwd/zh/fund/BFI82U?type=day&dayDate={d:%Y%m%d}&response=json"))
+        got = {}
+        if js.get("stat") == "OK" and js.get("data"):
+            k = js["fields"].index("買賣差額")
+            f = t = s = 0.0
+            for r in js["data"]:
+                name, v = r[0], num(r[k])
+                if name.startswith("外資自營商"):
+                    continue
+                if name.startswith("外資"):
+                    f += v
+                elif name.startswith("投信"):
+                    t += v
+                elif name.startswith("自營商"):
+                    s += v
+            got = {"foreign": round(f / 1e8, 2), "trust": round(t / 1e8, 2), "dealer": round(s / 1e8, 2)}
+        INST_CACHE[d] = got   # 休市＝空的
+    return INST_CACHE[d]
+
+
+def inst_fetcher(key):
+    fn = lambda d: ({d.isoformat(): fetch_twse_inst_day(d)[key]} if fetch_twse_inst_day(d) else {})
+    fn.cached = lambda d: d in INST_CACHE   # 已經問過的日子不用再等 3～5 秒
+    return fn
+
+
 CHIP_BACK_DAYS = 60   # 一天一問的來源，每次往前補幾個週一～五（60 次 × 3 秒 ≈ 3 分鐘）
 
 # 代號 → (顯示名稱, 一次抓一個月 month／一天 day, 抓取函式, 最早補到哪個月 YYYY-MM, 來源說明)
@@ -285,6 +319,10 @@ CHIPS = {
     "margin": ("融資餘額（億元）", "day", fetch_twse_margin_day, "2001-01", "TWSE MI_MARGN"),   # 2026-12-04 加
     # 2026-12-04 Robert：「融資餘額也可以像交易量，預設上市＋上櫃，但又可以選擇單獨上市／上櫃」
     "margin_otc": ("上櫃融資餘額（億元）", "day", lambda d: fetch_tpex_margin_day(d), "2007-01", "TPEx margin balance"),
+    # 2026-12-05 Robert：「外資累計買賣超」，三大法人都存（同一次請求就有，之後要加不用從 2004 年重補）
+    "inst_foreign": ("外資買賣超（億元）", "day", inst_fetcher("foreign"), "2004-04", "TWSE BFI82U"),
+    "inst_trust": ("投信買賣超（億元）", "day", inst_fetcher("trust"), "2004-04", "TWSE BFI82U"),
+    "inst_dealer": ("自營商買賣超（億元）", "day", inst_fetcher("dealer"), "2004-04", "TWSE BFI82U"),
 }
 
 

@@ -1735,7 +1735,13 @@ document.querySelectorAll(".xp").forEach(xp => {
         addEventListener("afterprint", done);
         document.documentElement.classList.add("print1");
        
-        im.decode().catch(() => {}).then(() => window.print());
+        // 2026-12-06 Robert：日曆這種直的圖印出來被切成兩頁 → 整張縮到一頁裡（max-height），直的圖用直向紙、橫的用橫向
+        im.decode().catch(() => {}).then(() => {
+          let pg = document.getElementById("xp-page");
+          if (!pg) { pg = document.createElement("style"); pg.id = "xp-page"; document.head.appendChild(pg); }
+          pg.textContent = `@page{size:${im.naturalHeight > im.naturalWidth ? "portrait" : "landscape"}}`;
+          window.print();
+        });
       }
     }).catch(() => say("圖還沒畫好，請先展開走勢圖"));
   });
@@ -2364,7 +2370,7 @@ THEME_CSS = (":root{color-scheme:dark;" + "".join(f"--c-{n}:{d};" for d, (n, _) 
              ".xp-msg{display:block;margin-top:4px;color:var(--c-muted)}.xp-msg:empty{display:none}"
              "#xp-print{display:none}"
              "@media print{html.print1 body>*:not(#xp-print){display:none!important}"
-             "html.print1 #xp-print{display:block}html.print1 #xp-print img{width:100%;height:auto}"
+             "html.print1 #xp-print{display:block}html.print1 #xp-print img{display:block;width:auto;height:auto;max-width:100%;max-height:96vh;margin:0 auto;break-inside:avoid}"
              "html.print1,html.print1 body{background:#fff!important;margin:0}}"
              ".dls{margin:10px 0 4px;font-size:14px;color:var(--c-muted)}"
              ".dls a{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;margin:4px 6px 4px 0;border:1px solid var(--c-rule3);"

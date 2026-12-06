@@ -345,6 +345,7 @@ def ndc_row(rows):
   <p class="legend" data-for="lead" hidden><span><i style="border-color:{NDC_LEAD};border-top-style:solid"></i>領先指標</span><span><i style="border-color:{NDC_COIN};border-top-style:solid"></i>同時指標</span><span>（不含趨勢；100＝長期趨勢）</span></p>
   <p class="note">每月一筆，約每月 27 日公布上個月，所以比股市慢 1～2 個月。9 個構成項目裡有一項是股價指數。領先指標通常比燈號早幾個月轉彎。</p>
   {XP_MENU}
+  {explain_html("ndc")}
   </div>
 </details>"""
 
@@ -742,6 +743,44 @@ def source_down(code):
     return (s[-1][0] if s else "", since[:10])
 
 
+# 頭像解說（2026-12-06 Robert：「有些指標不太理解意義，例如 P/C 比，由雙宇或子琦的頭像來解說」→ 選 B＋C：
+# 平常收起來只放「這是什麼？問子琦」，打開是雙宇問、子琦答）。只說明數字是什麼、通常怎麼看，不說買賣。
+# 頭像從 LSA 網站複製到 website/assets/（avatar-julian＝雙宇、avatar-ginni＝子琦）
+EXPLAIN = {
+    "pcr": ("P/C 比越高，是大家比較悲觀嗎？",
+            "剛好相反，台灣常見的看法是「越高越樂觀」。賣出 Put（賣權）的大多是法人，等於在說「我賭不會大跌」，敢賣的人越多，P/C 比就越高。"
+            "所以比值高，代表很多大戶覺得下面有撐。不過這只是常見的解讀、不是定律，看它和自己的期間平均（虛線）比，比看單一天有意義。"),
+    "vixts": ("VIX 除以 VIX3M，這個數字在看什麼？",
+              "VIX 是大家對「接下來一個月」的緊張程度，VIX3M 是「接下來三個月」。平常大家比較擔心遠的、不擔心近的，所以比值小於 1。"
+              "一旦超過 1，就是大家突然對「眼前」很緊張，通常發生在急跌的時候。"),
+    "txf_foreign": ("外資淨空單 10 萬口，是在看空台股嗎？",
+                    "不一定。外資手上本來就有很多台股，常常用期貨空單來「買保險」，萬一下跌，期貨賺的可以補現股賠的。"
+                    "所以單看數字大小意義不大，比較常看的是它突然大增還是大減，再搭配外資買賣超一起看。"),
+    "us_spread": ("利差變成負的，為什麼大家會緊張？",
+                  "正常來說，錢借越久利息越高，所以 10 年期利率比 2 年期高，利差是正的。變成負的叫「倒掛」，意思是市場覺得經濟會變差、之後會降息。"
+                  "過去幾次美國經濟衰退前都出現過，但從倒掛到衰退可能隔一兩年，也有倒掛了卻沒衰退的時候。"),
+    "margin_all": ("融資餘額變多，是好事還是壞事？",
+                   "融資就是跟券商借錢買股票，餘額是大家還沒還的總數。變多代表借錢進場的人變多、市場比較熱；"
+                   "但一旦大跌，借錢的人可能被追繳、被迫賣股，跌勢會被放大。可以把它想成市場「開了多少槓桿」。"),
+    "ndc": ("景氣燈號紅燈，是股市過熱的意思嗎？",
+            "不是。這是國發會替「整體經濟」打的分數：藍燈冷、綠燈剛好、紅燈熱，看的不是股市。"
+            "而且每月 27 日左右才公布上個月的分數，通常比股市慢。想早一點看出轉彎，可以切到「領先指標」。"),
+    "2330": ("本益比和河流圖要怎麼看？",
+             "本益比就是「用現在的股價買，要幾年的獲利才回本」，數字越高代表市場給的價錢越高。虛線是期間平均，上下兩條是常見的高低範圍。"
+             "河流圖把不同本益比畫成一條條色帶，看股價現在落在歷史上偏貴還是偏便宜的那一帶。但公司獲利前景變了，合理的價錢也會跟著變。"),
+}
+
+
+def explain_html(code):
+    if code not in EXPLAIN:
+        return ""
+    q, a = EXPLAIN[code]
+    return ('<details class="ask"><summary><img src="assets/avatar-ginni.jpg" alt="" width="24" height="24">這是什麼？問子琦</summary>'
+            f'<div class="ask-row"><img src="assets/avatar-julian.jpg" alt="雙宇" width="36" height="36"><p><b>雙宇</b>{html.escape(q)}</p></div>'
+            f'<div class="ask-row"><img src="assets/avatar-ginni.jpg" alt="子琦" width="36" height="36"><p><b>子琦</b>{html.escape(a)}</p></div>'
+            '<p class="ask-note">只是說明數字的意思，不是買賣訊號。</p></details>')
+
+
 def chart_block(code, kind):
     modes = ""
     buttons = "".join(
@@ -806,6 +845,7 @@ def chart_block(code, kind):
   <div class="plot"></div>
   <p class="evline" aria-live="polite"></p>{legend}
   {XP_MENU}
+  {explain_html(code)}
 </div>"""
 
 
@@ -2367,6 +2407,12 @@ THEME_CSS = (":root{color-scheme:dark;" + "".join(f"--c-{n}:{d};" for d, (n, _) 
              "main h2[id],aside h2[id],details.grp[id]{scroll-margin-top:var(--toc-offset,0px)}"
              # 存圖（2026-11-27）：走勢圖右下角，平常淡淡的，滑過或點開才明顯
              ".xp{display:block;text-align:right;margin:4px 0 0;font-size:12px}"
+             ".ask{margin:6px 0 0}.ask summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px 0 4px;border-radius:16px;border:1px solid var(--c-rule3);color:var(--c-ink);font-size:13px;cursor:pointer}"
+             ".ask summary::-webkit-details-marker{display:none}.ask summary:hover,.ask[open] summary{border-color:var(--c-accent);color:var(--c-accent)}"
+             ".ask summary:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}.ask summary img{width:24px;height:24px;border-radius:50%}"
+             ".ask-row{display:flex;gap:10px;align-items:flex-start;margin:10px 0 0}.ask-row img{width:36px;height:36px;border-radius:50%;flex:none;object-fit:cover}"
+             ".ask-row p{margin:0;background:var(--c-surface);border:1px solid var(--c-rule3);border-radius:4px 12px 12px 12px;padding:8px 12px;line-height:1.7;font-size:14px;color:var(--c-ink)}"
+             ".ask-row b{display:block;font-size:12px;color:var(--c-muted);font-weight:600;margin-bottom:2px}.ask-note{margin:6px 0 0 46px;font-size:12px;color:var(--c-muted)}"
              ".xp summary{list-style:none;display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 10px;border-radius:15px;"
              "border:1px solid transparent;color:var(--c-muted);opacity:.6;cursor:pointer;user-select:none}"
              ".xp summary::-webkit-details-marker{display:none}.xp summary svg{width:14px;height:14px}"

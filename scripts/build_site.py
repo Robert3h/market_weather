@@ -36,8 +36,8 @@ FLOW_LINES = [("c", "外資", "#7fa7d9"), ("t", "投信", "#e0a95a"), ("s", "自
 # 上市＋上櫃合計的指標 → (上市代號, 上櫃代號)。合計只算兩邊都有的日子；切到「上市」「上櫃」時讀各自完整的走勢檔（上市融資 2001 起、上櫃 2007 起）
 PARTS = {"turnover_all": ("turnover", "turnover_otc"), "margin_all": ("margin", "margin_otc")}   # 堆疊面積：上市（藍）、上櫃（橘）
 LISTED_LATE = ("spcx",)   # 真的是新上市；其他資料不滿一年的（例如台股籌碼還在補歷史）寫「有資料以來」
-SUFFIX = {"us10y": "%", "tw10y": "%", "turnover_all": " 億", "margin_all": " 億", "pcr": "%", "inst": " 億"}   # 走勢圖、比較圖數字後面加的單位   # 殖利率：顯示成 %，漲跌用「個百分點」（2026-11-24 加台債）
-DIGITS = {"taiex": 2, "otc": 2, "txn": 0, "spx": 2, "dji": 2, "ixic": 2, "2330": 1, "vix": 2, "vixts": 2, "turnover_all": 0, "pcr": 1, "inst": 1, "margin_all": 0, "turnover": 0, "turnover_otc": 0, "margin": 0, "margin_otc": 0, "us10y": 3, "tw10y": 3, "usdtwd": 3, "2330_pe": 2, "gold": 1, "btc": 0}   # 走勢圖數字的小數位
+SUFFIX = {"txf_foreign": " 口", "us_spread": "%", "us10y": "%", "tw10y": "%", "turnover_all": " 億", "margin_all": " 億", "pcr": "%", "inst": " 億"}   # 走勢圖、比較圖數字後面加的單位   # 殖利率：顯示成 %，漲跌用「個百分點」（2026-11-24 加台債）
+DIGITS = {"txf_foreign": 0, "us_spread": 2, "taiex": 2, "otc": 2, "txn": 0, "spx": 2, "dji": 2, "ixic": 2, "2330": 1, "vix": 2, "vixts": 2, "turnover_all": 0, "pcr": 1, "inst": 1, "margin_all": 0, "turnover": 0, "turnover_otc": 0, "margin": 0, "margin_otc": 0, "us10y": 3, "tw10y": 3, "usdtwd": 3, "2330_pe": 2, "gold": 1, "btc": 0}   # 走勢圖數字的小數位
 
 UP, DN, FLAT = "#ef6a5f", "#3fb27f", "#a7a59e"   # 紅漲綠跌（台股習慣），風向組用灰色
 WEATHER = {
@@ -67,6 +67,7 @@ ROWS = [
     # 2026-12-01 加（Robert：看市場情緒）：VIX ÷ VIX3M。平常短期比長期低（< 1）；> 1＝眼前的恐慌高過 3 個月後，通常只在急跌時出現
     ("vixts", "VIX 期限結構", "VIX ÷ VIX3M · 大於 1＝短期恐慌高過長期", "風向", "point"),
     ("us10y", "美債 10 年殖利率", "US10Y · 漲跌用 bp（1 bp＝0.01 個百分點）", "風向", "bp"),   # 2026-12-01：利率漲跌改用 bp（業界慣例）
+    ("us_spread", "美債 10−2 年利差", "10 年減 2 年殖利率 · 美國財政部 · 小於 0＝倒掛 · 漲跌用 bp", "風向", "bp"),   # 2026-12-06 加
     ("tw10y", "台債 10 年殖利率", "指標公債 · 櫃買中心 · 沒成交的日子官方沿用前一筆 · 漲跌用 bp", "風向", "bp"),   # 2026-11-24 加
     ("usdtwd", "美元兌台幣", "USD/TWD", "風向", "point"),
     # 台股籌碼（2026-12-04 Robert）：vol＝漲跌用 %，但不上紅綠（量變大、融資增加不是單純的好或壞）
@@ -77,18 +78,19 @@ ROWS = [
     # 2026-12-04 Robert：「融資餘額也可以像交易量，預設上市＋上櫃，但又可以選擇單獨上市／上櫃」（上櫃 2007 年起）
     ("margin_all", "融資餘額", "上市＋上櫃 · 證交所、櫃買中心 · 借錢買股票的總額", "台股籌碼", "point"),
     ("pcr", "選擇權 P/C 比", "台指選擇權 · 未平倉量 · 期交所 · 漲跌用個百分點", "台股籌碼", "point"),
+    ("txf_foreign", "外資期貨未平倉", "外資及陸資 · 台指期多空未平倉口數淨額 · 期交所 · 負＝淨空單", "台股籌碼", "point"),   # 2026-12-06 加
     # 2026-12-05 Robert：「外資累計買賣超」；三大法人都上網站。flow＝每天的買賣超（有正有負），磚塊寫今天外資，走勢圖畫累計
     ("inst", "外資買賣超", "上市 · 證交所 · 走勢圖看累計，可加投信、自營商 · 億元", "台股籌碼", "flow"),
     ("gold", "黃金", "紐約期貨 · 美元／盎司", "其他資產", "price"),   # 2026-11-22 加：只看走勢，和其他資產比較
     ("btc", "比特幣", "BTC · 美元 · 週末也交易", "其他資產", "price"),
 ]
-SOURCES_TEXT = "證交所（台股、上市成交金額、融資餘額、三大法人買賣超）、櫃買中心（櫃買指數、上櫃成交金額、上櫃融資餘額、台債 10 年）、期交所（台指期夜盤、選擇權 P/C 比）、Yahoo Finance（美股、VIX、美債、匯率、黃金、比特幣）、國發會（景氣燈號，政府資料開放平台）"
+SOURCES_TEXT = "證交所（台股、上市成交金額、融資餘額、三大法人買賣超）、櫃買中心（櫃買指數、上櫃成交金額、上櫃融資餘額、台債 10 年）、期交所（台指期夜盤、選擇權 P/C 比、外資台指期未平倉）、Yahoo Finance（美股、VIX、美債、匯率、黃金、比特幣）、美國財政部（美債 10 年減 2 年利差）、國發會（景氣燈號，政府資料開放平台）"
 
 # 指標旁的小國旗（2026-12-01 Robert：「標記一下是屬於台股還是美股」）：圖和右上角漲跌顏色切換的國旗同一組
 FLAG_SVG = {"tw": ("台灣", '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#e8112d"/><rect width="15" height="10" fill="#0a2a8c"/><polygon points="7.50,1.40 8.06,2.92 9.30,1.88 9.02,3.48 10.62,3.20 9.58,4.44 11.10,5.00 9.58,5.56 10.62,6.80 9.02,6.52 9.30,8.12 8.06,7.08 7.50,8.60 6.94,7.08 5.70,8.12 5.98,6.52 4.38,6.80 5.42,5.56 3.90,5.00 5.42,4.44 4.38,3.20 5.98,3.48 5.70,1.88 6.94,2.92" fill="#fff"/><circle cx="7.5" cy="5" r="2.05" fill="#0a2a8c"/><circle cx="7.5" cy="5" r="1.75" fill="#fff"/></svg>'),
             "us": ("美國", '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="0.000" width="30" height="1.538" fill="#b31942"/><rect y="3.077" width="30" height="1.538" fill="#b31942"/><rect y="6.154" width="30" height="1.538" fill="#b31942"/><rect y="9.231" width="30" height="1.538" fill="#b31942"/><rect y="12.308" width="30" height="1.538" fill="#b31942"/><rect y="15.385" width="30" height="1.538" fill="#b31942"/><rect y="18.462" width="30" height="1.538" fill="#b31942"/><rect width="12" height="10.769" fill="#0a3161"/><circle cx="1.4" cy="1.30" r=".45" fill="#fff"/><circle cx="3.8" cy="1.30" r=".45" fill="#fff"/><circle cx="6.2" cy="1.30" r=".45" fill="#fff"/><circle cx="8.6" cy="1.30" r=".45" fill="#fff"/><circle cx="11.0" cy="1.30" r=".45" fill="#fff"/><circle cx="2.6" cy="3.05" r=".45" fill="#fff"/><circle cx="5.0" cy="3.05" r=".45" fill="#fff"/><circle cx="7.4" cy="3.05" r=".45" fill="#fff"/><circle cx="9.8" cy="3.05" r=".45" fill="#fff"/><circle cx="1.4" cy="4.80" r=".45" fill="#fff"/><circle cx="3.8" cy="4.80" r=".45" fill="#fff"/><circle cx="6.2" cy="4.80" r=".45" fill="#fff"/><circle cx="8.6" cy="4.80" r=".45" fill="#fff"/><circle cx="11.0" cy="4.80" r=".45" fill="#fff"/><circle cx="2.6" cy="6.55" r=".45" fill="#fff"/><circle cx="5.0" cy="6.55" r=".45" fill="#fff"/><circle cx="7.4" cy="6.55" r=".45" fill="#fff"/><circle cx="9.8" cy="6.55" r=".45" fill="#fff"/><circle cx="1.4" cy="8.30" r=".45" fill="#fff"/><circle cx="3.8" cy="8.30" r=".45" fill="#fff"/><circle cx="6.2" cy="8.30" r=".45" fill="#fff"/><circle cx="8.6" cy="8.30" r=".45" fill="#fff"/><circle cx="11.0" cy="8.30" r=".45" fill="#fff"/><circle cx="2.6" cy="10.05" r=".45" fill="#fff"/><circle cx="5.0" cy="10.05" r=".45" fill="#fff"/><circle cx="7.4" cy="10.05" r=".45" fill="#fff"/><circle cx="9.8" cy="10.05" r=".45" fill="#fff"/></svg>')}
-COUNTRY = {**dict.fromkeys(["taiex", "otc", "txn", "2330", "tw10y", "ndc", "turnover_all", "pcr", "margin_all", "inst"], "tw"),
-           **dict.fromkeys(["spx", "dji", "ixic", "qqq", "sox", "smh", "nvda", "tsm", "tsla", "spcx", "vix", "vixts", "us10y"], "us"),
+COUNTRY = {**dict.fromkeys(["taiex", "otc", "txn", "2330", "tw10y", "ndc", "turnover_all", "pcr", "margin_all", "inst", "txf_foreign"], "tw"),
+           **dict.fromkeys(["spx", "dji", "ixic", "qqq", "sox", "smh", "nvda", "tsm", "tsla", "spcx", "vix", "vixts", "us10y", "us_spread"], "us"),
            "usdtwd": "us tw"}   # 黃金、比特幣是全球市場，不放
 
 
@@ -192,6 +194,10 @@ def fmt_value(code, v):
         return f"{v:,.0f} 億"
     if code == "pcr":
         return f"{v:.1f}%"
+    if code == "txf_foreign":   # 正＝淨多單、負＝淨空單
+        return f"{'淨多單' if v >= 0 else '淨空單'} {abs(v) / 1e4:.1f} 萬口"
+    if code == "us_spread":
+        return f"{v:+.2f}%"
     if code == "inst":   # 買賣超：正＝買超、負＝賣超
         return f"{'買超' if v >= 0 else '賣超'} {abs(v):,.0f} 億"
     if code == "gold":
@@ -235,6 +241,8 @@ def fmt_change(code, kind, series):
     if kind == "vol":   # 量類：漲跌用 %，不上紅綠
         c = pct(series, len(series) - 1)
         return f"{arrow} {abs(c):.1f}%", FLAT
+    if code == "txf_foreign":   # 期貨未平倉：增減幾口
+        return f"{arrow} {abs(c):,.0f} 口", FLAT
     if code == "margin_all":   # 融資：增減幾億
         return f"{arrow} {abs(c):,.0f} 億", FLAT
     if kind == "bp":   # 利率：兩天相減 × 100 ＝ bp（1 bp＝0.01 個百分點）
@@ -802,7 +810,7 @@ def chart_block(code, kind):
 
 
 # 存圖時圖片底下寫的資料來源（和 SOURCES_TEXT 一致；沒列的是 Yahoo Finance）
-SRC_OF = {"inst": "證交所", "turnover_all": "證交所、櫃買中心", "margin_all": "證交所、櫃買中心", "pcr": "期交所", "taiex": "證交所", "2330": "證交所", "otc": "櫃買中心", "tw10y": "櫃買中心", "txn": "期交所",
+SRC_OF = {"txf_foreign": "期交所", "us_spread": "美國財政部", "inst": "證交所", "turnover_all": "證交所、櫃買中心", "margin_all": "證交所、櫃買中心", "pcr": "期交所", "taiex": "證交所", "2330": "證交所", "otc": "櫃買中心", "tw10y": "櫃買中心", "txn": "期交所",
           "2330_pe": "證交所", "spx_pe": "multpl.com"}
 # 存圖（2026-11-27 Robert）：每張走勢圖右下角一顆淡色小按鈕，照現在的深淺色、漲跌顏色輸出；圖片底下自動加資料日期和來源
 # 2026-12-04 Robert：「直接快速分享給其他應用程式或 LINE」→ 最前面加「分享」：叫出手機（iPhone、Android 各自）的分享選單，
@@ -943,7 +951,9 @@ def swing_fact(code, kind, s):
         unit, dg, ch = " 億", 0, lambda i: s[i][1] - s[i - 1][1]
     elif code == "pcr":
         unit, dg, ch = " 個百分點", 1, lambda i: s[i][1] - s[i - 1][1]
-    elif code in YIELDS:
+    elif code == "txf_foreign":
+        unit, dg, ch = " 口", 0, lambda i: s[i][1] - s[i - 1][1]
+    elif code in YIELDS or code == "us_spread":
         unit, dg, ch = " bp", 1, lambda i: (s[i][1] - s[i - 1][1]) * 100
     elif kind == "price" or code == "usdtwd":
         unit, dg, ch = "%", 2, lambda i: (s[i][1] / s[i - 1][1] - 1) * 100
@@ -1304,7 +1314,7 @@ function render(box) {
   const vsAvg = v => {   // pct：差幾 %；diff（P/C 比這種比率）：差幾個百分點
     if (box.dataset.avg === "diff") { const d = v - avg; return (d >= 0 ? "+" : "−") + Math.abs(d).toFixed(dg) + " 個百分點"; }
     const p = (v / avg - 1) * 100; return (p >= 0 ? "+" : "−") + Math.abs(p).toFixed(0) + "%"; };
-  const unitTxt = kind === "point" && suf.trim() === "億" ? " 億" : "";   // 融資：增減寫「▲ 40 億」
+  const unitTxt = kind === "point" && ["億", "口"].includes(suf.trim()) ? suf : "";   // 融資：增減寫「▲ 40 億」；外資期貨：「▼ 74147 口」
   const otcShare = (a, b) => { let sb = 0, st = 0; for (let k = a; k <= b; k++) { sb += data.b[k]; st += c[k]; } return (st ? sb / st * 100 : 0).toFixed(0) + "%"; };
   if (stat) {                                    // 平均線、±1 標準差線，左邊標數字
     for (const [v, col, label] of [[stat.mean, PE_MEAN, "平均"], [stat.mean + stat.sd, PE_BAND, "+1σ"], [stat.mean - stat.sd, PE_BAND, "−1σ"]]) {

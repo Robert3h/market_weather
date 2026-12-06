@@ -18,6 +18,7 @@
 import argparse
 import csv
 import datetime as dt
+import io
 import json
 import random
 import re
@@ -166,6 +167,7 @@ def fetch_twse_index(_, months=TWSE_MONTHS):
 # 新指標第一次只抓近期；之後每次執行除了近期，再往更早補 CHIP_BACK_MONTHS 個月（一天一問的補 CHIP_BACK_DAYS 天），直到 floor。
 # 每天跑好幾次，大約一兩週補完，證交所也不會因為一次抓太多而封鎖。
 CHIP_BACK_MONTHS = 12
+CHIP_BACK_MONTHS_OF = {"us_spread": 120}   # 財政部一年一個檔、同一年只問一次：每次往前補 10 年（約 10 次請求）
 CHIP_PAUSE = (3, 5)   # 台股籌碼每次請求之間等幾秒（隨機）
 
 
@@ -308,6 +310,52 @@ def inst_fetcher(key):
     return fn
 
 
+def fetch_taifex_fut_month(ym):
+    """期交所『三大法人－區分各期貨契約』臺股期貨（TXF）：外資及陸資「多空未平倉口數淨額」（正＝淨多單、負＝淨空單）。
+    下載檔一次一個月，只提供最近約 3 年（2026-12 實測 2024-01 起，更早回「日期時間錯誤」）；
+    這個月的結束日超過最新資料日也會回錯誤網頁 → 結束日往前退一天再試（最多 7 次）。2026-12-06 加。"""
+    y, m = int(ym[:4]), int(ym[4:])
+    start = dt.date(y, m, 1)
+    end = min(dt.date(y + (m == 12), m % 12 + 1, 1) - dt.timedelta(days=1), dt.datetime.now(TPE).date())
+    for _ in range(7 if end.month == dt.datetime.now(TPE).month and end.year == dt.datetime.now(TPE).year else 1):
+        if end < start:
+            return {}
+        raw = get(f"https://www.taifex.com.tw/cht/3/futContractsDateDown?queryStartDate={start:%Y/%m/%d}"
+                  f"&queryEndDate={end:%Y/%m/%d}&commodityId=TXF")
+        text = raw.decode("cp950", "replace")
+        if not text.lstrip().startswith("<"):
+            break
+        end -= dt.timedelta(days=1)
+    else:
+        return {}
+    rows = {}
+    for line in text.splitlines():
+        p = line.split(",")
+        if len(p) >= 14 and p[2].strip() == "外資及陸資" and p[0][:4].isdigit():
+            rows[p[0].replace("/", "-")] = int(num(p[13]))
+    return rows
+
+
+TREAS_CACHE = {}
+def fetch_treasury_spread_month(ym):
+    """美國財政部『Daily Treasury Par Yield Curve Rates』：10 年減 2 年殖利率（個百分點；小於 0＝倒掛）。
+    官方 CSV 一次一整年（1990 起），同一年只抓一次，其他月份從快取拿。2026-12-06 加（FRED 本機連不上，改用財政部原始來源）。"""
+    y = ym[:4]
+    if y not in TREAS_CACHE:
+        text = get("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"
+                   f"{y}/all?type=daily_treasury_yield_curve&field_tdr_date_value={y}&page&_format=csv").decode("utf-8", "replace")
+        got = {}
+        for r in csv.DictReader(io.StringIO(text)):
+            try:
+                mm, dd, yy = r["Date"].split("/")
+                got[f"{yy}-{mm}-{dd}"] = round(float(r["10 Yr"]) - float(r["2 Yr"]), 2)
+            except (KeyError, ValueError):
+                pass
+        TREAS_CACHE[y] = got
+    return {d: v for d, v in TREAS_CACHE[y].items() if d[:7] == f"{y}-{ym[4:]}"}
+fetch_treasury_spread_month.cached = lambda ym: ym[:4] in TREAS_CACHE
+
+
 CHIP_BACK_DAYS = 60   # 一天一問的來源，每次往前補幾個週一～五（60 次 × 3 秒 ≈ 3 分鐘）
 
 # 代號 → (顯示名稱, 一次抓一個月 month／一天 day, 抓取函式, 最早補到哪個月 YYYY-MM, 來源說明)
@@ -323,6 +371,9 @@ CHIPS = {
     "inst_foreign": ("外資買賣超（億元）", "day", inst_fetcher("foreign"), "2004-04", "TWSE BFI82U"),
     "inst_trust": ("投信買賣超（億元）", "day", inst_fetcher("trust"), "2004-04", "TWSE BFI82U"),
     "inst_dealer": ("自營商買賣超（億元）", "day", inst_fetcher("dealer"), "2004-04", "TWSE BFI82U"),
+    # 2026-12-06 Robert：照建議加「外資台指期未平倉」「美債利差」
+    "txf_foreign": ("外資台指期未平倉淨口數（口）", "month", fetch_taifex_fut_month, "2024-01", "TAIFEX futContractsDate"),
+    "us_spread": ("美債 10 年減 2 年利差（個百分點）", "month", fetch_treasury_spread_month, "1990-01", "US Treasury yield curve"),
 }
 
 
@@ -331,7 +382,7 @@ def fetch_chip(code, mode, fetch_unit, floor, backfill=True):
     if mode == "month":
         recent = [m[:6] for m in month_starts(TWSE_MONTHS_DAILY)]
         start = first[:4] + first[5:7] if first else recent[0]
-        older = prev_months(start, CHIP_BACK_MONTHS, floor.replace("-", "")) if backfill else []
+        older = prev_months(start, CHIP_BACK_MONTHS_OF.get(code, CHIP_BACK_MONTHS), floor.replace("-", "")) if backfill else []
     else:
         today = dt.datetime.now(TPE).date()
         recent = [today - dt.timedelta(days=k) for k in range(9, -1, -1) if (today - dt.timedelta(days=k)).weekday() < 5]

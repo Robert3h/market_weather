@@ -1585,7 +1585,7 @@ function chartImage(box) {
       }
       const readH = (line + 1) * LH + 6;
       m.font = `12px ${font}`;
-      const f1 = `資料至 ${last}${from ? "　來源：" + from : ""}`, f2 = "股市晴雨表 robert3h.github.io/market_weather";
+      const f1 = `資料至 ${last}${from ? "　來源：" + from : ""}`, f2 = "股市晴雨表 robert3h.github.io/market_weather・非投資建議";
       const two = m.measureText(f1 + "　" + f2).width > cw - pad * 2;   // 頁尾放不下就分兩行
       const legH = legs.length ? 22 : 0, footH = two ? 50 : 34;
       const chh = pad + titleH + readH + H + legH + footH;
@@ -1859,7 +1859,7 @@ def backtest_page(series_map, ndc, w, built, nav_links, has_ndc):
 </main>
 <footer class="site-footer">
   <div class="foot">
-    <p>網頁更新於 {built}（台灣時間）。只整理公開行情，用來觀察市場，不是投資建議。</p>
+    <p>網頁更新於 {built}（台灣時間）。數字整理自公開資料，可能延遲或有誤，以原始來源為準；不構成投資建議，也不推介任何標的。</p>
     <p><a href="index.html">回到今天的天氣</a></p>
     <p><a href="https://robert3h.github.io/lsa711/">Robert Huang 黃星翰</a> 的小工具 · © 2026</p>
   </div>
@@ -2034,7 +2034,7 @@ def doc_shell(title, body, w, built, nav_links, extra_css="", extra_js=""):
 </main>
 <footer class="site-footer">
   <div class="foot">
-    <p>網頁更新於 {built}（台灣時間）。只整理公開行情，用來觀察市場，不是投資建議。</p>
+    <p>網頁更新於 {built}（台灣時間）。數字整理自公開資料，可能延遲或有誤，以原始來源為準；不構成投資建議，也不推介任何標的。</p>
     <p><a href="index.html">回到今天的天氣</a> · <a href="guide.html">使用教學</a> · <a href="logbook.html">維修日誌</a></p>
     <p><a href="https://robert3h.github.io/lsa711/">Robert Huang 黃星翰</a> 的小工具 · © 2026</p>
   </div>
@@ -2716,6 +2716,7 @@ main{{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:22px}}
 .hero .word{{font-size:76px;font-weight:700;line-height:1}}
 .why{{margin:0;font-size:16px;line-height:1.6;color:#c9c7c0}}
 .dates{{margin:4px 0 0;font-size:13px;color:#8f8d87}}
+.disclaim{{margin:0 0 10px;font-size:12px;color:#8f8d87}}
 .night{{margin:8px 0 0;font-size:14px;color:#c9c7c0}}.night span{{color:#8f8d87;font-size:12px}}
 .block{{border-top:1px solid #262930;padding-top:14px;display:flex;flex-direction:column;gap:6px}}
 .block p{{margin:0;font-size:15px;line-height:1.6}}
@@ -2881,6 +2882,7 @@ tr.inside td{{white-space:normal;font-size:12px;line-height:1.6;color:#8f8d87;pa
   </div>
 </header>
 <div class="wrap">
+  <p class="disclaim">觀察市場用的小工具，只整理公開數字，不是投資建議。</p>
   {missing_html}
   <div class="cols">
     <aside id="today">
@@ -2917,7 +2919,7 @@ tr.inside td{{white-space:normal;font-size:12px;line-height:1.6;color:#8f8d87;pa
     <p><a href="guide.html">使用教學</a>（雙宇和子琦帶你看懂這個網站）</p>
     <p><a href="backtest.html">長期來看：回測</a>（年線進出、景氣燈號 vs 長期持有）</p>
     <p><a href="logbook.html">維修日誌</a>（這個小工具每一次改了什麼、為什麼這樣改）</p>
-    <p>網頁更新於 {built}（台灣時間）。只整理公開行情，用來觀察市場，不是投資建議。</p>
+    <p>網頁更新於 {built}（台灣時間）。數字整理自公開資料，可能延遲或有誤，以原始來源為準；不構成投資建議，也不推介任何標的。</p>
     <p><a href="https://robert3h.github.io/lsa711/">Robert Huang 黃星翰</a> 的小工具 · © 2026</p>
   </div>
 </footer>

@@ -1526,7 +1526,51 @@ document.querySelectorAll(".ddbtn").forEach(btn => btn.addEventListener("click",
 
 // ---------- 存圖（2026-11-27）：把現在畫面上的走勢圖畫到 canvas，照目前的深淺色、漲跌顏色 ----------
 // 頁面顏色是 CSS 變數，SVG 單獨變成圖片時讀不到 → 先把每個元素「實際算出來的顏色」寫死在複本上
+// 晴雨日曆存圖（2026-12-06 Robert：「日曆也加上」）：日曆是一格一格的 HTML，不是 SVG 圖，照畫面上每一格的位置、顏色畫到 canvas
+function calImage(box) {
+  const cal = box.querySelector(".cal"), r0 = cal.getBoundingClientRect();
+  if (!r0.width) return Promise.reject(new Error("no calendar"));
+  const font = getComputedStyle(document.body).fontFamily;
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const bg = css("--c-bg") || getComputedStyle(document.body).backgroundColor, ink = css("--c-ink") || "#ecebe6", muted = css("--c-muted") || "gray";
+  const name = "晴雨日曆", title = box.querySelector(".calhead h2").textContent.trim();
+  const sub = box.querySelector(".calhead span").innerText.split("\n").map(t => t.trim()).filter(Boolean);
+  const rel = el => { const r = el.getBoundingClientRect(); return {x: r.left - r0.left, y: r.top - r0.top, w: r.width, h: r.height}; };
+  const icons = [...cal.querySelectorAll(".ch svg")].map(svg => {
+    const copy = svg.cloneNode(true), a = svg.querySelectorAll("*"), b = copy.querySelectorAll("*");
+    a.forEach((o, k) => { const s = getComputedStyle(o);
+      b[k].setAttribute("style", `fill:${s.fill};stroke:${s.stroke};stroke-width:${s.strokeWidth};stroke-linecap:${s.strokeLinecap};stroke-linejoin:${s.strokeLinejoin}`); });
+    const r = rel(svg); copy.setAttribute("xmlns", SVGNS); copy.setAttribute("width", r.w * 2); copy.setAttribute("height", r.h * 2); copy.removeAttribute("class");
+    const im = new Image(); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+    return {im, r, p: im.decode().catch(() => {})};
+  });
+  return Promise.all(icons.map(i => i.p)).then(() => new Promise((ok, fail) => {
+    const S = 2, pad = 20, W = r0.width, H = r0.height, headH = 30 + sub.length * 18 + 8, footH = 50;
+    const cw = Math.max(W + pad * 2, 360), chh = pad + headH + H + footH;
+    const cv = document.createElement("canvas"); cv.width = cw * S; cv.height = chh * S;
+    const g = cv.getContext("2d"); g.scale(S, S);
+    g.fillStyle = bg; g.fillRect(0, 0, cw, chh); g.textBaseline = "alphabetic";
+    g.font = `700 18px ${font}`; g.fillStyle = ink; g.fillText(name, pad, pad + 18);
+    g.font = `13px ${font}`; g.fillStyle = muted; g.fillText(title, pad + g.measureText(name).width + 40, pad + 18);
+    sub.forEach((t, k) => g.fillText(t, pad, pad + 30 + 14 + k * 18));
+    const ox = pad, oy = pad + headH;
+    const rr = (r, rad) => { g.beginPath(); g.roundRect ? g.roundRect(ox + r.x, oy + r.y, r.w, r.h, rad) : g.rect(ox + r.x, oy + r.y, r.w, r.h); };
+    cal.querySelectorAll(".ch").forEach(el => { rr(rel(el), 3); g.fillStyle = getComputedStyle(el).backgroundColor; g.fill(); });
+    cal.querySelectorAll(".cell-off").forEach(el => { rr(rel(el), 4); g.setLineDash([3, 3]); g.strokeStyle = getComputedStyle(el).borderTopColor; g.lineWidth = 1; g.stroke(); g.setLineDash([]); });
+    icons.forEach(({im, r}) => { try { g.drawImage(im, ox + r.x, oy + r.y, r.w, r.h); } catch (e) {} });
+    cal.querySelectorAll(".calwd, .calside small, .calside .tu span").forEach(el => {
+      const s = getComputedStyle(el), r = rel(el); g.font = `${s.fontSize} ${font}`; g.fillStyle = s.color;
+      const t = el.textContent.trim(), tw = g.measureText(t).width;
+      g.fillText(t, ox + r.x + (s.textAlign === "left" ? 0 : (r.w - tw) / 2), oy + r.y + r.h / 2 + parseFloat(s.fontSize) * 0.36);
+    });
+    g.font = `12px ${font}`; g.fillStyle = muted;
+    g.fillText(`資料至 ${box.dataset.last}　每格上半＝台股、下半＝前一晚美股`, pad, oy + H + 22, cw - pad * 2);
+    g.fillText("股市晴雨表 robert3h.github.io/market_weather・非投資建議", pad, oy + H + 39, cw - pad * 2);
+    cv.toBlob(bl => bl ? ok({blob: bl, url: cv.toDataURL("image/png"), name, last: box.dataset.last}) : fail(new Error("toBlob")), "image/png");
+  }));
+}
 function chartImage(box) {
+  if (box.classList.contains("calbox")) return calImage(box);
   const svg = box.querySelector(".plot svg");
   if (!svg) return Promise.reject(new Error("no chart"));
   const isCmp = box.classList.contains("cmp");   // 比較圖（2026-11-27 Robert：「疊圖也要可以下載」）
@@ -1626,10 +1670,10 @@ function chartImage(box) {
   });
 }
 function xpName(box, info) {
-  return `股市晴雨表_${info.name}_${RANGE_LABEL[box._range] || box._range}_資料至${info.last}.png`.replace(/[\\/:*?"<>|\s]+/g, "");
+  return `股市晴雨表_${info.name}${box._range ? "_" + (RANGE_LABEL[box._range] || box._range) : ""}_資料至${info.last}.png`.replace(/[\\/:*?"<>|\s]+/g, "");
 }
 document.querySelectorAll(".xp").forEach(xp => {
-  const box = xp.closest(".chart, .cmp, .ndc"), msg = xp.querySelector(".xp-msg");
+  const box = xp.closest(".chart, .cmp, .ndc, .calbox"), msg = xp.querySelector(".xp-msg");
   const say = t => { msg.textContent = t; clearTimeout(xp._t); xp._t = setTimeout(() => { msg.textContent = ""; }, 4000); };
   const copyBtn = xp.querySelector('[data-x="copy"]');
   if (!(navigator.clipboard && window.ClipboardItem)) copyBtn.hidden = true;   // 不支援複製圖片的瀏覽器就不顯示這一項
@@ -1638,7 +1682,7 @@ document.querySelectorAll(".xp").forEach(xp => {
   const shareBtn = xp.querySelector('[data-x="share"]');
   if (!navigator.share) shareBtn.textContent = "複製連結";
   const link = SITE + "#" + ((box.closest("[id]") || {}).id || "");
-  const sig = () => [box._range, box._mode, box.querySelector(".readout").textContent,
+  const sig = () => [box._range, box._mode, (box.querySelector(".readout") || {}).textContent,
     document.documentElement.getAttribute("data-theme"), document.documentElement.getAttribute("data-updn")].join("|");
   const prep = () => { const s = sig(); if (xp._sig === s) return; xp._sig = s; xp._shot = null;
     chartImage(box).then(i => { if (xp._sig === s) xp._shot = i; }).catch(() => { xp._sig = null; }); };
@@ -2900,10 +2944,11 @@ tr.inside td{{white-space:normal;font-size:12px;line-height:1.6;color:#8f8d87;pa
         <p class="dates">台股 {md(today['date'])} 收盤 · 美股 {md(today['us_date'])} 收盤</p>{night_line}
       </div>
       {notes_html}
-      <section class="block">
+      <section class="block calbox" data-last="{today['date']}">
         <div class="calhead"><h2>最近 {len(cal)} 個交易日</h2><span>台股 晴 {ct['晴']} · 陰 {ct['陰']} · 雨 {ct['雨']}<br>美股 晴 {cu['晴']} · 陰 {cu['陰']} · 雨 {cu['雨']}</span></div>
         <div class="calwrap"><div class="cal">{cells}</div><div class="caltip" role="status" hidden></div></div>
         <p class="calnote">每格上半「台」＝台股當天、下半「美」＝前一晚美股；滑過或點一下看收盤</p>
+        {XP_MENU}
       </section>
     </aside>
     <main>

@@ -34,7 +34,11 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy_retry.outputs.page_url || steps.deploy_first.outputs.page_url }}
     steps:
+      # 2026-12-06：兩次推送接連觸發時，第二次排隊等第一次跑完，但預設 checkout 的是「觸發時」的舊版本，
+      # 第一次 commit 的新資料和網頁它沒拿到 → 最後 rebase 衝突失敗。改成每次都拿 main 最新的。
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: 抓行情
         run: python3 -I scripts/fetch_quotes.py --where "GitHub Actions"
@@ -66,7 +70,8 @@ jobs:
             exit 0
           fi
           git commit -m "自動更新資料 $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
-          git pull --rebase origin main
+          # 萬一還是遇到別人剛推的新版本：網頁和資料都是這次剛產生的比較新，衝突時以這次為準（-X theirs＝正在套用的這次 commit）
+          git pull --rebase -X theirs origin main
           git push
 
       - name: 準備部署

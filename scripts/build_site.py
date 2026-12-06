@@ -328,7 +328,7 @@ def ndc_row(rows):
     <span class="chg"><span style="color:{color}">● {light}燈</span><small class="sub">{diff_txt}</small></span>
     <svg class="spark" viewBox="0 0 84 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="{spark}" stroke="{color}" stroke-width="1.4" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
   </summary>
-  <div class="ndc" data-streak="{streak}">
+  <div class="ndc" data-streak="{streak}" data-src="國發會">
   <div class="modes" role="group" aria-label="圖表類型"><button type="button" data-m="signal" aria-pressed="true">燈號</button><button type="button" data-m="lead" aria-pressed="false">領先指標</button></div>
   <div class="ranges r6" role="group" aria-label="選擇期間">{buttons}</div>
   <p class="readout" aria-live="polite">載入中…</p>
@@ -336,6 +336,7 @@ def ndc_row(rows):
   <p class="legend" data-for="signal">{legend}</p>
   <p class="legend" data-for="lead" hidden><span><i style="border-color:{NDC_LEAD};border-top-style:solid"></i>領先指標</span><span><i style="border-color:{NDC_COIN};border-top-style:solid"></i>同時指標</span><span>（不含趨勢；100＝長期趨勢）</span></p>
   <p class="note">每月一筆，約每月 27 日公布上個月，所以比股市慢 1～2 個月。9 個構成項目裡有一項是股價指數。領先指標通常比燈號早幾個月轉彎。</p>
+  {XP_MENU}
   </div>
 </details>"""
 
@@ -1065,7 +1066,7 @@ CHART_JS = r"""
 window.MW_SERIES = window.MW_SERIES || {};
 const DAY = 86400000, SVGNS = "http://www.w3.org/2000/svg";
 const SITE = "https://robert3h.github.io/market_weather/";   // 分享出去的連結一律用線上網址（本機預覽也一樣）
-const RANGE_LABEL = {"5D":"5天","1M":"1個月","3M":"3個月","6M":"6個月","YTD":"今年以來","1Y":"1年","3Y":"3年","5Y":"5年","MAX":"最長"};
+const RANGE_LABEL = {"5D":"5天","1M":"1個月","3M":"3個月","6M":"6個月","YTD":"今年以來","1Y":"1年","3Y":"3年","5Y":"5年","10Y":"10年","20Y":"20年","MAX":"最長"};
 const loading = {};
 
 // 點開才載入那個指標的完整歷史（website/series/<代號>.js）
@@ -1534,7 +1535,10 @@ function chartImage(box) {
   const src = isCmp ? (box._mode === "overlay" ? "疊在一起：每條線從期間起點算漲跌 %" : "上下排：每張圖各自刻度")
     : nameEl && nameEl.querySelector("small") ? nameEl.querySelector("small").textContent.trim() : "";
   const data = box._mode === "pe" ? box._pe : box._data;
-  const last = isCmp ? (box._T1 || "") : data ? iso(data.days[data.days.length - 1]) : "";
+  const isNdc = box.classList.contains("ndc");   // 景氣燈號（2026-12-06 補分享）：每月一筆，資料至＝最後一個有分數的月份
+  const ndcLast = d => { const [y0, m0] = d.start.split("-").map(Number); let k = d.s.length - 1; while (k > 0 && d.s[k] == null) k--;
+    const t = y0 * 12 + m0 - 1 + k; return Math.floor(t / 12) + "-" + String(t % 12 + 1).padStart(2, "0"); };
+  const last = isCmp ? (box._T1 || "") : !data ? "" : isNdc ? ndcLast(data) : iso(data.days[data.days.length - 1]);
   const srcOf = c => c === "ndc" ? "國發會" : ((document.querySelector(`.chart[data-code="${c}"]`) || {dataset: {}}).dataset.src || "");
   const from = isCmp ? [...new Set((box._sel || []).map(srcOf).filter(Boolean))].join("、")
     : box._mode === "pe" ? box.dataset.pesrc : box.dataset.src;
@@ -1605,7 +1609,9 @@ function chartImage(box) {
         x = pad; g.font = `12px ${font}`;
         for (const l of legs) {
           const i = l.querySelector("i");
-          if (i) { g.strokeStyle = getComputedStyle(i).borderTopColor; g.lineWidth = 2; g.setLineDash([4, 3]);
+          if (i && i.classList.contains("sw")) {   // 景氣燈號的色塊圖例
+            g.fillStyle = getComputedStyle(i).backgroundColor; g.fillRect(x, y - 1, 10, 10); x += 15;
+          } else if (i) { g.strokeStyle = getComputedStyle(i).borderTopColor; g.lineWidth = 2; g.setLineDash([4, 3]);
             g.beginPath(); g.moveTo(x, y + 4); g.lineTo(x + 18, y + 4); g.stroke(); g.setLineDash([]); x += 23; }
           g.fillStyle = muted; g.fillText(l.textContent, x, y + 8); x += g.measureText(l.textContent).width + 14;
         }
@@ -1623,7 +1629,7 @@ function xpName(box, info) {
   return `股市晴雨表_${info.name}_${RANGE_LABEL[box._range] || box._range}_資料至${info.last}.png`.replace(/[\\/:*?"<>|\s]+/g, "");
 }
 document.querySelectorAll(".xp").forEach(xp => {
-  const box = xp.closest(".chart, .cmp"), msg = xp.querySelector(".xp-msg");
+  const box = xp.closest(".chart, .cmp, .ndc"), msg = xp.querySelector(".xp-msg");
   const say = t => { msg.textContent = t; clearTimeout(xp._t); xp._t = setTimeout(() => { msg.textContent = ""; }, 4000); };
   const copyBtn = xp.querySelector('[data-x="copy"]');
   if (!(navigator.clipboard && window.ClipboardItem)) copyBtn.hidden = true;   // 不支援複製圖片的瀏覽器就不顯示這一項

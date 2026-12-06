@@ -2194,7 +2194,7 @@ section h2 .log{margin-right:6px}
 .lb-topics{position:sticky;top:56px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:18px 0 0;padding:8px 0;background:#14161a}
 .lb-topics .log{margin-right:4px}
 .lb-topics button{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid #3a3d44;background:transparent;color:#c9c7c0;font:inherit;font-size:13px;cursor:pointer}
-.lb-topics button[aria-pressed=true]{border-color:#d97757;color:#ecebe6;background:#2a1f1a}
+.lb-topics button[aria-pressed=true]{border-color:#d97757;color:#ecebe6;background:color-mix(in srgb,#d97757 18%,transparent)}
 .lb-topics button:focus-visible{outline:2px solid #d97757;outline-offset:2px}
 @media (max-width:640px){.lb-stack{grid-template-columns:1fr}}
 """

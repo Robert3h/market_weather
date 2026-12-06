@@ -2191,7 +2191,28 @@ section h2 .log{margin-right:6px}
 .lb-ground li{border-top:1px solid #2c2f36;padding-top:10px}
 .lb-ground h3{font-size:15px;margin:4px 0 4px}
 .lb-ground p{font-size:13px;line-height:1.7;margin:0}
+.lb-topics{position:sticky;top:56px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:18px 0 0;padding:8px 0;background:#14161a}
+.lb-topics .log{margin-right:4px}
+.lb-topics button{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid #3a3d44;background:transparent;color:#c9c7c0;font:inherit;font-size:13px;cursor:pointer}
+.lb-topics button[aria-pressed=true]{border-color:#d97757;color:#ecebe6;background:#2a1f1a}
+.lb-topics button:focus-visible{outline:2px solid #d97757;outline-offset:2px}
 @media (max-width:640px){.lb-stack{grid-template-columns:1fr}}
+"""
+
+# 維修日誌「依主題看」（2026-12-06，Robert：「卡片越來越多，是不是也可以分類一下」）：點一個主題只留那類卡片，三個初衷裡沒有卡片的整段先藏起來
+LB_TOPIC_JS = r"""
+(function(){
+  const nav=document.querySelector(".lb-topics"); if(!nav) return; nav.hidden=false;
+  const pick=t=>{
+    nav.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.t===t)));
+    document.querySelectorAll(".mx-list").forEach(ul=>{
+      let n=0; ul.querySelectorAll(":scope>li").forEach(li=>{ const on=!t||li.dataset.t===t; li.hidden=!on; if(on) n++; });
+      ul.closest("section").hidden=!n;
+    });
+  };
+  nav.addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) pick(b.dataset.t); });
+  addEventListener("hashchange",()=>{ const c=document.getElementById(decodeURIComponent(location.hash.slice(1))); if(c&&c.closest("li[hidden]")){ pick(""); openTo(c); } });
+})();
 """
 
 
@@ -2201,7 +2222,7 @@ def _mx_card(c):
     q = (f'<blockquote class="mx-quote"><p>「{E(quote)}」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote>'
          if quote else "")
     link = f'<a class="mx-go" href="{href}">{E(go)} →</a>' if href else ""
-    return f"""<li><details class="mx-card" id="{mx.lower()}">
+    return f"""<li data-t="{LBD.TOPIC_OF.get(mx, 'page')}"><details class="mx-card" id="{mx.lower()}">
   <summary><span class="log">{mx} · {date}</span><h3>{E(title)}</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>{E(LBD.LABELS['reader'])}</dt><dd>{E(reader)}</dd></div>
@@ -2225,8 +2246,19 @@ def logbook_page(w, built, nav_links):
 <section aria-labelledby="{k}">
   <h2 id="{k}"><span class="log">初衷 {n}</span>{E(name)}</h2>
   <p class="sub">{E(short)}：{E(longer)}</p>
-  <ul class="mx-list">{"".join(_mx_card(c) for c in LBD.CARDS if c[0] == k)}</ul>
+  <ul class="mx-list">{"".join(_mx_card(c) for c in sorted((c for c in LBD.CARDS if c[0] == k), key=lambda c: c[2], reverse=True))}</ul>
 </section>""" for k, n, name, short, longer in LBD.PRINCIPLES)
+    n_of = {k: sum(LBD.TOPIC_OF.get(c[1], "page") == k for c in LBD.CARDS) for k, _ in LBD.TOPICS}
+    topics = ('<nav class="lb-topics" aria-label="依主題看" hidden><span class="log">依主題看</span>'
+              f'<button type="button" data-t="" aria-pressed="true">全部 {len(LBD.CARDS)}</button>'
+              + "".join(f'<button type="button" data-t="{k}" aria-pressed="false">{E(name)} {n_of[k]}</button>' for k, name in LBD.TOPICS)
+              + "</nav>")
+    n_of = {k: sum(LBD.TOPIC_OF.get(c[1], "page") == k for c in LBD.CARDS) for k, _ in LBD.TOPICS}
+    topics = ('<nav class="lb-topics" aria-label="依主題看" hidden><span class="log">依主題看</span>'
+              f'<button type="button" data-t="" aria-pressed="true">全部 {len(LBD.CARDS)}</button>'
+              + "".join(f'<button type="button" data-t="{k}" aria-pressed="false">{E(name)} {n_of[k]}</button>'
+                        for k, name in LBD.TOPICS)
+              + "</nav>")
     ground = "".join(f'<li><p class="log">{mx}</p><h3>{E(t)}</h3><p>{E(d)}</p></li>' for mx, t, d in LBD.GROUND)
     deck = (f"""
 <section aria-labelledby="deck">
@@ -2243,6 +2275,7 @@ def logbook_page(w, built, nav_links):
   <ol class="lb-stack">{stack}</ol>
   {quick}
 </header>
+{topics}
 {sections}
 <section aria-labelledby="ground">
   <h2 id="ground"><span class="log">GROUND CREW</span>看不見的地勤</h2>
@@ -2251,7 +2284,7 @@ def logbook_page(w, built, nav_links):
 </section>
 {deck}
 </div>"""
-    page = doc_shell("維修日誌 · market_weather", body, w, built, nav_links, GUIDE_CSS + LB_CSS, GUIDE_JS + OPEN_HASH_JS)
+    page = doc_shell("維修日誌 · market_weather", body, w, built, nav_links, GUIDE_CSS + LB_CSS, GUIDE_JS + OPEN_HASH_JS + LB_TOPIC_JS)
     (OUT.parent / "logbook.html").write_text(themed(page, "logbook.html"), encoding="utf-8", newline="\n")
 
 

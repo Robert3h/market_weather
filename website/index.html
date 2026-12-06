@@ -31,6 +31,7 @@ main{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:22px}
 .hero .word{font-size:76px;font-weight:700;line-height:1}
 .why{margin:0;font-size:16px;line-height:1.6;color:var(--c-ink2)}
 .dates{margin:4px 0 0;font-size:13px;color:var(--c-muted2)}
+.disclaim{margin:0 0 10px;font-size:12px;color:var(--c-muted2)}
 .night{margin:8px 0 0;font-size:14px;color:var(--c-ink2)}.night span{color:var(--c-muted2);font-size:12px}
 .block{border-top:1px solid var(--c-rule);padding-top:14px;display:flex;flex-direction:column;gap:6px}
 .block p{margin:0;font-size:15px;line-height:1.6}
@@ -212,6 +213,7 @@ tr.inside td{white-space:normal;font-size:12px;line-height:1.6;color:var(--c-mut
   <span class="scroll-line" aria-hidden="true"></span><svg class="scroll-plane" viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(90 12 12)" fill="currentColor" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
 </header>
 <div class="wrap">
+  <p class="disclaim">觀察市場用的小工具，只整理公開數字，不是投資建議。</p>
   
   <div class="cols">
     <aside id="today">
@@ -918,7 +920,7 @@ tr.inside td{white-space:normal;font-size:12px;line-height:1.6;color:var(--c-mut
     <p><a href="guide.html" target="_blank" rel="noopener">使用教學</a>（雙宇和子琦帶你看懂這個網站）</p>
     <p><a href="backtest.html">長期來看：回測</a>（年線進出、景氣燈號 vs 長期持有）</p>
     <p><a href="logbook.html" target="_blank" rel="noopener">維修日誌</a>（這個小工具每一次改了什麼、為什麼這樣改）</p>
-    <p>網頁更新於 2026-12-05 22:26（台灣時間）。只整理公開行情，用來觀察市場，不是投資建議。</p>
+    <p>網頁更新於 2026-12-06 09:51（台灣時間）。數字整理自公開資料，可能延遲或有誤，以原始來源為準；不構成投資建議，也不推介任何標的。</p>
     <p><a href="https://robert3h.github.io/lsa711/">Robert Huang 黃星翰</a> 的小工具 · © 2026</p>
   </div>
 </footer>
@@ -945,7 +947,7 @@ function loadSeries(code) {
   if (MW_SERIES[code]) return Promise.resolve(decode(MW_SERIES[code]));
   if (!loading[code]) loading[code] = new Promise((ok, fail) => {
     const s = document.createElement("script");
-    s.src = "series/" + code + ".js?v=202612052226";
+    s.src = "series/" + code + ".js?v=202612060951";
     s.onload = () => MW_SERIES[code] ? ok(decode(MW_SERIES[code])) : fail();
     s.onerror = fail;
     document.head.appendChild(s);
@@ -1457,7 +1459,7 @@ function chartImage(box) {
       }
       const readH = (line + 1) * LH + 6;
       m.font = `12px ${font}`;
-      const f1 = `資料至 ${last}${from ? "　來源：" + from : ""}`, f2 = "股市晴雨表 robert3h.github.io/market_weather";
+      const f1 = `資料至 ${last}${from ? "　來源：" + from : ""}`, f2 = "股市晴雨表 robert3h.github.io/market_weather・非投資建議";
       const two = m.measureText(f1 + "　" + f2).width > cw - pad * 2;   // 頁尾放不下就分兩行
       const legH = legs.length ? 22 : 0, footH = two ? 50 : 34;
       const chh = pad + titleH + readH + H + legH + footH;

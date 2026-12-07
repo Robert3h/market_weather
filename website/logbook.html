@@ -75,6 +75,10 @@ section h2 .log{margin-right:6px}
 .mx-card:target{border-color:var(--c-accent);box-shadow:0 0 0 1px var(--c-accent)}
 .mx-card summary{list-style:none;cursor:pointer;padding:12px 44px 12px 16px;position:relative;min-height:44px;border-radius:12px}
 .mx-card summary::-webkit-details-marker{display:none}
+/* 每張卡的主題小圖示（2026-12-07 Robert：「每張卡片旁邊都有對應的圖標，會比較美觀與好閱讀嗎」→ 嘗試看看）：
+   和「依主題看」按鈕同一組圖，但只用淡灰、不用重點色（重點色留給選中的按鈕），大小和編號那行字差不多 */
+.mx-ico{display:inline-flex;vertical-align:-3px;margin-right:7px;color:var(--c-muted)}
+.mx-ico svg{width:16px;height:16px;stroke-width:2.4}
 .mx-card summary::after{content:"+";position:absolute;right:16px;top:10px;font-size:22px;line-height:1.2;color:var(--c-muted)}
 .mx-card[open] summary::after{content:"−"}
 .mx-card summary:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
@@ -92,11 +96,23 @@ section h2 .log{margin-right:6px}
 .lb-ground li{border-top:1px solid var(--c-rule2);padding-top:10px}
 .lb-ground h3{font-size:15px;margin:4px 0 4px}
 .lb-ground p{font-size:13px;line-height:1.7;margin:0}
-.lb-topics{position:sticky;top:56px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:18px 0 0;padding:8px 0;background:var(--c-bg)}
-.lb-topics .log{margin-right:4px}
-.lb-topics button{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--c-rule3);background:transparent;color:var(--c-ink2);font:inherit;font-size:13px;cursor:pointer}
-.lb-topics button[aria-pressed=true]{border-color:var(--c-accent);color:var(--c-ink);background:color-mix(in srgb,var(--c-accent) 18%,transparent)}
+.lb-topics{position:sticky;top:56px;z-index:5;display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:18px 0 0;padding:10px 0;background:var(--c-bg)}
+.lb-topics .log{flex-basis:100%;margin:0 0 2px}
+/* 主題按鈕（2026-12-07 Robert：「參考 LSA 的做法，用向量圖重新繪製，深淺色切換，增加一些美觀」）：
+   照 LSA 文章總覽的航線按鈕：線條跟著文字顏色、每個圖示只點一個重點色，深淺色自動換 */
+.lb-topics button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px 6px 8px;border-radius:10px;border:1px solid var(--c-rule3);
+  background:transparent;color:var(--c-ink);font:inherit;font-size:14px;cursor:pointer;text-align:left;white-space:nowrap;transition:border-color .15s,background .15s}
+.lb-topics button svg{width:26px;height:26px;flex:none;color:var(--c-ink2)}
+.lb-topics button .n{min-width:22px;padding:1px 6px;border-radius:9px;background:var(--c-rule);color:var(--c-muted);font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
+.lb-topics button:hover{background:var(--c-surface3);border-color:var(--c-accent)}
+.lb-topics button:hover b{color:var(--c-accent)}
+.lb-topics button[aria-pressed=true]{border-color:var(--c-accent);background:var(--c-surface3);box-shadow:inset 0 0 0 1px var(--c-accent)}
+.lb-topics button[aria-pressed=true] svg{color:var(--c-ink)}
+.lb-topics button[aria-pressed=true] .n{background:var(--c-accent);color:var(--c-bg)}
+.lb-topics button b{font-weight:600}
 .lb-topics button:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
+@media (max-width:640px){.lb-topics{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-4px;padding-left:4px;padding-right:4px}
+  .lb-topics::-webkit-scrollbar{display:none}.lb-topics .log{display:none}.lb-topics button{flex:none}}
 @media (max-width:640px){.lb-stack{grid-template-columns:1fr}}
 .brand .icon{color:var(--c-rain)}</style>
 <meta name="description" content="股市晴雨表維修日誌：網站每一次改裝的紀錄。">
@@ -132,160 +148,160 @@ section h2 .log{margin-right:6px}
   <ol class="lb-stack"><li><a href="#glance"><span class="log">初衷 01</span><b>一眼看懂</b><span>先看結論，細節點開才有</span></a></li><li><a href="#fact"><span class="log">初衷 02</span><b>只講事實</b><span>數字有來源、有日期，不說買賣</span></a></li><li><a href="#long"><span class="log">初衷 03</span><b>看長一點</b><span>把今天放進歷史裡看</span></a></li></ol>
   <p class="quick">字太多了嗎？<a href="#deck">看機長和座艙長的投影片版（電腦版 16:9 · 48 頁、手機版 4:5 · 10 張）↓</a></p>
 </header>
-<nav class="lb-topics" aria-label="依主題看" hidden><span class="log">依主題看</span><button type="button" data-t="" aria-pressed="true">全部 50</button><button type="button" data-t="today" aria-pressed="false">今天天氣 6</button><button type="button" data-t="chart" aria-pressed="false">走勢圖與回測 14</button><button type="button" data-t="data" aria-pressed="false">指標與資料 16</button><button type="button" data-t="share" aria-pressed="false">分享與列印 3</button><button type="button" data-t="page" aria-pressed="false">版面與操作 11</button></nav>
+<nav class="lb-topics" aria-label="依主題看" hidden><span class="log">依主題看</span><button type="button" data-t="" aria-pressed="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><rect x="18" y="5" width="9" height="9" rx="2" style="fill:var(--c-accent)" style="stroke:var(--c-accent)"/><rect x="5" y="18" width="9" height="9" rx="2"/><rect x="18" y="18" width="9" height="9" rx="2"/></svg><b>全部</b><span class="n">50</span></button><button type="button" data-t="today" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="4" style="fill:var(--c-accent)" style="stroke:var(--c-accent)"/><path d="M11 3v1.5M3 11h1.5M5.3 5.3l1.1 1.1M16.7 5.3l-1.1 1.1"/><path d="M10 26h14a5 5 0 0 0 0-10 7 7 0 0 0-12.6 2.2A4 4 0 0 0 10 26z"/></svg><b>今天天氣</b><span class="n">6</span></button><button type="button" data-t="chart" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v22h22"/><path d="M9 21l5-6 4 3 7-9"/><circle cx="25" cy="9" r="2.6" style="fill:var(--c-accent)" style="stroke:var(--c-accent)"/></svg><b>走勢圖與回測</b><span class="n">14</span></button><button type="button" data-t="data" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 27h22"/><rect x="7" y="16" width="4" height="8" rx="1"/><rect x="14" y="7" width="4" height="17" rx="1" style="fill:var(--c-accent)" style="stroke:var(--c-accent)"/><rect x="21" y="12" width="4" height="12" rx="1"/></svg><b>指標與資料</b><span class="n">16</span></button><button type="button" data-t="share" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 14.5l9-5M11.5 17.5l9 5"/><circle cx="8" cy="16" r="3.5"/><circle cx="24" cy="7.5" r="3.5" style="fill:var(--c-accent)" style="stroke:var(--c-accent)"/><circle cx="24" cy="24.5" r="3.5"/></svg><b>分享與列印</b><span class="n">3</span></button><button type="button" data-t="page" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="22" height="18" rx="2.5"/><path d="M4 10h22M11 10v13"/><path d="M20 17l8.5 3.2-3.6 1.4-1.4 3.6z" style="fill:var(--c-accent)" style="stroke:var(--c-accent)" stroke-width="1.6"/></svg><b>版面與操作</b><span class="n">11</span></button></nav>
 
 <section aria-labelledby="glance">
   <h2 id="glance"><span class="log">初衷 01</span>一眼看懂</h2>
   <p class="sub">先看結論，細節點開才有：打開就知道今天是晴還是雨；想深入，再一層一層點開。</p>
   <ul class="mx-list"><li data-t="share"><details class="mx-card" id="mx-1206-03">
-  <summary><span class="log">MX-1206-03 · 2026-12-06</span><h3>景氣燈號、晴雨日曆也能分享</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：分享與列印" title="分享與列印"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 14.5l9-5M11.5 17.5l9 5"/><circle cx="8" cy="16" r="3.5"/><circle cx="24" cy="7.5" r="3.5" fill="currentColor" stroke="currentColor"/><circle cx="24" cy="24.5" r="3.5"/></svg></span>MX-1206-03 · 2026-12-06</span><h3>景氣燈號、晴雨日曆也能分享</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>一般走勢圖可以存圖分享，景氣燈號和晴雨日曆卻沒有這個按鈕。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>兩張都加上「分享・存圖」：景氣燈號照顏色畫出燈號長條和圖例；晴雨日曆照畫面上的格子畫成一張圖，寫上台股、美股各晴幾天，和「上半＝台股、下半＝前一晚美股」。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不另外做一套樣子：和其他走勢圖同一個選單、同一種圖底。</dd></div>
   </dl><blockquote class="mx-quote"><p>「景氣燈號沒有分享的功能，可能您漏掉了」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#today">看晴雨日曆 →</a></div>
 </details></li><li data-t="share"><details class="mx-card" id="mx-1206-04">
-  <summary><span class="log">MX-1206-04 · 2026-12-06</span><h3>列印、存 PDF：一張圖一頁</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：分享與列印" title="分享與列印"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 14.5l9-5M11.5 17.5l9 5"/><circle cx="8" cy="16" r="3.5"/><circle cx="24" cy="7.5" r="3.5" fill="currentColor" stroke="currentColor"/><circle cx="24" cy="24.5" r="3.5"/></svg></span>MX-1206-04 · 2026-12-06</span><h3>列印、存 PDF：一張圖一頁</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>日曆存成 PDF，被切成上下兩頁。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>列印時整張圖縮進一頁；圖是橫的就用橫向紙，直的就用直向紙。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不把整個網頁拿去印：只印選的那張圖。</dd></div>
   </dl><blockquote class="mx-quote"><p>「列印 PDF 會被腰斬」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#today">打開日曆試試看 →</a></div>
 </details></li><li data-t="data"><details class="mx-card" id="mx-1206-06">
-  <summary><span class="log">MX-1206-06 · 2026-12-06</span><h3>看不懂的指標，問子琦</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：指標與資料" title="指標與資料"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 27h22"/><rect x="7" y="16" width="4" height="8" rx="1"/><rect x="14" y="7" width="4" height="17" rx="1" fill="currentColor" stroke="currentColor"/><rect x="21" y="12" width="4" height="12" rx="1"/></svg></span>MX-1206-06 · 2026-12-06</span><h3>看不懂的指標，問子琦</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>P/C 比、期限結構這些名字，第一次看不知道在說什麼。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>7 個比較難的指標，走勢圖下面多一顆「這是什麼？問子琦」：按了展開，雙宇問一句、子琦用白話答兩三句，最後寫明「只是說明數字的意思，不是買賣訊號」。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不一打開就整段攤開：平常收起來，畫面保持乾淨。</dd></div>
   </dl><blockquote class="mx-quote"><p>「由雙宇或子琦的頭像來解說」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#i-pcr">打開 P/C 比問子琦 →</a></div>
 </details></li><li data-t="page"><details class="mx-card" id="mx-1201-03">
-  <summary><span class="log">MX-1201-03 · 2026-12-01</span><h3>小國旗：一眼分台灣、美國</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：版面與操作" title="版面與操作"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="22" height="18" rx="2.5"/><path d="M4 10h22M11 10v13"/><path d="M20 17l8.5 3.2-3.6 1.4-1.4 3.6z" fill="currentColor" stroke="currentColor" stroke-width="1.6"/></svg></span>MX-1201-03 · 2026-12-01</span><h3>小國旗：一眼分台灣、美國</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>「風向」那組混著台灣和美國的指標，VIX、台債、匯率是哪一邊的，要看名字猜。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>每個指標名稱旁加一面小國旗：磚塊固定在右下角（長名字的磚塊也一樣高）、列表接在名稱後面、比較的按鈕也有；匯率兩面都放，黃金、比特幣是全球市場不放。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不用表情符號國旗：Windows 的瀏覽器顯示不出來，改用和頁首同一組畫出來的小圖。</dd></div>
   </dl><blockquote class="mx-quote"><p>「可以標記一下是屬於台股還是美股嗎？或許在指標名稱旁邊放上小小的國旗」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#overview">看磚塊右下角 →</a></div>
 </details></li><li data-t="chart"><details class="mx-card" id="mx-1201-04">
-  <summary><span class="log">MX-1201-04 · 2026-12-01</span><h3>按住拖曳，量一段期間</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：走勢圖與回測" title="走勢圖與回測"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v22h22"/><path d="M9 21l5-6 4 3 7-9"/><circle cx="25" cy="9" r="2.6" fill="currentColor" stroke="currentColor"/></svg></span>MX-1201-04 · 2026-12-01</span><h3>按住拖曳，量一段期間</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>想知道「從這天到那天漲了多少」，要自己記下兩天的數字，再按計算機。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>在走勢圖上滑鼠按住拖曳、手指左右滑，起訖之間塗灰，上面直接寫漲跌幾 %、經過幾個交易日、期間最大回檔；放開後結果留著，再點一下清掉。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>移動不到 6 像素不算拖曳，點一下看單日數字的習慣不變；本益比、河流圖模式不量。</dd></div>
   </dl><blockquote class="mx-quote"><p>「當用滑鼠或是手指選取一個區間時，會自動算出這個區間的變化」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#i-taiex">打開加權指數拖拖看 →</a></div>
 </details></li><li data-t="page"><details class="mx-card" id="mx-1201-08">
-  <summary><span class="log">MX-1201-08 · 2026-12-01</span><h3>預設改成綠漲紅跌</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：版面與操作" title="版面與操作"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="22" height="18" rx="2.5"/><path d="M4 10h22M11 10v13"/><path d="M20 17l8.5 3.2-3.6 1.4-1.4 3.6z" fill="currentColor" stroke="currentColor" stroke-width="1.6"/></svg></span>MX-1201-08 · 2026-12-01</span><h3>預設改成綠漲紅跌</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>紅色在很多人心裡代表危險；漲的時候整片紅，反而讓人緊張。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>打開網站預設是美股習慣的綠漲紅跌；按台灣國旗就換成紅漲綠跌，選擇記在瀏覽器。每天寄的信和 PDF 也是綠漲紅跌。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不強迫：習慣台股顏色的人按一下就換回來，之後打開都記得。</dd></div>
   </dl><blockquote class="mx-quote"><p>「雖然我是台灣人，但 DNA 告訴我紅色代表危險」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html">看右上角的國旗 →</a></div>
 </details></li><li data-t="today"><details class="mx-card" id="mx-1130-03">
-  <summary><span class="log">MX-1130-03 · 2026-11-30</span><h3>每天早上，信箱收到今天的天氣</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：今天天氣" title="今天天氣"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="4" fill="currentColor" stroke="currentColor"/><path d="M11 3v1.5M3 11h1.5M5.3 5.3l1.1 1.1M16.7 5.3l-1.1 1.1"/><path d="M10 26h14a5 5 0 0 0 0-10 7 7 0 0 0-12.6 2.2A4 4 0 0 0 10 26z"/></svg></span>MX-1130-03 · 2026-11-30</span><h3>每天早上，信箱收到今天的天氣</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>家人不會每天自己打開網站，想知道今天天氣還得問作者。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>週二到週六早上 8 點左右，把首頁寄到家人的信箱：信裡寫晴陰雨、原因和「今天值得注意」，附上整頁 PDF（淺色、印得出顏色）。名單只放在作者的電腦和加密的設定裡。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不做公開訂閱：只寄給作者自己加進名單的家人；程式和公開紀錄裡都看不到任何信箱。</dd></div>
   </dl><blockquote class="mx-quote"><p>「以後每天固定時間就會發送某個網頁所見的 PDF」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html">看今天的首頁 →</a></div>
 </details></li><li data-t="page"><details class="mx-card" id="mx-1129-05">
-  <summary><span class="log">MX-1129-05 · 2026-11-29</span><h3>小飛機和段落選單：長長一頁不迷路</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：版面與操作" title="版面與操作"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="22" height="18" rx="2.5"/><path d="M4 10h22M11 10v13"/><path d="M20 17l8.5 3.2-3.6 1.4-1.4 3.6z" fill="currentColor" stroke="currentColor" stroke-width="1.6"/></svg></span>MX-1129-05 · 2026-11-29</span><h3>小飛機和段落選單：長長一頁不迷路</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>指標越來越多，頁面越來越長，捲到一半不知道自己在哪裡，想跳到別的段落也找不到。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>頁首底線上一架小飛機，往下捲就往右飛，飛到最右邊就是頁尾；捲下去後頁首下方出現「目前段落 ▾」，點開直接跳到比較、景氣或任一組，右下角還有回到頂端。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>小飛機只是裝飾，不能點、報讀軟體會跳過；段落少於 3 個的頁面不放選單。</dd></div>
   </dl><blockquote class="mx-quote"><p>「希望還能夠有下拉選單可以快速定位」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#compare">往下捲看看小飛機 →</a></div>
 </details></li><li data-t="page"><details class="mx-card" id="mx-1127-01">
-  <summary><span class="log">MX-1127-01 · 2026-11-27</span><h3>漲跌顏色：紅漲綠跌，也可以綠漲紅跌</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：版面與操作" title="版面與操作"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="22" height="18" rx="2.5"/><path d="M4 10h22M11 10v13"/><path d="M20 17l8.5 3.2-3.6 1.4-1.4 3.6z" fill="currentColor" stroke="currentColor" stroke-width="1.6"/></svg></span>MX-1127-01 · 2026-11-27</span><h3>漲跌顏色：紅漲綠跌，也可以綠漲紅跌</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>台灣習慣紅漲綠跌，美股網站多半綠漲紅跌；看久了兩邊會搞混。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>頁首一組「台股｜美股」國旗切換，旁邊只放兩個三角形，▲ 的顏色就是漲、▼ 的顏色就是跌：台股＝紅漲綠跌（預設），美股＝綠漲紅跌；磚塊、數字、走勢線一起換，選擇記在瀏覽器。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>晴雨日曆和景氣燈號不跟著換：它們的顏色本來就不是漲跌。國旗不用表情符號（Windows 的瀏覽器顯示不出來），改成畫出來的小圖。</dd></div>
   </dl><blockquote class="mx-quote"><p>「台灣國旗預設紅漲綠跌、美國國旗切換綠漲紅跌」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html">按右上角「漲跌」 →</a></div>
 </details></li><li data-t="today"><details class="mx-card" id="mx-1127-07">
-  <summary><span class="log">MX-1127-07 · 2026-11-27</span><h3>台指期夜盤：明天開盤前的溫度計</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：今天天氣" title="今天天氣"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="4" fill="currentColor" stroke="currentColor"/><path d="M11 3v1.5M3 11h1.5M5.3 5.3l1.1 1.1M16.7 5.3l-1.1 1.1"/><path d="M10 26h14a5 5 0 0 0 0-10 7 7 0 0 0-12.6 2.2A4 4 0 0 0 10 26z"/></svg></span>MX-1127-07 · 2026-11-27</span><h3>台指期夜盤：明天開盤前的溫度計</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>台股收盤後，美股晚上發生的事要等隔天開盤才知道；常聽人說「看夜盤」，但不知道要看哪裡。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>加進期交所的台指期夜盤（近月、2017 年起）：台股開盤前，「今天」大字下面多一行夜盤收盤和「比前一天結算」的漲跌，台股那排多一塊磚，點開有完整走勢。台股收盤後那一行就收起來。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不說它能預測收盤：寫明「參考開盤方向，不是收盤預測」；不算進晴雨，也不算進台股的漲跌統計。</dd></div>
   </dl><blockquote class="mx-quote"><p>「常聽 podcast 提到台指期跟夜盤，可以高度預測隔日台股的漲跌，但我不是很確定要看些什麼」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#i-txn">看台指期夜盤 →</a></div>
 </details></li><li data-t="share"><details class="mx-card" id="mx-1127-21">
-  <summary><span class="log">MX-1127-21 · 2026-11-27</span><h3>存圖：一鍵傳給家人</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：分享與列印" title="分享與列印"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 14.5l9-5M11.5 17.5l9 5"/><circle cx="8" cy="16" r="3.5"/><circle cx="24" cy="7.5" r="3.5" fill="currentColor" stroke="currentColor"/><circle cx="24" cy="24.5" r="3.5"/></svg></span>MX-1127-21 · 2026-11-27</span><h3>存圖：一鍵傳給家人</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>想把某張走勢圖傳給家人，只能截整個螢幕，還要另外說明是哪一天、哪個指標。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>每張走勢圖、比較圖右下角一顆淡淡的「存圖」：複製圖片、下載 PNG、列印或存 PDF。圖會照現在的深淺色和漲跌顏色，下面自動寫上資料日期和來源。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不做大大的分享按鈕：存圖是偶爾才用的功能，收在角落，看得到但不打擾。</dd></div>
   </dl><blockquote class="mx-quote"><p>「每個圖表不太打擾但可以找到的地方，列印出／存檔成為 PDF／PNG」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#i-taiex">打開加權指數找「存圖」 →</a></div>
 </details></li><li data-t="today"><details class="mx-card" id="mx-1127-28">
-  <summary><span class="log">MX-1127-28 · 2026-11-27</span><h3>晴雨日曆：太陽、雲、雨，一列一週</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：今天天氣" title="今天天氣"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="4" fill="currentColor" stroke="currentColor"/><path d="M11 3v1.5M3 11h1.5M5.3 5.3l1.1 1.1M16.7 5.3l-1.1 1.1"/><path d="M10 26h14a5 5 0 0 0 0-10 7 7 0 0 0-12.6 2.2A4 4 0 0 0 10 26z"/></svg></span>MX-1127-28 · 2026-11-27</span><h3>晴雨日曆：太陽、雲、雨，一列一週</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>日曆只有顏色，一眼掃過去要自己對照哪個顏色是晴；電腦上格子又小，看不出每週的變化。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>每一格換成太陽、雲、雨的小圖示（11/27）；11/30 再改成一列一週（一～五），左邊寫那週週一的日期，休市的日子留虛線空格。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不改成月曆：一個月 20 多格太擠，最近 6 週剛好看得出節奏。</dd></div>
   </dl><blockquote class="mx-quote"><p>「通常一週是 5 個交易日，這樣也比較看得出來每一週變化」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#today">看晴雨日曆 →</a></div>
 </details></li><li data-t="page"><details class="mx-card" id="mx-1126-01">
-  <summary><span class="log">MX-1126-01 · 2026-11-26</span><h3>磚塊總覽：17 個指標一頁看完</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：版面與操作" title="版面與操作"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="22" height="18" rx="2.5"/><path d="M4 10h22M11 10v13"/><path d="M20 17l8.5 3.2-3.6 1.4-1.4 3.6z" fill="currentColor" stroke="currentColor" stroke-width="1.6"/></svg></span>MX-1126-01 · 2026-11-26</span><h3>磚塊總覽：17 個指標一頁看完</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>指標加到十幾個，列表要一直往下捲，才知道今天整體是漲是跌。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>最上面一塊「全部指標」磚塊總覽：每組一排，每塊寫今天漲跌和最新數字，底色深淺＝漲跌幅大小。下面的列表分組可以收合，標題列寫幾漲幾跌、平均漲跌；收合狀態記在瀏覽器。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不做分頁籤：要比較台股和美股時，得來回切換，反而看不到「今天整體怎樣」。</dd></div>
   </dl><blockquote class="mx-quote"><p>「其實當指數越來越多，UI 要怎麼長也變成考驗」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#overview">看磚塊總覽 →</a></div>
 </details></li><li data-t="today"><details class="mx-card" id="mx-1125-03">
-  <summary><span class="log">MX-1125-03 · 2026-11-25</span><h3>晴雨日曆：上半台股、下半美股</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：今天天氣" title="今天天氣"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="4" fill="currentColor" stroke="currentColor"/><path d="M11 3v1.5M3 11h1.5M5.3 5.3l1.1 1.1M16.7 5.3l-1.1 1.1"/><path d="M10 26h14a5 5 0 0 0 0-10 7 7 0 0 0-12.6 2.2A4 4 0 0 0 10 26z"/></svg></span>MX-1125-03 · 2026-11-25</span><h3>晴雨日曆：上半台股、下半美股</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>日曆一格只有一個顏色，看不出那天是台股不好、還是美股不好。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>每格切成上下兩半：上半是台股當天、下半是前一晚美股，各自判斷晴雨。滑過、點一下或用鍵盤選到格子，叫出那天的收盤、漲跌、VIX 和晴雨規則。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>晴雨不改成紅綠：晴雨是綜合判斷，不是單純漲跌；橘、灰、藍對紅綠色盲也比較好認。</dd></div>
   </dl><blockquote class="mx-quote"><p>「那個一格一格的晴雨表，可以分成上半是台灣的收盤狀況，下半是美國的？手指或滑鼠移到上方，浮現收盤日期跟必要的重要資訊」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#today">點一格日曆看看 →</a></div>
 </details></li><li data-t="page"><details class="mx-card" id="mx-1123-04">
-  <summary><span class="log">MX-1123-04 · 2026-11-23</span><h3>頁首一直都在</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：版面與操作" title="版面與操作"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="22" height="18" rx="2.5"/><path d="M4 10h22M11 10v13"/><path d="M20 17l8.5 3.2-3.6 1.4-1.4 3.6z" fill="currentColor" stroke="currentColor" stroke-width="1.6"/></svg></span>MX-1123-04 · 2026-11-23</span><h3>頁首一直都在</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>頁面越來越長，往下捲之後想回到比較或景氣，得一路捲回最上面。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>頁首釘在畫面上方：左邊是今天的天氣小圖示，點了回到最上面；右邊直接跳到今天、比較、指標、景氣，和另外兩頁回測、手冊。原本夾在列表中間的說明，搬到頁尾。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>頁尾不釘選：手機畫面小，會擋住內容。</dd></div>
   </dl><blockquote class="mx-quote"><p>「有 Header 和 Footer，而且是釘選住的」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#list">往下捲看看 →</a></div>
 </details></li><li data-t="page"><details class="mx-card" id="mx-1123-13">
-  <summary><span class="log">MX-1123-13 · 2026-11-23</span><h3>使用教學：機長和座艙長帶你看</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：版面與操作" title="版面與操作"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="22" height="18" rx="2.5"/><path d="M4 10h22M11 10v13"/><path d="M20 17l8.5 3.2-3.6 1.4-1.4 3.6z" fill="currentColor" stroke="currentColor" stroke-width="1.6"/></svg></span>MX-1123-13 · 2026-11-23</span><h3>使用教學：機長和座艙長帶你看</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>第一次打開的人，不知道走勢圖可以點開、比較可以勾選、回測在另一頁。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>做成投影片：雙宇和子琦像機上廣播一樣，一頁講一個功能，配上真的網頁截圖。電腦版 16:9、手機版 4:5 都放，依螢幕推薦一個，標「建議」。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>台詞只教怎麼操作、解釋數字是什麼意思，不說買賣。</dd></div>
   </dl><blockquote class="mx-quote"><p>「說明投影片也可以使用雙宇跟子琦的對話方式和風格」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="guide.html">看使用教學 →</a></div>
 </details></li><li data-t="chart"><details class="mx-card" id="mx-1123-15">
-  <summary><span class="log">MX-1123-15 · 2026-11-23</span><h3>全螢幕時，手機自己轉橫向</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：走勢圖與回測" title="走勢圖與回測"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v22h22"/><path d="M9 21l5-6 4 3 7-9"/><circle cx="25" cy="9" r="2.6" fill="currentColor" stroke="currentColor"/></svg></span>MX-1123-15 · 2026-11-23</span><h3>全螢幕時，手機自己轉橫向</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>手機直拿看 16:9 的投影片，圖只剩畫面中間一小條。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>按了全螢幕，16:9 那組自動轉成橫向；離開全螢幕，就轉回原本的方向。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>只在讀者自己按了全螢幕之後才轉；4:5 不轉。iPhone 的 Safari 不支援，維持原樣。</dd></div>
   </dl><blockquote class="mx-quote"><p>「全螢幕 16:9 的時候，螢幕會自動旋轉」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="guide.html">用手機打開使用教學 →</a></div>
 </details></li><li data-t="page"><details class="mx-card" id="mx-1123-17">
-  <summary><span class="log">MX-1123-17 · 2026-11-23</span><h3>維修日誌：每一次改裝都記下來</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：版面與操作" title="版面與操作"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="22" height="18" rx="2.5"/><path d="M4 10h22M11 10v13"/><path d="M20 17l8.5 3.2-3.6 1.4-1.4 3.6z" fill="currentColor" stroke="currentColor" stroke-width="1.6"/></svg></span>MX-1123-17 · 2026-11-23</span><h3>維修日誌：每一次改裝都記下來</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>網站一直在改，回頭看不出哪裡變了、為什麼這樣改。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>每次改版寫一張改裝卡：讀者遇到什麼、選擇這樣做、選擇不做，加上 Robert 當天說的話。平常只露編號和標題，想看哪張再點開。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不寫成程式改了哪幾行的技術紀錄；這一頁只寫讀者看得到的改變。</dd></div>
   </dl><blockquote class="mx-quote"><p>「紀錄下我們網站改版的變化」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote></div>
 </details></li><li data-t="page"><details class="mx-card" id="mx-1123-21">
-  <summary><span class="log">MX-1123-21 · 2026-11-23</span><h3>深色、淺色，自己選</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：版面與操作" title="版面與操作"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="22" height="18" rx="2.5"/><path d="M4 10h22M11 10v13"/><path d="M20 17l8.5 3.2-3.6 1.4-1.4 3.6z" fill="currentColor" stroke="currentColor" stroke-width="1.6"/></svg></span>MX-1123-21 · 2026-11-23</span><h3>深色、淺色，自己選</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>白天在亮的地方看深色網頁，字不好讀；晚上看白底又太刺眼。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>預設深色，頁首一顆按鈕切換淺色；選擇記在瀏覽器，下次打開還是同一種。淺色時紅綠和線條都調深一點，白底上才看得清楚。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不跟著系統自動切：同一個人白天晚上習慣不同，讓讀者自己決定。</dd></div>
   </dl><a class="mx-go" href="index.html">按右上角「切換淺色」 →</a></div>
 </details></li><li data-t="chart"><details class="mx-card" id="mx-1122-03">
-  <summary><span class="log">MX-1122-03 · 2026-11-22</span><h3>比較：把指標放在一起看</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：走勢圖與回測" title="走勢圖與回測"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v22h22"/><path d="M9 21l5-6 4 3 7-9"/><circle cx="25" cy="9" r="2.6" fill="currentColor" stroke="currentColor"/></svg></span>MX-1122-03 · 2026-11-22</span><h3>比較：把指標放在一起看</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>想知道台積電和標普 500 是不是一起漲跌，要在兩張圖之間來回對日期。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>勾選最多 5 個指標。「上下排」各自刻度、共用時間軸，手指移到哪一天，每張圖一起顯示；「疊在一起」從同一個起點算漲跌 %。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不超過 5 個，線太多就看不清楚；勾了哪些只記在讀者自己的瀏覽器。</dd></div>
   </dl><a class="mx-go" href="index.html#compare">打開比較 →</a></div>
 </details></li><li data-t="chart"><details class="mx-card" id="mx-1122-07">
-  <summary><span class="log">MX-1122-07 · 2026-11-22</span><h3>勾選按鈕直接露出來</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：走勢圖與回測" title="走勢圖與回測"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v22h22"/><path d="M9 21l5-6 4 3 7-9"/><circle cx="25" cy="9" r="2.6" fill="currentColor" stroke="currentColor"/></svg></span>MX-1122-07 · 2026-11-22</span><h3>勾選按鈕直接露出來</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>「比較」原本整組收在一行字裡，看起來不像可以點，找不到要從哪裡選指標。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>勾選按鈕直接攤在外面，按任一個就展開比較圖；下面一顆「看比較圖 ▾」，再按一次收起。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不寫「請點這裡選擇指標」：按鈕長得像按鈕，就不用說明。</dd></div>
   </dl><a class="mx-go" href="index.html#compare">看勾選按鈕 →</a></div>
 </details></li><li data-t="today"><details class="mx-card" id="mx-1120-06">
-  <summary><span class="log">MX-1120-06 · 2026-11-20</span><h3>最上面一個大字：晴、陰、雨</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：今天天氣" title="今天天氣"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="4" fill="currentColor" stroke="currentColor"/><path d="M11 3v1.5M3 11h1.5M5.3 5.3l1.1 1.1M16.7 5.3l-1.1 1.1"/><path d="M10 26h14a5 5 0 0 0 0-10 7 7 0 0 0-12.6 2.2A4 4 0 0 0 10 26z"/></svg></span>MX-1120-06 · 2026-11-20</span><h3>最上面一個大字：晴、陰、雨</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>想知道今天市場怎麼樣，要一個一個看台股、美股、VIX 的數字，自己拼出結論。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>最上面一個大字先給結論，下面一行寫原因和資料日期；台股、美股收盤時間不同，日期各寫各的。再往下是最近 30 個交易日的天氣日曆。</dd></div>
@@ -297,91 +313,91 @@ section h2 .log{margin-right:6px}
   <h2 id="fact"><span class="log">初衷 02</span>只講事實</h2>
   <p class="sub">數字有來源、有日期，不說買賣：估計值標「估計」，資料停了就寫停在哪天，名字寫錯了就改。</p>
   <ul class="mx-list"><li data-t="page"><details class="mx-card" id="mx-1206-01">
-  <summary><span class="log">MX-1206-01 · 2026-12-06</span><h3>聲明放在看得到的地方</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：版面與操作" title="版面與操作"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="22" height="18" rx="2.5"/><path d="M4 10h22M11 10v13"/><path d="M20 17l8.5 3.2-3.6 1.4-1.4 3.6z" fill="currentColor" stroke="currentColor" stroke-width="1.6"/></svg></span>MX-1206-01 · 2026-12-06</span><h3>聲明放在看得到的地方</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>圖傳到 LINE 之後，看圖的人不知道這只是整理公開數字。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>首頁最上面一行小字「只整理公開數字，不是投資建議」；四頁頁尾寫清楚資料可能延遲或有誤、以原始來源為準；分享出去的圖，網址後面也帶「非投資建議」。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不放大字警告、不跳視窗：聲明的字小小的，但每個地方都看得到。</dd></div>
   </dl><a class="mx-go" href="index.html">看首頁最上面 →</a></div>
 </details></li><li data-t="chart"><details class="mx-card" id="mx-1204-05">
-  <summary><span class="log">MX-1204-05 · 2026-12-04</span><h3>虛線直接寫它是什麼</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：走勢圖與回測" title="走勢圖與回測"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v22h22"/><path d="M9 21l5-6 4 3 7-9"/><circle cx="25" cy="9" r="2.6" fill="currentColor" stroke="currentColor"/></svg></span>MX-1204-05 · 2026-12-04</span><h3>虛線直接寫它是什麼</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>每張走勢圖都有一條灰色虛線，圖例寫在圖下面，看圖的時候常常忘了它是什麼。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>虛線旁直接寫字：一般的圖寫「起點」；成交金額、選擇權 P/C 比改成「期間平均（交易日）」，因為它們每天跳很大，跟起點那一天比會失真。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>融資餘額不改：它是累積的總額，大家看的是這段期間增加或減少多少，跟起點比才直觀。</dd></div>
   </dl><blockquote class="mx-quote"><p>「虛線需要標記清楚是什麼」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#i-turnover_all">打開成交金額 →</a></div>
 </details></li><li data-t="page"><details class="mx-card" id="mx-1204-09">
-  <summary><span class="log">MX-1204-09 · 2026-12-04</span><h3>手冊寫上出版日期</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：版面與操作" title="版面與操作"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="22" height="18" rx="2.5"/><path d="M4 10h22M11 10v13"/><path d="M20 17l8.5 3.2-3.6 1.4-1.4 3.6z" fill="currentColor" stroke="currentColor" stroke-width="1.6"/></svg></span>MX-1204-09 · 2026-12-04</span><h3>手冊寫上出版日期</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>網站一直在改，看手冊時不知道它是哪時候做的，畫面對不上也不知道為什麼。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>使用教學和這本日誌的封面、每一頁右上角都印版次和出版日期；手冊頁的下載處寫「網站目前版本」，手冊出版後網站又改過，就提醒改了幾次、以網站為準。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不追著每次改版重做手冊：先把日期寫清楚，讓讀者自己判斷。</dd></div>
   </dl><blockquote class="mx-quote"><p>「手冊應該要標記一下出版日期」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="guide.html">看手冊頁的下載處 →</a></div>
 </details></li><li data-t="data"><details class="mx-card" id="mx-1201-06">
-  <summary><span class="log">MX-1201-06 · 2026-12-01</span><h3>利率漲跌改用 bp</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：指標與資料" title="指標與資料"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 27h22"/><rect x="7" y="16" width="4" height="8" rx="1"/><rect x="14" y="7" width="4" height="17" rx="1" fill="currentColor" stroke="currentColor"/><rect x="21" y="12" width="4" height="12" rx="1"/></svg></span>MX-1201-06 · 2026-12-01</span><h3>利率漲跌改用 bp</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>殖利率從 4.85% 到 4.94%，寫成「▲ 0.088」，要自己知道這是百分點；說「漲 1%」又容易誤會。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>美債、台債 10 年的漲跌改成業界慣用的 bp：兩天相減 × 100，「▲ 8.8 bp」；副標註明 1 bp＝0.01 個百分點，「平常一天震多大」也用 bp。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>殖利率本身照舊寫 %；央行升降息維持「0.25 個百分點（1 碼）」的官方說法。</dd></div>
   </dl><blockquote class="mx-quote"><p>「利率的變化是不是通常都是使用跳動多少 bp 來看」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#i-us10y">打開美債 10 年 →</a></div>
 </details></li><li data-t="data"><details class="mx-card" id="mx-1127-03">
-  <summary><span class="log">MX-1127-03 · 2026-11-27</span><h3>台債：沒成交的日子，官方沿用前一筆</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：指標與資料" title="指標與資料"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 27h22"/><rect x="7" y="16" width="4" height="8" rx="1"/><rect x="14" y="7" width="4" height="17" rx="1" fill="currentColor" stroke="currentColor"/><rect x="21" y="12" width="4" height="12" rx="1"/></svg></span>MX-1127-03 · 2026-11-27</span><h3>台債：沒成交的日子，官方沿用前一筆</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>台債 10 年殖利率常常好幾天一模一樣，小走勢圖一階一階的，看起來像資料沒更新。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>照官方數字畫，副標寫明「沒成交的日子官方沿用前一筆」；抓取紀錄沒有新資料時也記一筆，看得出每天都有去抓。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不自己補值、不畫平滑線：官方沒有的數字就不編。</dd></div>
   </dl><a class="mx-go" href="index.html#i-tw10y">看台債 10 年 →</a></div>
 </details></li><li data-t="data"><details class="mx-card" id="mx-1127-19">
-  <summary><span class="log">MX-1127-19 · 2026-11-27</span><h3>抓不到，就寫停在哪一天</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：指標與資料" title="指標與資料"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 27h22"/><rect x="7" y="16" width="4" height="8" rx="1"/><rect x="14" y="7" width="4" height="17" rx="1" fill="currentColor" stroke="currentColor"/><rect x="21" y="12" width="4" height="12" rx="1"/></svg></span>MX-1127-19 · 2026-11-27</span><h3>抓不到，就寫停在哪一天</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>某個來源連不上時，數字停在好幾天前，看起來卻像是今天的。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>資料比同組其他指標舊，名稱下面就出現橘色「資料停在 MM/DD」，磚塊寫「停在 MM/DD」；本益比的來源連不上，也寫從哪天起連不上、每天會自動再試。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不換別的來源硬補、不繞過網站的封鎖：抓不到就照實寫。</dd></div>
   </dl><blockquote class="mx-quote"><p>「繼續每天嘗試，抓不到時頁面或線圖要看得出來」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#other">看黃金、比特幣週末的樣子 →</a></div>
 </details></li><li data-t="today"><details class="mx-card" id="mx-1125-04">
-  <summary><span class="log">MX-1125-04 · 2026-11-25</span><h3>晴雨規則：VIX 高，只降一級</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：今天天氣" title="今天天氣"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="4" fill="currentColor" stroke="currentColor"/><path d="M11 3v1.5M3 11h1.5M5.3 5.3l1.1 1.1M16.7 5.3l-1.1 1.1"/><path d="M10 26h14a5 5 0 0 0 0-10 7 7 0 0 0-12.6 2.2A4 4 0 0 0 10 26z"/></svg></span>MX-1125-04 · 2026-11-25</span><h3>晴雨規則：VIX 高，只降一級</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>11/24 台股大漲 8.99%，日曆卻是「雨」，因為規則寫 VIX 高於 25 一律算雨。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>改成先看漲跌（收紅＝晴、跌超過 1%＝雨、其他＝陰），VIX 高於 25 再降一級（晴→陰、陰→雨）。規則寫在點日曆叫出來的小框裡，忘了隨時看得到。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不把 VIX 拿掉：它還是在提醒市場緊不緊張，只是不再蓋過漲跌本身。</dd></div>
   </dl><blockquote class="mx-quote"><p>「使用(乙)，說明可以放在滑鼠跟手指可以叫出來的地方，反正目前只有自己在用，怕健忘」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#today">點一格日曆看規則 →</a></div>
 </details></li><li data-t="data"><details class="mx-card" id="mx-1123-06">
-  <summary><span class="log">MX-1123-06 · 2026-11-23</span><h3>名字寫錯了，就改</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：指標與資料" title="指標與資料"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 27h22"/><rect x="7" y="16" width="4" height="8" rx="1"/><rect x="14" y="7" width="4" height="17" rx="1" fill="currentColor" stroke="currentColor"/><rect x="21" y="12" width="4" height="12" rx="1"/></svg></span>MX-1123-06 · 2026-11-23</span><h3>名字寫錯了，就改</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>半導體 ETF（SMH）原本標成「費城半導體」，但它追蹤的不是費城半導體指數。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>改名「半導體 ETF」，另外加上真正的費城半導體指數（SOX）和輝達（NVDA）；比較和展開細節自動都有。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>觀察名單一次只加幾個，不無限加長。</dd></div>
   </dl><a class="mx-go" href="index.html#us">看美股那組 →</a></div>
 </details></li><li data-t="data"><details class="mx-card" id="mx-1123-07">
-  <summary><span class="log">MX-1123-07 · 2026-11-23</span><h3>本益比：估計值標「估計」</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：指標與資料" title="指標與資料"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 27h22"/><rect x="7" y="16" width="4" height="8" rx="1"/><rect x="14" y="7" width="4" height="17" rx="1" fill="currentColor" stroke="currentColor"/><rect x="21" y="12" width="4" height="12" rx="1"/></svg></span>MX-1123-07 · 2026-11-23</span><h3>本益比：估計值標「估計」</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>標普 500 的本益比每月一筆，最近幾個月是用預估盈餘算的，和已經公布的數字混在一起，看不出差別。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>點開標普 500 可以切換「指數｜本益比」；用預估盈餘算的那幾筆，圖上和讀數都標橘色「（估計）」。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>加權指數的本益比，還沒找到能穩定下載的官方來源，先不放，不拿第三方的數字湊。</dd></div>
   </dl><a class="mx-go" href="index.html#i-spx">打開標普 500 →</a></div>
 </details></li><li data-t="chart"><details class="mx-card" id="mx-1123-19">
-  <summary><span class="log">MX-1123-19 · 2026-11-23</span><h3>走勢圖上標事件</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：走勢圖與回測" title="走勢圖與回測"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v22h22"/><path d="M9 21l5-6 4 3 7-9"/><circle cx="25" cy="9" r="2.6" fill="currentColor" stroke="currentColor"/></svg></span>MX-1123-19 · 2026-11-23</span><h3>走勢圖上標事件</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>看到某天大跌或大漲，想知道那天發生什麼事，要自己去查新聞。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>走勢圖底部的小三角形：聯準會升降息、台灣央行理監事會升降息自動標，各連到官方聲明稿；大新聞由作者自己挑、附原文連結。手指或滑鼠靠近就顯示說明。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不做新聞牆、不用 AI 自動翻新聞：容易暗示「因為這則新聞所以漲」，事件只由官方資料或作者親手挑。</dd></div>
   </dl><blockquote class="mx-quote"><p>「把滑鼠或是觸控對應的指數，可以有一些新聞消息？」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#i-taiex">看加權指數上的三角形 →</a></div>
 </details></li><li data-t="data"><details class="mx-card" id="mx-1122-11">
-  <summary><span class="log">MX-1122-11 · 2026-11-22</span><h3>黃金、比特幣：放一組，但不吵</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：指標與資料" title="指標與資料"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 27h22"/><rect x="7" y="16" width="4" height="8" rx="1"/><rect x="14" y="7" width="4" height="17" rx="1" fill="currentColor" stroke="currentColor"/><rect x="21" y="12" width="4" height="12" rx="1"/></svg></span>MX-1122-11 · 2026-11-22</span><h3>黃金、比特幣：放一組，但不吵</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>其他資產大漲大跌的時候，想知道它們和股市是不是一起動。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>新增「其他資產」一組：黃金、比特幣，也能在「比較」裡勾選。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不列進「今天值得注意」，也不影響晴雨：比特幣常常一天動 2% 以上，會洗版。</dd></div>
   </dl><a class="mx-go" href="index.html#other">看其他資產 →</a></div>
 </details></li><li data-t="data"><details class="mx-card" id="mx-1121-10">
-  <summary><span class="log">MX-1121-10 · 2026-11-21</span><h3>台積電本益比：和自己的過去比</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：指標與資料" title="指標與資料"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 27h22"/><rect x="7" y="16" width="4" height="8" rx="1"/><rect x="14" y="7" width="4" height="17" rx="1" fill="currentColor" stroke="currentColor"/><rect x="21" y="12" width="4" height="12" rx="1"/></svg></span>MX-1121-10 · 2026-11-21</span><h3>台積電本益比：和自己的過去比</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>本益比 20 倍算高還是低，單看一個數字說不出來。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>台積電可以切換「股價｜本益比」：畫出所選期間的平均和 ±1 個標準差，讀數寫現在在平均上下幾個標準差。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不寫「便宜」「昂貴」：只說現在和過去比，落在哪個位置。</dd></div>
   </dl><a class="mx-go" href="index.html#i-2330">打開台積電 →</a></div>
 </details></li><li data-t="data"><details class="mx-card" id="mx-1120-05">
-  <summary><span class="log">MX-1120-05 · 2026-11-20</span><h3>風向指標不上紅綠</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：指標與資料" title="指標與資料"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 27h22"/><rect x="7" y="16" width="4" height="8" rx="1"/><rect x="14" y="7" width="4" height="17" rx="1" fill="currentColor" stroke="currentColor"/><rect x="21" y="12" width="4" height="12" rx="1"/></svg></span>MX-1120-05 · 2026-11-20</span><h3>風向指標不上紅綠</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>紅綠在台股代表漲跌，也常被當成好壞；但 VIX 上漲是市場緊張，美債殖利率上漲不一定是壞事。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>台股、美股照台股習慣紅漲綠跌；風向那組（VIX、美債殖利率、美元兌台幣）只用灰色，數字和箭頭照樣看得出漲跌。</dd></div>
@@ -393,105 +409,105 @@ section h2 .log{margin-right:6px}
   <h2 id="long"><span class="log">初衷 03</span>看長一點</h2>
   <p class="sub">把今天放進歷史裡看：走勢看得到最長，跌幅和過去每一次對照，做法用幾十年的資料回測。</p>
   <ul class="mx-list"><li data-t="data"><details class="mx-card" id="mx-1206-05">
-  <summary><span class="log">MX-1206-05 · 2026-12-06</span><h3>外資期貨未平倉、美債利差</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：指標與資料" title="指標與資料"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 27h22"/><rect x="7" y="16" width="4" height="8" rx="1"/><rect x="14" y="7" width="4" height="17" rx="1" fill="currentColor" stroke="currentColor"/><rect x="21" y="12" width="4" height="12" rx="1"/></svg></span>MX-1206-05 · 2026-12-06</span><h3>外資期貨未平倉、美債利差</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>現貨之外，外資在期貨上押多還是押空，看不到；美國長短期利率倒掛了多久，也要另外查。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>台股籌碼加「外資期貨未平倉」（台指期多空口數淨額，期交所）；風向加「美債 10−2 年利差」（10 年減 2 年殖利率，美國財政部），小於 0 就是倒掛，漲跌用 bp。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不寫「淨空單多就會跌」「倒掛就會衰退」：只放數字和歷史，讓讀者自己對照。</dd></div>
   </dl><blockquote class="mx-quote"><p>「我們還有什麼資料可以去捕抓的呢」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#i-us_spread">打開美債利差 →</a></div>
 </details></li><li data-t="data"><details class="mx-card" id="mx-1205-01">
-  <summary><span class="log">MX-1205-01 · 2026-12-05</span><h3>外資、投信、自營商：累計買賣超</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：指標與資料" title="指標與資料"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 27h22"/><rect x="7" y="16" width="4" height="8" rx="1"/><rect x="14" y="7" width="4" height="17" rx="1" fill="currentColor" stroke="currentColor"/><rect x="21" y="12" width="4" height="12" rx="1"/></svg></span>MX-1205-01 · 2026-12-05</span><h3>外資、投信、自營商：累計買賣超</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>新聞每天說外資賣超幾百億，但看不出這陣子是一直賣，還是有買有賣。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>台股籌碼加三大法人：磚塊寫今天和近 5 日的買賣超；走勢圖畫外資、投信、自營商和合計四條「累計」線，從所選期間的起點算起，可以只勾其中幾條。資料來自證交所，2004 年起。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不畫成一根根長條：有正有負的長條擠在一起看不出方向；也不放進「比較」，買賣超不能用漲跌 % 對齊。</dd></div>
   </dl><blockquote class="mx-quote"><p>「三個都上網站，預設三個都疊起來，可以多選」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#i-inst">打開三大法人 →</a></div>
 </details></li><li data-t="data"><details class="mx-card" id="mx-1204-02">
-  <summary><span class="log">MX-1204-02 · 2026-12-04</span><h3>台股籌碼：成交量、融資、P/C 比</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：指標與資料" title="指標與資料"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 27h22"/><rect x="7" y="16" width="4" height="8" rx="1"/><rect x="14" y="7" width="4" height="17" rx="1" fill="currentColor" stroke="currentColor"/><rect x="21" y="12" width="4" height="12" rx="1"/></svg></span>MX-1204-02 · 2026-12-04</span><h3>台股籌碼：成交量、融資、P/C 比</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>台股的熱度除了漲跌，還要看量、看大家借了多少錢、選擇權的避險；這些都不在網站上。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>新增「台股籌碼」一組：成交金額（上市＋上櫃，預設藍橘堆疊、可切上市或上櫃）、融資餘額、台指選擇權 P/C 比（未平倉）。資料來自證交所、櫃買中心、期交所，從近期開始，每天往前補歷史。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不上紅綠、不寫解讀：量大、融資增加、P/C 比高都不是單純的好或壞；會被擋的官方來源，一次只抓一點。</dd></div>
   </dl><blockquote class="mx-quote"><p>「台灣的上櫃通常也會一起看交易量，是否也可以選擇上市＋上櫃堆起來」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#chips">看台股籌碼 →</a></div>
 </details></li><li data-t="data"><details class="mx-card" id="mx-1201-02">
-  <summary><span class="log">MX-1201-02 · 2026-12-01</span><h3>VIX 期限結構</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：指標與資料" title="指標與資料"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 27h22"/><rect x="7" y="16" width="4" height="8" rx="1"/><rect x="14" y="7" width="4" height="17" rx="1" fill="currentColor" stroke="currentColor"/><rect x="21" y="12" width="4" height="12" rx="1"/></svg></span>MX-1201-02 · 2026-12-01</span><h3>VIX 期限結構</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>VIX 只說市場現在緊不緊張，看不出是一時的恐慌，還是長期的擔心。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>風向加 VIX ÷ VIX3M（3 個月）：平常小於 1；大於 1 代表眼前的恐慌高過 3 個月後，2006 年以來約 11% 的日子，最高 1.43（2008-10-24）。大於 1 時列進「今天值得注意」。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不寫「大於 1 就該買」這類訊號：只標出位置。</dd></div>
   </dl><blockquote class="mx-quote"><p>「有沒有什麼指標適合拿來理解市場的 sentiment？VIX 應該就算是一種」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#i-vixts">打開 VIX 期限結構 →</a></div>
 </details></li><li data-t="data"><details class="mx-card" id="mx-1129-01">
-  <summary><span class="log">MX-1129-01 · 2026-11-29</span><h3>特斯拉、SpaceX 上機</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：指標與資料" title="指標與資料"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 27h22"/><rect x="7" y="16" width="4" height="8" rx="1"/><rect x="14" y="7" width="4" height="17" rx="1" fill="currentColor" stroke="currentColor"/><rect x="21" y="12" width="4" height="12" rx="1"/></svg></span>MX-1129-01 · 2026-11-29</span><h3>特斯拉、SpaceX 上機</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>作者喜歡的兩家公司，不在網站上。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>美股加特斯拉（TSLA）和 2026-06-12 上市的 SpaceX（SPCX），走勢、比較、細節都有；SpaceX 歷史不到一年，「52 週高低」自動改寫成「上市以來」。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>只放數字和走勢，不分析這兩家公司，也不說買賣。</dd></div>
   </dl><blockquote class="mx-quote"><p>「特別喜歡這兩家公司」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#i-spcx">打開 SpaceX →</a></div>
 </details></li><li data-t="chart"><details class="mx-card" id="mx-1129-04">
-  <summary><span class="log">MX-1129-04 · 2026-11-29</span><h3>台積電河流圖</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：走勢圖與回測" title="走勢圖與回測"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v22h22"/><path d="M9 21l5-6 4 3 7-9"/><circle cx="25" cy="9" r="2.6" fill="currentColor" stroke="currentColor"/></svg></span>MX-1129-04 · 2026-11-29</span><h3>台積電河流圖</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>台積電的本益比和股價分開看，看不出股價落在「幾倍本益比」的哪一帶。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>台積電展開後多一顆「河流圖」：每股盈餘（近四季）乘上幾個倍數畫成色帶，股價線穿過哪一帶，上方直接寫「位置 20～25 倍那一帶」；倍數依所選期間自動定。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不寫「貴」「便宜」：只說和過去比落在哪裡，不是買賣訊號。</dd></div>
   </dl><blockquote class="mx-quote"><p>「河流圖先從台積電做」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#i-2330">打開台積電 →</a></div>
 </details></li><li data-t="chart"><details class="mx-card" id="mx-1127-23">
-  <summary><span class="log">MX-1127-23 · 2026-11-27</span><h3>平常一天震多大</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：走勢圖與回測" title="走勢圖與回測"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v22h22"/><path d="M9 21l5-6 4 3 7-9"/><circle cx="25" cy="9" r="2.6" fill="currentColor" stroke="currentColor"/></svg></span>MX-1127-23 · 2026-11-27</span><h3>平常一天震多大</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>今天跌 1.5%，不知道算大還是平常。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>展開細節加一行：近一年每天漲跌的實際排名，一半的日子在多少以內、九成在多少以內、最大一天多少，最新一天落在哪裡（算平常、偏大但常見、少見）。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不用常態分布的標準差：真正的大跌比常態分布說的更常發生；也不畫標準差區間在點位上。</dd></div>
   </dl><blockquote class="mx-quote"><p>「標準差放掉，加「平常一天震多大」那一行」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#i-spx">打開標普 500 往下看 →</a></div>
 </details></li><li data-t="data"><details class="mx-card" id="mx-1124-16">
-  <summary><span class="log">MX-1124-16 · 2026-11-24</span><h3>新增四個指標：櫃買、道瓊、那斯達克綜合、台債 10 年</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：指標與資料" title="指標與資料"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 27h22"/><rect x="7" y="16" width="4" height="8" rx="1"/><rect x="14" y="7" width="4" height="17" rx="1" fill="currentColor" stroke="currentColor"/><rect x="21" y="12" width="4" height="12" rx="1"/></svg></span>MX-1124-16 · 2026-11-24</span><h3>新增四個指標：櫃買、道瓊、那斯達克綜合、台債 10 年</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>常見的重要指數清單裡，還有幾個網站上沒有。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>櫃買指數（櫃買中心，1999 起）、道瓊工業（1992 起）、那斯達克綜合（1971 起）、台債 10 年殖利率（櫃買中心，2006 起），都補齊歷史，走勢圖、比較、大跌紀錄自動都有。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不加中國、香港的指數：不是投資標的；要放也只會當對照組，另外標清楚。</dd></div>
   </dl><blockquote class="mx-quote"><p>「除了中國與香港相關指數，其他應該也都可以加入」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#i-otc">看櫃買指數 →</a></div>
 </details></li><li data-t="chart"><details class="mx-card" id="mx-1123-11">
-  <summary><span class="log">MX-1123-11 · 2026-11-23</span><h3>比較裡的景氣燈號，看得出顏色</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：走勢圖與回測" title="走勢圖與回測"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v22h22"/><path d="M9 21l5-6 4 3 7-9"/><circle cx="25" cy="9" r="2.6" fill="currentColor" stroke="currentColor"/></svg></span>MX-1123-11 · 2026-11-23</span><h3>比較裡的景氣燈號，看得出顏色</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>在「比較」裡勾景氣燈號，只有一條階梯線，看得出分數高低，看不出是什麼燈。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>線下方加一條燈號色帶，每個月一格；上下排時，背景淡淡塗上五個燈號的分數區間，線走到哪一區，就是哪個燈。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不把線本身換成燈號顏色：會和其他指標的線撞色，例如紅燈和上漲的紅。</dd></div>
   </dl><blockquote class="mx-quote"><p>「讓資訊更清楚」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="index.html#compare">在比較裡勾景氣燈號 →</a></div>
 </details></li><li data-t="chart"><details class="mx-card" id="mx-1123-05">
-  <summary><span class="log">MX-1123-05 · 2026-11-23</span><h3>展開細節：這次跌得算深嗎</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：走勢圖與回測" title="走勢圖與回測"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v22h22"/><path d="M9 21l5-6 4 3 7-9"/><circle cx="25" cy="9" r="2.6" fill="currentColor" stroke="currentColor"/></svg></span>MX-1123-05 · 2026-11-23</span><h3>展開細節：這次跌得算深嗎</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>大跌的時候，只知道今天跌多少，不知道和過去幾次比，算不算深。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>走勢圖下面三塊：距歷史最高點跌多少、跌了多久；52 週高低的位置；過去每一次從前高跌超過 20%，跌多深、跌多久、多久回到前高。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不預測這次會跌到哪裡、多久回來；只用收盤價、不含股息，都寫在表格下面。</dd></div>
   </dl><a class="mx-go" href="index.html#i-taiex">打開加權指數往下看 →</a></div>
 </details></li><li data-t="chart"><details class="mx-card" id="mx-1123-09">
-  <summary><span class="log">MX-1123-09 · 2026-11-23</span><h3>回測：長期持有、年線、景氣燈號</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：走勢圖與回測" title="走勢圖與回測"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v22h22"/><path d="M9 21l5-6 4 3 7-9"/><circle cx="25" cy="9" r="2.6" fill="currentColor" stroke="currentColor"/></svg></span>MX-1123-09 · 2026-11-23</span><h3>回測：長期持有、年線、景氣燈號</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>常聽到「跌破年線就賣」「藍燈買、紅燈賣」，但不知道過去幾十年真的照做，結果會怎樣。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>另一頁「回測」，每次網站更新都用最新資料重算：長期持有、年線進出、藍燈買紅燈賣。結果照實列，也寫上作者自己的長期原則。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不挑對自己有利的數字：哪一種在哪個市場贏，就寫哪一種；方法和限制（沒算股息、交易成本只算台股）都寫清楚。</dd></div>
   </dl><blockquote class="mx-quote"><p>「投資原則我就是喜歡長期」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote><a class="mx-go" href="backtest.html">看回測 →</a></div>
 </details></li><li data-t="chart"><details class="mx-card" id="mx-1123-23">
-  <summary><span class="log">MX-1123-23 · 2026-11-23</span><h3>大跌表格：點一下，標出「水面下」那一段</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：走勢圖與回測" title="走勢圖與回測"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v22h22"/><path d="M9 21l5-6 4 3 7-9"/><circle cx="25" cy="9" r="2.6" fill="currentColor" stroke="currentColor"/></svg></span>MX-1123-23 · 2026-11-23</span><h3>大跌表格：點一下，標出「水面下」那一段</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>表格列出過去每次跌超過 20%，但看不出那段時間在走勢圖上長什麼樣子。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>點表格裡的任一次，走勢圖自動跳到那段期間，從高點到回到前高的「水面下」塗上顏色，並列出那段期間裡又跌超過 20% 的幾次。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>不預測這次多久會回來：只列過去花了多久，回到前高的時間用中位數。</dd></div>
   </dl><a class="mx-go" href="index.html#i-spx">點標普 500 的大跌表格 →</a></div>
 </details></li><li data-t="chart"><details class="mx-card" id="mx-1121-01">
-  <summary><span class="log">MX-1121-01 · 2026-11-21</span><h3>走勢圖：5 天到最長</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：走勢圖與回測" title="走勢圖與回測"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v22h22"/><path d="M9 21l5-6 4 3 7-9"/><circle cx="25" cy="9" r="2.6" fill="currentColor" stroke="currentColor"/></svg></span>MX-1121-01 · 2026-11-21</span><h3>走勢圖：5 天到最長</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>只看近幾個月，看不出現在的位置在長期裡算高還是低。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>補齊全部歷史（標普 500、美債到 1970 年，加權指數 1997 年起）。點開任一行，期間從 5 天到最長；手指或滑鼠移到圖上，看那天的數字。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>走勢資料點開才下載，打開網頁不先載入全部歷史。</dd></div>
   </dl><a class="mx-go" href="index.html#i-taiex">打開加權指數 →</a></div>
 </details></li><li data-t="chart"><details class="mx-card" id="mx-1121-09">
-  <summary><span class="log">MX-1121-09 · 2026-11-21</span><h3>季線、年線：參考座標</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：走勢圖與回測" title="走勢圖與回測"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v22h22"/><path d="M9 21l5-6 4 3 7-9"/><circle cx="25" cy="9" r="2.6" fill="currentColor" stroke="currentColor"/></svg></span>MX-1121-09 · 2026-11-21</span><h3>季線、年線：參考座標</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>走勢圖只有一條線，看不出現在比過去一季、一年的平均高還是低。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>價格類的指標加上季線（60 日）、年線（240 日）兩條細虛線；手指滑動時，多顯示「距年線 ±x%」。</dd></div>
     <div><dt>✕ 選擇不做</dt><dd>VIX、美債、匯率不畫；均線只是座標，不當成買賣訊號，年線進出過去的結果寫在回測頁。</dd></div>
   </dl><a class="mx-go" href="index.html#i-qqq">打開那斯達克 100 →</a></div>
 </details></li><li data-t="data"><details class="mx-card" id="mx-1121-13">
-  <summary><span class="log">MX-1121-13 · 2026-11-21</span><h3>景氣燈號：每月一根</h3></summary>
+  <summary><span class="log"><span class="mx-ico" role="img" aria-label="主題：指標與資料" title="指標與資料"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 27h22"/><rect x="7" y="16" width="4" height="8" rx="1"/><rect x="14" y="7" width="4" height="17" rx="1" fill="currentColor" stroke="currentColor"/><rect x="21" y="12" width="4" height="12" rx="1"/></svg></span>MX-1121-13 · 2026-11-21</span><h3>景氣燈號：每月一根</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>讀者遇到什麼</dt><dd>股市每天在變，景氣燈號一個月才公布一次，放在一起看不出景氣走到哪一段。</dd></div>
     <div class="mx-mine"><dt>○ 選擇這樣做</dt><dd>另外一組「景氣（每月）」：最新分數、燈號和上月比；點開是每月一根、塗上燈號顏色的長條圖，最早到 1984 年。</dd></div>
@@ -509,14 +525,14 @@ section h2 .log{margin-right:6px}
   <h2 id="deck">投影片版</h2>
   <p class="sub">同一份維修日誌做成簡報：子琦廣播帶路，雙宇引用 Robert 改裝當天說的話。</p>
   <div class="pick" role="group" aria-label="選擇版本"><button type="button" data-r="16x9" aria-pressed="false">電腦版 16:9 · 48 頁</button><button type="button" data-r="4x5" aria-pressed="false">手機版 4:5 · 10 張</button></div>
-  <p class="dls">下載 PDF：<a href="logbook/16x9/16x9_維修日誌_20261204_v3.pdf" download>電腦版 16:9（14.1 MB）</a>　<a href="logbook/4x5/4x5_維修日誌_20261204_v3.pdf" download>手機版 4:5（4.1 MB）</a></p><p class="dls muted">第 3 版 · 出版日期 2026-12-04　網站目前版本 2026-12-06（維修日誌補 6 張卡、依主題看）<br><span class="stale">手冊出版後網站又改版 9 次，畫面可能和手冊不完全一樣，以網站為準。</span></p>
+  <p class="dls">下載 PDF：<a href="logbook/16x9/16x9_維修日誌_20261204_v3.pdf" download>電腦版 16:9（14.1 MB）</a>　<a href="logbook/4x5/4x5_維修日誌_20261204_v3.pdf" download>手機版 4:5（4.1 MB）</a></p><p class="dls muted">第 3 版 · 出版日期 2026-12-04　網站目前版本 2026-12-07（維修日誌主題向量圖示）<br><span class="stale">手冊出版後網站又改版 10 次，畫面可能和手冊不完全一樣，以網站為準。</span></p>
   <div class="deck" data-r="16x9"><div class="strip" tabindex="0" aria-label="維修日誌 電腦版 16:9，左右滑動"><img src="logbook/16x9/01.jpg" alt="封面：SW711 TECH LOG 維修日誌，股市晴雨表是怎麼改出來的。機長陳雙宇與座艙長永瀨子琦。" loading="lazy"><img src="logbook/16x9/02.jpg" alt="飛行紀錄：2026-11-20 開工到 11-23 的時間軸，以及三個設計初衷：一眼看懂、只講事實、看長一點。" loading="lazy"><img src="logbook/16x9/03.jpg" alt="MX-1120-06：最上面一個大字：晴、陰、雨" loading="lazy"><img src="logbook/16x9/04.jpg" alt="MX-1123-04：頁首一直都在" loading="lazy"><img src="logbook/16x9/05.jpg" alt="MX-1122-03：比較：把指標放在一起看" loading="lazy"><img src="logbook/16x9/06.jpg" alt="MX-1122-07：勾選按鈕直接露出來" loading="lazy"><img src="logbook/16x9/07.jpg" alt="MX-1123-13：使用教學：機長和座艙長帶你看" loading="lazy"><img src="logbook/16x9/08.jpg" alt="MX-1123-15：全螢幕時，手機自己轉橫向" loading="lazy"><img src="logbook/16x9/09.jpg" alt="MX-1123-17：維修日誌：每一次改裝都記下來" loading="lazy"><img src="logbook/16x9/10.jpg" alt="MX-1126-01：磚塊總覽：17 個指標一頁看完" loading="lazy"><img src="logbook/16x9/11.jpg" alt="MX-1125-03：晴雨日曆：上半台股、下半美股" loading="lazy"><img src="logbook/16x9/12.jpg" alt="MX-1123-21：深色、淺色，自己選" loading="lazy"><img src="logbook/16x9/13.jpg" alt="MX-1127-01：漲跌顏色：紅漲綠跌，也可以綠漲紅跌" loading="lazy"><img src="logbook/16x9/14.jpg" alt="MX-1127-07：台指期夜盤：明天開盤前的溫度計" loading="lazy"><img src="logbook/16x9/15.jpg" alt="MX-1120-05：風向指標不上紅綠" loading="lazy"><img src="logbook/16x9/16.jpg" alt="MX-1123-06：名字寫錯了，就改" loading="lazy"><img src="logbook/16x9/17.jpg" alt="MX-1123-07：本益比：估計值標「估計」" loading="lazy"><img src="logbook/16x9/18.jpg" alt="MX-1121-10：台積電本益比：和自己的過去比" loading="lazy"><img src="logbook/16x9/19.jpg" alt="MX-1122-11：黃金、比特幣：放一組，但不吵" loading="lazy"><img src="logbook/16x9/20.jpg" alt="MX-1125-04：晴雨規則：VIX 高，只降一級" loading="lazy"><img src="logbook/16x9/21.jpg" alt="MX-1123-19：走勢圖上標事件" loading="lazy"><img src="logbook/16x9/22.jpg" alt="MX-1127-03：台債：沒成交的日子，官方沿用前一筆" loading="lazy"><img src="logbook/16x9/23.jpg" alt="MX-1121-01：走勢圖：5 天到最長" loading="lazy"><img src="logbook/16x9/24.jpg" alt="MX-1121-09：季線、年線：參考座標" loading="lazy"><img src="logbook/16x9/25.jpg" alt="MX-1121-13：景氣燈號：每月一根" loading="lazy"><img src="logbook/16x9/26.jpg" alt="MX-1123-11：比較裡的景氣燈號，看得出顏色" loading="lazy"><img src="logbook/16x9/27.jpg" alt="MX-1123-05：展開細節：這次跌得算深嗎" loading="lazy"><img src="logbook/16x9/28.jpg" alt="MX-1123-09：回測：長期持有、年線、景氣燈號" loading="lazy"><img src="logbook/16x9/29.jpg" alt="MX-1124-16：新增四個指標：櫃買、道瓊、那斯達克綜合、台債 10 年" loading="lazy"><img src="logbook/16x9/30.jpg" alt="MX-1123-23：大跌表格：點一下，標出「水面下」那一段" loading="lazy"><img src="logbook/16x9/31.jpg" alt="MX-1127-21：存圖：一鍵傳給家人" loading="lazy"><img src="logbook/16x9/32.jpg" alt="MX-1127-28：晴雨日曆：太陽、雲、雨，一列一週" loading="lazy"><img src="logbook/16x9/33.jpg" alt="MX-1129-05：小飛機和段落選單：長長一頁不迷路" loading="lazy"><img src="logbook/16x9/34.jpg" alt="MX-1130-03：每天早上，信箱收到今天的天氣" loading="lazy"><img src="logbook/16x9/35.jpg" alt="MX-1201-03：小國旗：一眼分台灣、美國" loading="lazy"><img src="logbook/16x9/36.jpg" alt="MX-1201-04：按住拖曳，量一段期間" loading="lazy"><img src="logbook/16x9/37.jpg" alt="MX-1201-08：預設改成綠漲紅跌" loading="lazy"><img src="logbook/16x9/38.jpg" alt="MX-1127-19：抓不到，就寫停在哪一天" loading="lazy"><img src="logbook/16x9/39.jpg" alt="MX-1201-06：利率漲跌改用 bp" loading="lazy"><img src="logbook/16x9/40.jpg" alt="MX-1204-05：虛線直接寫它是什麼" loading="lazy"><img src="logbook/16x9/41.jpg" alt="MX-1204-09：手冊寫上出版日期" loading="lazy"><img src="logbook/16x9/42.jpg" alt="MX-1127-23：平常一天震多大" loading="lazy"><img src="logbook/16x9/43.jpg" alt="MX-1129-01：特斯拉、SpaceX 上機" loading="lazy"><img src="logbook/16x9/44.jpg" alt="MX-1129-04：台積電河流圖" loading="lazy"><img src="logbook/16x9/45.jpg" alt="MX-1201-02：VIX 期限結構" loading="lazy"><img src="logbook/16x9/46.jpg" alt="MX-1204-02：台股籌碼：成交量、融資、P/C 比" loading="lazy"><img src="logbook/16x9/47.jpg" alt="看不見的地勤：每個交易日自動更新兩次、台股數字對過兩個來源、只公開網站那一半、每次改版，留一份當時的樣子、排程避開整點，再多排幾次、部署失敗，自己再試一次、收盤價空白時的補救、官方網站斷線，等一下再試、寄信前，先抓最新資料、寄信改由電腦準時叫、會被擋的來源，慢慢補歷史。" loading="lazy"><img src="logbook/16x9/48.jpg" alt="結尾：市場有晴有雨，這個小工具還在改。" loading="lazy"></div><div class="ctl"><button type="button" class="prev" aria-label="上一張">‹</button><span class="pos" aria-live="polite">1 / 48</span><button type="button" class="next" aria-label="下一張">›</button><button type="button" class="fs">全螢幕</button></div></div><div class="deck" data-r="4x5"><div class="strip" tabindex="0" aria-label="維修日誌 手機版 4:5，左右滑動"><img src="logbook/4x5/01.jpg" alt="封面：SW711 TECH LOG 維修日誌。機長陳雙宇與座艙長永瀨子琦。" loading="lazy"><img src="logbook/4x5/02.jpg" alt="飛行紀錄：每一次改裝，都在回答三件事：一眼看懂、只講事實、看長一點。" loading="lazy"><img src="logbook/4x5/03.jpg" alt="初衷 01「一眼看懂」的所有改裝：最上面一個大字：晴、陰、雨、頁首一直都在、比較：把指標放在一起看、勾選按鈕直接露出來、使用教學：機長和座艙長帶你看、全螢幕時，手機自己轉橫向、維修日誌：每一次改裝都記下來、磚塊總覽：17 個指標一頁看完、晴雨日曆：上半台股、下半美股、深色、淺色，自己選、漲跌顏色：紅漲綠跌，也可以綠漲紅跌、台指期夜盤：明天開盤前的溫度計、存圖：一鍵傳給家人、晴雨日曆：太陽、雲、雨，一列一週、小飛機和段落選單：長長一頁不迷路、每天早上，信箱收到今天的天氣、小國旗：一眼分台灣、美國、按住拖曳，量一段期間、預設改成綠漲紅跌。" loading="lazy"><img src="logbook/4x5/04.jpg" alt="MX-1201-04：按住拖曳，量一段期間" loading="lazy"><img src="logbook/4x5/05.jpg" alt="初衷 02「只講事實」的所有改裝：風向指標不上紅綠、名字寫錯了，就改、本益比：估計值標「估計」、台積電本益比：和自己的過去比、黃金、比特幣：放一組，但不吵、晴雨規則：VIX 高，只降一級、走勢圖上標事件、台債：沒成交的日子，官方沿用前一筆、抓不到，就寫停在哪一天、利率漲跌改用 bp、虛線直接寫它是什麼、手冊寫上出版日期。" loading="lazy"><img src="logbook/4x5/06.jpg" alt="MX-1204-05：虛線直接寫它是什麼" loading="lazy"><img src="logbook/4x5/07.jpg" alt="初衷 03「看長一點」的所有改裝：走勢圖：5 天到最長、季線、年線：參考座標、景氣燈號：每月一根、比較裡的景氣燈號，看得出顏色、展開細節：這次跌得算深嗎、回測：長期持有、年線、景氣燈號、新增四個指標：櫃買、道瓊、那斯達克綜合、台債 10 年、大跌表格：點一下，標出「水面下」那一段、平常一天震多大、特斯拉、SpaceX 上機、台積電河流圖、VIX 期限結構、台股籌碼：成交量、融資、P/C 比。" loading="lazy"><img src="logbook/4x5/08.jpg" alt="MX-1204-02：台股籌碼：成交量、融資、P/C 比" loading="lazy"><img src="logbook/4x5/09.jpg" alt="看不見的地勤：每個交易日自動更新兩次、台股數字對過兩個來源、只公開網站那一半、每次改版，留一份當時的樣子、排程避開整點，再多排幾次、部署失敗，自己再試一次、收盤價空白時的補救、官方網站斷線，等一下再試、寄信前，先抓最新資料、寄信改由電腦準時叫、會被擋的來源，慢慢補歷史。" loading="lazy"><img src="logbook/4x5/10.jpg" alt="結尾：市場有晴有雨，這個小工具還在改。" loading="lazy"></div><div class="ctl"><button type="button" class="prev" aria-label="上一張">‹</button><span class="pos" aria-live="polite">1 / 10</span><button type="button" class="next" aria-label="下一張">›</button><button type="button" class="fs">全螢幕</button></div></div>
 </section>
 </div>
 </main>
 <footer class="site-footer">
   <div class="foot">
-    <p>網頁更新於 2026-12-06 22:26（台灣時間）。數字整理自公開資料，可能延遲或有誤，以原始來源為準；不構成投資建議，也不推介任何標的。</p>
+    <p>網頁更新於 2026-12-07 10:30（台灣時間）。數字整理自公開資料，可能延遲或有誤，以原始來源為準；不構成投資建議，也不推介任何標的。</p>
     <p><a href="index.html">回到今天的天氣</a> · <a href="guide.html" target="_blank" rel="noopener">使用教學</a> · <a href="logbook.html" target="_blank" rel="noopener">維修日誌</a></p>
     <p><a href="https://robert3h.github.io/lsa711/">Robert Huang 黃星翰</a> 的小工具 · © 2026</p>
   </div>

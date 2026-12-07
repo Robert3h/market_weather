@@ -2174,6 +2174,10 @@ section h2 .log{margin-right:6px}
 .mx-card:target{border-color:#d97757;box-shadow:0 0 0 1px #d97757}
 .mx-card summary{list-style:none;cursor:pointer;padding:12px 44px 12px 16px;position:relative;min-height:44px;border-radius:12px}
 .mx-card summary::-webkit-details-marker{display:none}
+/* 每張卡的主題小圖示（2026-12-07 Robert：「每張卡片旁邊都有對應的圖標，會比較美觀與好閱讀嗎」→ 嘗試看看）：
+   和「依主題看」按鈕同一組圖，但只用淡灰、不用重點色（重點色留給選中的按鈕），大小和編號那行字差不多 */
+.mx-ico{display:inline-flex;vertical-align:-3px;margin-right:7px;color:#a7a59e}
+.mx-ico svg{width:16px;height:16px;stroke-width:2.4}
 .mx-card summary::after{content:"+";position:absolute;right:16px;top:10px;font-size:22px;line-height:1.2;color:#a7a59e}
 .mx-card[open] summary::after{content:"−"}
 .mx-card summary:focus-visible{outline:2px solid #d97757;outline-offset:2px}
@@ -2191,11 +2195,23 @@ section h2 .log{margin-right:6px}
 .lb-ground li{border-top:1px solid #2c2f36;padding-top:10px}
 .lb-ground h3{font-size:15px;margin:4px 0 4px}
 .lb-ground p{font-size:13px;line-height:1.7;margin:0}
-.lb-topics{position:sticky;top:56px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:18px 0 0;padding:8px 0;background:#14161a}
-.lb-topics .log{margin-right:4px}
-.lb-topics button{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid #3a3d44;background:transparent;color:#c9c7c0;font:inherit;font-size:13px;cursor:pointer}
-.lb-topics button[aria-pressed=true]{border-color:#d97757;color:#ecebe6;background:color-mix(in srgb,#d97757 18%,transparent)}
+.lb-topics{position:sticky;top:56px;z-index:5;display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:18px 0 0;padding:10px 0;background:#14161a}
+.lb-topics .log{flex-basis:100%;margin:0 0 2px}
+/* 主題按鈕（2026-12-07 Robert：「參考 LSA 的做法，用向量圖重新繪製，深淺色切換，增加一些美觀」）：
+   照 LSA 文章總覽的航線按鈕：線條跟著文字顏色、每個圖示只點一個重點色，深淺色自動換 */
+.lb-topics button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px 6px 8px;border-radius:10px;border:1px solid #3a3d44;
+  background:transparent;color:#ecebe6;font:inherit;font-size:14px;cursor:pointer;text-align:left;white-space:nowrap;transition:border-color .15s,background .15s}
+.lb-topics button svg{width:26px;height:26px;flex:none;color:#c9c7c0}
+.lb-topics button .n{min-width:22px;padding:1px 6px;border-radius:9px;background:#262930;color:#a7a59e;font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
+.lb-topics button:hover{background:#1f2126;border-color:#d97757}
+.lb-topics button:hover b{color:#d97757}
+.lb-topics button[aria-pressed=true]{border-color:#d97757;background:#1f2126;box-shadow:inset 0 0 0 1px #d97757}
+.lb-topics button[aria-pressed=true] svg{color:#ecebe6}
+.lb-topics button[aria-pressed=true] .n{background:#d97757;color:#14161a}
+.lb-topics button b{font-weight:600}
 .lb-topics button:focus-visible{outline:2px solid #d97757;outline-offset:2px}
+@media (max-width:640px){.lb-topics{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-4px;padding-left:4px;padding-right:4px}
+  .lb-topics::-webkit-scrollbar{display:none}.lb-topics .log{display:none}.lb-topics button{flex:none}}
 @media (max-width:640px){.lb-stack{grid-template-columns:1fr}}
 """
 
@@ -2216,14 +2232,40 @@ LB_TOPIC_JS = r"""
 """
 
 
+# 主題按鈕的向量圖示（2026-12-07）：32×32、線條跟著文字顏色、每個只點一個重點色 #d97757（換主題時 themed() 會換成淺色版）
+_TI = 'viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'
+TOPIC_ICON = {
+    "": f'<svg {_TI}><rect x="5" y="5" width="9" height="9" rx="2"/><rect x="18" y="5" width="9" height="9" rx="2" fill="#d97757" stroke="#d97757"/>'
+        '<rect x="5" y="18" width="9" height="9" rx="2"/><rect x="18" y="18" width="9" height="9" rx="2"/></svg>',
+    "today": f'<svg {_TI}><circle cx="11" cy="11" r="4" fill="#d97757" stroke="#d97757"/><path d="M11 3v1.5M3 11h1.5M5.3 5.3l1.1 1.1M16.7 5.3l-1.1 1.1"/>'
+             '<path d="M10 26h14a5 5 0 0 0 0-10 7 7 0 0 0-12.6 2.2A4 4 0 0 0 10 26z"/></svg>',
+    "chart": f'<svg {_TI}><path d="M5 5v22h22"/><path d="M9 21l5-6 4 3 7-9"/><circle cx="25" cy="9" r="2.6" fill="#d97757" stroke="#d97757"/></svg>',
+    "data": f'<svg {_TI}><path d="M5 27h22"/><rect x="7" y="16" width="4" height="8" rx="1"/><rect x="14" y="7" width="4" height="17" rx="1" fill="#d97757" stroke="#d97757"/>'
+            '<rect x="21" y="12" width="4" height="12" rx="1"/></svg>',
+    "share": f'<svg {_TI}><path d="M11.5 14.5l9-5M11.5 17.5l9 5"/><circle cx="8" cy="16" r="3.5"/><circle cx="24" cy="7.5" r="3.5" fill="#d97757" stroke="#d97757"/>'
+             '<circle cx="24" cy="24.5" r="3.5"/></svg>',
+    "page": f'<svg {_TI}><rect x="4" y="5" width="22" height="18" rx="2.5"/><path d="M4 10h22M11 10v13"/>'
+            '<path d="M20 17l8.5 3.2-3.6 1.4-1.4 3.6z" fill="#d97757" stroke="#d97757" stroke-width="1.6"/></svg>',
+}
+
+
+def _topic_btn(k, name, n, on=False):
+    return (f'<button type="button" data-t="{k}" aria-pressed="{str(on).lower()}">{TOPIC_ICON.get(k, "")}'
+            f'<b>{html.escape(name)}</b><span class="n">{n}</span></button>')
+
+
 def _mx_card(c):
     k, mx, date, title, reader, mine, no, quote, href, go = c
     E = html.escape
     q = (f'<blockquote class="mx-quote"><p>「{E(quote)}」</p><footer class="log">改裝當天 Robert 說的話</footer></blockquote>'
          if quote else "")
     link = f'<a class="mx-go" href="{href}">{E(go)} →</a>' if href else ""
-    return f"""<li data-t="{LBD.TOPIC_OF.get(mx, 'page')}"><details class="mx-card" id="{mx.lower()}">
-  <summary><span class="log">{mx} · {date}</span><h3>{E(title)}</h3></summary>
+    t = LBD.TOPIC_OF.get(mx, "page")
+    tname = dict(LBD.TOPICS).get(t, "")
+    ico = (f'<span class="mx-ico" role="img" aria-label="主題：{E(tname)}" title="{E(tname)}">'
+           + TOPIC_ICON.get(t, "").replace("#d97757", "currentColor") + "</span>")
+    return f"""<li data-t="{t}"><details class="mx-card" id="{mx.lower()}">
+  <summary><span class="log">{ico}{mx} · {date}</span><h3>{E(title)}</h3></summary>
   <div class="mx-body"><dl class="mx-dl">
     <div><dt>{E(LBD.LABELS['reader'])}</dt><dd>{E(reader)}</dd></div>
     <div class="mx-mine"><dt>{E(LBD.LABELS['mine'])}</dt><dd>{E(mine)}</dd></div>
@@ -2250,14 +2292,8 @@ def logbook_page(w, built, nav_links):
 </section>""" for k, n, name, short, longer in LBD.PRINCIPLES)
     n_of = {k: sum(LBD.TOPIC_OF.get(c[1], "page") == k for c in LBD.CARDS) for k, _ in LBD.TOPICS}
     topics = ('<nav class="lb-topics" aria-label="依主題看" hidden><span class="log">依主題看</span>'
-              f'<button type="button" data-t="" aria-pressed="true">全部 {len(LBD.CARDS)}</button>'
-              + "".join(f'<button type="button" data-t="{k}" aria-pressed="false">{E(name)} {n_of[k]}</button>' for k, name in LBD.TOPICS)
-              + "</nav>")
-    n_of = {k: sum(LBD.TOPIC_OF.get(c[1], "page") == k for c in LBD.CARDS) for k, _ in LBD.TOPICS}
-    topics = ('<nav class="lb-topics" aria-label="依主題看" hidden><span class="log">依主題看</span>'
-              f'<button type="button" data-t="" aria-pressed="true">全部 {len(LBD.CARDS)}</button>'
-              + "".join(f'<button type="button" data-t="{k}" aria-pressed="false">{E(name)} {n_of[k]}</button>'
-                        for k, name in LBD.TOPICS)
+              + _topic_btn("", "全部", len(LBD.CARDS), True)
+              + "".join(_topic_btn(k, name, n_of[k]) for k, name in LBD.TOPICS)
               + "</nav>")
     ground = "".join(f'<li><p class="log">{mx}</p><h3>{E(t)}</h3><p>{E(d)}</p></li>' for mx, t, d in LBD.GROUND)
     deck = (f"""

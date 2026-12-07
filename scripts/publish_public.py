@@ -29,7 +29,9 @@ SYNC_PATHS = ["data", "website/index.html", "website/series",
               # 2026-11-27 補：這三頁 GitHub 每天也會重建（例如回測「資料截至」日期），不同步的話本機舊版會被推上去蓋掉線上新版
               "website/backtest.html", "website/guide.html", "website/logbook.html",
               # 2026-11-30 補：寄信用的今日摘要，GitHub 每次更新都會重寫；不同步的話本機舊的會蓋掉線上新的
-              "website/today.json"]
+              "website/today.json",
+              # 2026-12-07 補：分享預覽圖，GitHub 每次更新都會重截；不同步的話本機舊圖會蓋掉線上新的
+              "website/og.png"]
 LOCAL_FIRST = ["data/events_manual.csv"]   # 同步時例外：Robert 手填，以本機為準
 SSL = ["-c", "http.sslBackend=schannel"] if os.name == "nt" else []
 

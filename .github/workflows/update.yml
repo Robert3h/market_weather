@@ -29,7 +29,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 35       # 2026-12-04 從 15 放寬；12-05 再從 25 放寬：加三大法人（一天一問，補歷史每次多約 4 分鐘）
+    timeout-minutes: 45       # 2026-12-04 從 15 放寬；12-05 再從 25 放寬；12-08 再放寬（12/8 清晨兩次都超過 35 分鐘被取消，資料沒存）
     environment:
       name: github-pages
       url: ${{ steps.deploy_retry.outputs.page_url || steps.deploy_first.outputs.page_url }}
@@ -40,20 +40,31 @@ jobs:
         with:
           ref: main
 
+      # 2026-12-08：台股籌碼往前補歷史一次要 20 多分鐘，每次都補會拖垮更新。
+      # 改成一天只在 16:47 那次補，其他時候只抓最新的（幾分鐘就好）。
       - name: 抓行情
-        run: python3 -I scripts/fetch_quotes.py --where "GitHub Actions"
+        timeout-minutes: 30
+        run: |
+          if [ "${{ github.event.schedule }}" = "47 8 * * 1-5" ]; then
+            python3 -I scripts/fetch_quotes.py --where "GitHub Actions"
+          else
+            python3 -I scripts/fetch_quotes.py --where "GitHub Actions" --no-backfill
+          fi
 
       - name: 重建網站
         run: python3 -I scripts/build_site.py
 
       # 分享到 LINE 時網址下面那張預覽圖（2026-12-04）：無頭 Chrome 截圖，要先裝中文字型，不然中文變方框。
       # 截圖失敗不擋更新（舊的 og.png 留著）
+      # 2026-12-08：apt-get update 曾經卡 11 分鐘拖垮整次更新 → 每步加時間上限，超過就跳過
       - name: 安裝中文字型
         continue-on-error: true
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+        timeout-minutes: 4
+        run: sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk)
 
       - name: 產生分享預覽圖
         continue-on-error: true
+        timeout-minutes: 3
         run: python3 -I scripts/make_og.py
 
       - name: 有新資料才 commit

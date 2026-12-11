@@ -344,7 +344,7 @@ tr.inside td{white-space:normal;font-size:12px;line-height:1.6;color:var(--c-mut
   <div class="ranges" role="group" aria-label="選擇期間"><button type="button" data-r="5D" aria-pressed=false>5天</button><button type="button" data-r="1M" aria-pressed=false>1月</button><button type="button" data-r="3M" aria-pressed=false>3月</button><button type="button" data-r="6M" aria-pressed=false>6月</button><button type="button" data-r="YTD" aria-pressed=false>今年</button><button type="button" data-r="1Y" aria-pressed=true>1年</button><button type="button" data-r="3Y" aria-pressed=false>3年</button><button type="button" data-r="5Y" aria-pressed=false>5年</button><button type="button" data-r="MAX" aria-pressed=false>最長</button></div>
   <p class="readout" aria-live="polite">載入中…</p>
   <div class="plot"></div>
-  <p class="evline" aria-live="polite"></p><p class="legend" data-for="price"><span title="選的期間第一天的收盤；走勢線在它上面＝比那天高"><i style="border-color:var(--c-faint)"></i>期間起點</span><span><i style="border-color:var(--c-ma60)"></i>季線 60 日</span><span><i style="border-color:var(--c-ma240)"></i>年線 240 日</span></p><p class="legend" data-for="river" hidden><span>色帶＝每股盈餘（近四季）× 本益比倍數；越上面倍數越高（股價相對盈餘越貴），越下面越低（越便宜）。倍數依所選期間本益比的高低自動定。只是和過去比，不是買賣訊號。</span></p><p class="legend" data-for="pe" hidden><span><i style="border-color:var(--c-ink)"></i>期間平均</span><span><i style="border-color:var(--c-muted2)"></i>±1 標準差</span><span>（證交所本益比，每天）</span></p>
+  <p class="evline" aria-live="polite"></p><p class="legend" data-for="price"><span title="選的期間第一天的收盤；走勢線在它上面＝比那天高"><i style="border-color:var(--c-faint)"></i>期間起點</span><span><i style="border-color:var(--c-ma60)"></i>季線 60 日</span><span><i style="border-color:var(--c-ma240)"></i>年線 240 日</span></p><p class="legend" data-for="river" hidden><span>色帶＝每股盈餘（近四季）× 本益比倍數；越上面倍數越高（股價相對盈餘越貴），越下面越低（越便宜）。倍數依所選期間本益比的常見範圍自動定（去掉最高、最低各一成的極端值）。只是和過去比，不是買賣訊號。</span></p><p class="legend" data-for="pe" hidden><span><i style="border-color:var(--c-ink)"></i>期間平均</span><span><i style="border-color:var(--c-muted2)"></i>±1 標準差</span><span>（證交所本益比，每天）</span></p>
   <details class="xp"><summary title="分享、複製圖片、下載 PNG、列印或存 PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>分享・存圖</summary><div class="xp-menu"><button type="button" data-x="share">分享</button><button type="button" data-x="copy">複製圖片</button><button type="button" data-x="png">下載 PNG</button><button type="button" data-x="pdf">列印／存 PDF</button></div><span class="xp-msg" aria-live="polite"></span></details>
   <details class="ask"><summary><img src="assets/avatar-ginni.jpg" alt="" width="24" height="24">這是什麼？問子琦</summary><div class="ask-row"><img src="assets/avatar-julian.jpg" alt="雙宇" width="36" height="36"><p><b>雙宇</b>本益比和河流圖要怎麼看？</p></div><div class="ask-row"><img src="assets/avatar-ginni.jpg" alt="子琦" width="36" height="36"><p><b>子琦</b>本益比就是「用現在的股價買，要幾年的獲利才回本」，數字越高代表市場給的價錢越高。虛線是期間平均，上下兩條是常見的高低範圍。河流圖把不同本益比畫成一條條色帶，看股價現在落在歷史上偏貴還是偏便宜的那一帶。但公司獲利前景變了，合理的價錢也會跟著變。</p></div><p class="ask-note">只是說明數字的意思，不是買賣訊號。</p></details>
 </div>
@@ -544,13 +544,14 @@ tr.inside td{white-space:normal;font-size:12px;line-height:1.6;color:var(--c-mut
     <span class="chg" style="color:var(--c-down)">▼ 5.46%</span>
     <svg class="spark" viewBox="0 0 84 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="2.0,8.0 3.3,7.7 4.6,7.3 5.9,6.2 7.2,5.6 8.5,4.5 9.7,4.2 11.0,4.9 12.3,5.1 13.6,5.0 14.9,4.2 16.2,4.5 17.5,4.3 18.8,3.8 20.1,3.1 21.4,2.1 22.6,2.0 23.9,2.4 25.2,3.8 26.5,4.1 27.8,4.7 29.1,4.3 30.4,5.8 31.7,6.6 33.0,7.3 34.3,6.7 35.5,6.8 36.8,5.6 38.1,7.7 39.4,8.0 40.7,6.9 42.0,6.5 43.3,7.0 44.6,7.4 45.9,9.3 47.2,9.8 48.5,8.9 49.7,10.3 51.0,14.2 52.3,13.1 53.6,14.8 54.9,16.8 56.2,15.8 57.5,17.4 58.8,18.1 60.1,19.5 61.4,19.7 62.6,20.6 63.9,21.7 65.2,26.0 66.5,17.7 67.8,19.7 69.1,21.0 70.4,20.7 71.7,20.3 73.0,19.4 74.3,20.5 75.5,20.7 76.8,23.2 78.1,24.9 79.4,25.1 80.7,24.5 82.0,26.0" style="stroke:var(--c-down)" stroke-width="1.4" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
   </summary>
-  <div class="chart" data-code="nvda" data-kind="price" data-dg="2" data-mk="美股" data-src="Yahoo Finance">
+  <div class="chart" data-code="nvda" data-kind="price" data-dg="2" data-mk="美股" data-pe="nvda_pe" data-src="Yahoo Finance" data-pesrc="美國證管會 SEC、Yahoo Finance">
+  <div class="modes" role="group" aria-label="圖表類型"><button type="button" data-m="price" aria-pressed="true">股價</button><button type="button" data-m="pe" aria-pressed="false">本益比</button><button type="button" data-m="river" aria-pressed="false">河流圖</button></div>
   <div class="ranges" role="group" aria-label="選擇期間"><button type="button" data-r="5D" aria-pressed=false>5天</button><button type="button" data-r="1M" aria-pressed=false>1月</button><button type="button" data-r="3M" aria-pressed=false>3月</button><button type="button" data-r="6M" aria-pressed=false>6月</button><button type="button" data-r="YTD" aria-pressed=false>今年</button><button type="button" data-r="1Y" aria-pressed=true>1年</button><button type="button" data-r="3Y" aria-pressed=false>3年</button><button type="button" data-r="5Y" aria-pressed=false>5年</button><button type="button" data-r="MAX" aria-pressed=false>最長</button></div>
   <p class="readout" aria-live="polite">載入中…</p>
   <div class="plot"></div>
-  <p class="evline" aria-live="polite"></p><p class="legend" data-for="price"><span title="選的期間第一天的收盤；走勢線在它上面＝比那天高"><i style="border-color:var(--c-faint)"></i>期間起點</span><span><i style="border-color:var(--c-ma60)"></i>季線 60 日</span><span><i style="border-color:var(--c-ma240)"></i>年線 240 日</span></p>
+  <p class="evline" aria-live="polite"></p><p class="legend" data-for="price"><span title="選的期間第一天的收盤；走勢線在它上面＝比那天高"><i style="border-color:var(--c-faint)"></i>期間起點</span><span><i style="border-color:var(--c-ma60)"></i>季線 60 日</span><span><i style="border-color:var(--c-ma240)"></i>年線 240 日</span></p><p class="legend" data-for="river" hidden><span>色帶＝每股盈餘（近四季）× 本益比倍數；越上面倍數越高（股價相對盈餘越貴），越下面越低（越便宜）。倍數依所選期間本益比的常見範圍自動定（去掉最高、最低各一成的極端值）。只是和過去比，不是買賣訊號。</span></p><p class="legend" data-for="pe" hidden><span><i style="border-color:var(--c-ink)"></i>期間平均</span><span><i style="border-color:var(--c-muted2)"></i>±1 標準差</span><span>（美國證管會財報，近四季稀釋每股盈餘；財報公布後才換新）</span></p>
   <details class="xp"><summary title="分享、複製圖片、下載 PNG、列印或存 PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>分享・存圖</summary><div class="xp-menu"><button type="button" data-x="share">分享</button><button type="button" data-x="copy">複製圖片</button><button type="button" data-x="png">下載 PNG</button><button type="button" data-x="pdf">列印／存 PDF</button></div><span class="xp-msg" aria-live="polite"></span></details>
-  
+  <details class="ask"><summary><img src="assets/avatar-ginni.jpg" alt="" width="24" height="24">這是什麼？問子琦</summary><div class="ask-row"><img src="assets/avatar-julian.jpg" alt="雙宇" width="36" height="36"><p><b>雙宇</b>輝達的本益比，為什麼這幾年變化這麼大？</p></div><div class="ask-row"><img src="assets/avatar-ginni.jpg" alt="子琦" width="36" height="36"><p><b>子琦</b>本益比是股價除以近四季每股盈餘，資料來自美國證管會的官方財報，每季財報公布後才換新。輝達這幾年獲利成長得很快，股價常常先跑、獲利後追上，本益比就會先衝高再降下來。河流圖可以看股價落在過去哪一個倍數帶。</p></div><p class="ask-note">只是說明數字的意思，不是買賣訊號。</p></details>
 </div>
   <div class="facts"><div class="fact"><h3>距最高點</h3><p>距歷史最高點 <b style="color:var(--c-down)">−47.5%</b>（最高點 2026-10-06，239.24）。這一波最深跌到 −47.5%（2026-11-20），從高點算起已 2 個月，還沒回到前高。</p></div><div class="fact">
     <h3>52 週高低</h3>
@@ -573,13 +574,14 @@ tr.inside td{white-space:normal;font-size:12px;line-height:1.6;color:var(--c-mut
     <span class="chg" style="color:var(--c-down)">▼ 5.03%</span>
     <svg class="spark" viewBox="0 0 84 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="2.0,11.7 3.3,12.3 4.6,11.8 5.9,10.0 7.2,9.3 8.5,7.8 9.7,6.9 11.0,7.6 12.3,7.0 13.6,7.1 14.9,6.7 16.2,6.1 17.5,6.3 18.8,5.8 20.1,3.9 21.4,2.0 22.6,2.5 23.9,4.0 25.2,6.0 26.5,6.7 27.8,8.0 29.1,7.8 30.4,10.0 31.7,11.1 33.0,12.5 34.3,11.4 35.5,10.7 36.8,9.7 38.1,12.6 39.4,11.7 40.7,10.8 42.0,9.0 43.3,8.6 44.6,9.8 45.9,13.4 47.2,14.5 48.5,13.6 49.7,14.9 51.0,21.1 52.3,17.9 53.6,16.0 54.9,14.8 56.2,12.4 57.5,13.5 58.8,14.5 60.1,18.1 61.4,20.1 62.6,19.7 63.9,21.2 65.2,26.0 66.5,19.6 67.8,21.6 69.1,22.6 70.4,21.0 71.7,19.3 73.0,17.4 74.3,18.5 75.5,17.8 76.8,20.3 78.1,22.8 79.4,23.3 80.7,22.7 82.0,25.2" style="stroke:var(--c-down)" stroke-width="1.4" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
   </summary>
-  <div class="chart" data-code="tsm" data-kind="price" data-dg="2" data-mk="美股" data-src="Yahoo Finance">
+  <div class="chart" data-code="tsm" data-kind="price" data-dg="2" data-mk="美股" data-pe="tsm_pe" data-src="Yahoo Finance" data-pesrc="證交所、Yahoo Finance">
+  <div class="modes" role="group" aria-label="圖表類型"><button type="button" data-m="price" aria-pressed="true">股價</button><button type="button" data-m="pe" aria-pressed="false">本益比</button><button type="button" data-m="river" aria-pressed="false">河流圖</button></div>
   <div class="ranges" role="group" aria-label="選擇期間"><button type="button" data-r="5D" aria-pressed=false>5天</button><button type="button" data-r="1M" aria-pressed=false>1月</button><button type="button" data-r="3M" aria-pressed=false>3月</button><button type="button" data-r="6M" aria-pressed=false>6月</button><button type="button" data-r="YTD" aria-pressed=false>今年</button><button type="button" data-r="1Y" aria-pressed=true>1年</button><button type="button" data-r="3Y" aria-pressed=false>3年</button><button type="button" data-r="5Y" aria-pressed=false>5年</button><button type="button" data-r="MAX" aria-pressed=false>最長</button></div>
   <p class="readout" aria-live="polite">載入中…</p>
   <div class="plot"></div>
-  <p class="evline" aria-live="polite"></p><p class="legend" data-for="price"><span title="選的期間第一天的收盤；走勢線在它上面＝比那天高"><i style="border-color:var(--c-faint)"></i>期間起點</span><span><i style="border-color:var(--c-ma60)"></i>季線 60 日</span><span><i style="border-color:var(--c-ma240)"></i>年線 240 日</span></p>
+  <p class="evline" aria-live="polite"></p><p class="legend" data-for="price"><span title="選的期間第一天的收盤；走勢線在它上面＝比那天高"><i style="border-color:var(--c-faint)"></i>期間起點</span><span><i style="border-color:var(--c-ma60)"></i>季線 60 日</span><span><i style="border-color:var(--c-ma240)"></i>年線 240 日</span></p><p class="legend" data-for="river" hidden><span>色帶＝每股盈餘（近四季）× 本益比倍數；越上面倍數越高（股價相對盈餘越貴），越下面越低（越便宜）。倍數依所選期間本益比的常見範圍自動定（去掉最高、最低各一成的極端值）。只是和過去比，不是買賣訊號。</span></p><p class="legend" data-for="pe" hidden><span><i style="border-color:var(--c-ink)"></i>期間平均</span><span><i style="border-color:var(--c-muted2)"></i>±1 標準差</span><span>（證交所台積電本益比換算：每股盈餘 × 5（1 股 ADR＝5 股）÷ 美元兌台幣）</span></p>
   <details class="xp"><summary title="分享、複製圖片、下載 PNG、列印或存 PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>分享・存圖</summary><div class="xp-menu"><button type="button" data-x="share">分享</button><button type="button" data-x="copy">複製圖片</button><button type="button" data-x="png">下載 PNG</button><button type="button" data-x="pdf">列印／存 PDF</button></div><span class="xp-msg" aria-live="polite"></span></details>
-  
+  <details class="ask"><summary><img src="assets/avatar-ginni.jpg" alt="" width="24" height="24">這是什麼？問子琦</summary><div class="ask-row"><img src="assets/avatar-julian.jpg" alt="雙宇" width="36" height="36"><p><b>雙宇</b>ADR 的本益比，為什麼常常比台股的台積電高？</p></div><div class="ask-row"><img src="assets/avatar-ginni.jpg" alt="子琦" width="36" height="36"><p><b>子琦</b>ADR 是台積電在美國掛牌的版本，1 股 ADR 等於 5 股台積電，賺的是同一家公司的錢。這裡用證交所的台積電每股盈餘乘 5、再換成美元來算。美國投資人通常願意多付一點，所以本益比常比台股高一些，這段差距叫溢價。看河流圖時，和自己過去比就好，不用和台股硬比。</p></div><p class="ask-note">只是說明數字的意思，不是買賣訊號。</p></details>
 </div>
   <div class="facts"><div class="fact"><h3>距最高點</h3><p>距歷史最高點 <b style="color:var(--c-down)">−33.3%</b>（最高點 2026-10-05，485.80）。這一波最深跌到 −34.4%（2026-11-20），從高點算起已 2 個月，還沒回到前高。</p></div><div class="fact">
     <h3>52 週高低</h3>
@@ -602,13 +604,14 @@ tr.inside td{white-space:normal;font-size:12px;line-height:1.6;color:var(--c-mut
     <span class="chg" style="color:var(--c-down)">▼ 0.33%</span>
     <svg class="spark" viewBox="0 0 84 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="2.0,21.5 3.3,22.2 4.6,21.7 5.9,19.3 7.2,19.9 8.5,16.6 9.7,15.6 11.0,15.2 12.3,15.9 13.6,17.6 14.9,21.9 16.2,23.3 17.5,22.7 18.8,22.9 20.1,18.0 21.4,15.6 22.6,15.0 23.9,15.9 25.2,16.7 26.5,14.5 27.8,15.8 29.1,16.7 30.4,19.1 31.7,20.4 33.0,22.7 34.3,18.8 35.5,17.1 36.8,13.3 38.1,16.9 39.4,17.6 40.7,11.8 42.0,7.1 43.3,8.1 44.6,8.4 45.9,9.4 47.2,8.2 48.5,9.8 49.7,13.7 51.0,26.0 52.3,21.7 53.6,15.8 54.9,15.3 56.2,12.0 57.5,10.1 58.8,12.2 60.1,15.3 61.4,15.2 62.6,14.1 63.9,16.9 65.2,25.4 66.5,13.6 67.8,13.9 69.1,15.2 70.4,9.3 71.7,5.3 73.0,2.1 74.3,2.1 75.5,2.0 76.8,6.2 78.1,18.8 79.4,19.8 80.7,24.4 82.0,24.8" style="stroke:var(--c-down)" stroke-width="1.4" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
   </summary>
-  <div class="chart" data-code="tsla" data-kind="price" data-dg="2" data-mk="美股" data-src="Yahoo Finance">
+  <div class="chart" data-code="tsla" data-kind="price" data-dg="2" data-mk="美股" data-pe="tsla_pe" data-src="Yahoo Finance" data-pesrc="美國證管會 SEC、Yahoo Finance">
+  <div class="modes" role="group" aria-label="圖表類型"><button type="button" data-m="price" aria-pressed="true">股價</button><button type="button" data-m="pe" aria-pressed="false">本益比</button><button type="button" data-m="river" aria-pressed="false">河流圖</button></div>
   <div class="ranges" role="group" aria-label="選擇期間"><button type="button" data-r="5D" aria-pressed=false>5天</button><button type="button" data-r="1M" aria-pressed=false>1月</button><button type="button" data-r="3M" aria-pressed=false>3月</button><button type="button" data-r="6M" aria-pressed=false>6月</button><button type="button" data-r="YTD" aria-pressed=false>今年</button><button type="button" data-r="1Y" aria-pressed=true>1年</button><button type="button" data-r="3Y" aria-pressed=false>3年</button><button type="button" data-r="5Y" aria-pressed=false>5年</button><button type="button" data-r="MAX" aria-pressed=false>最長</button></div>
   <p class="readout" aria-live="polite">載入中…</p>
   <div class="plot"></div>
-  <p class="evline" aria-live="polite"></p><p class="legend" data-for="price"><span title="選的期間第一天的收盤；走勢線在它上面＝比那天高"><i style="border-color:var(--c-faint)"></i>期間起點</span><span><i style="border-color:var(--c-ma60)"></i>季線 60 日</span><span><i style="border-color:var(--c-ma240)"></i>年線 240 日</span></p>
+  <p class="evline" aria-live="polite"></p><p class="legend" data-for="price"><span title="選的期間第一天的收盤；走勢線在它上面＝比那天高"><i style="border-color:var(--c-faint)"></i>期間起點</span><span><i style="border-color:var(--c-ma60)"></i>季線 60 日</span><span><i style="border-color:var(--c-ma240)"></i>年線 240 日</span></p><p class="legend" data-for="river" hidden><span>色帶＝每股盈餘（近四季）× 本益比倍數；越上面倍數越高（股價相對盈餘越貴），越下面越低（越便宜）。倍數依所選期間本益比的常見範圍自動定（去掉最高、最低各一成的極端值）。只是和過去比，不是買賣訊號。</span></p><p class="legend" data-for="pe" hidden><span><i style="border-color:var(--c-ink)"></i>期間平均</span><span><i style="border-color:var(--c-muted2)"></i>±1 標準差</span><span>（美國證管會財報，近四季稀釋每股盈餘；財報公布後才換新；虧損的年份沒有本益比）</span></p>
   <details class="xp"><summary title="分享、複製圖片、下載 PNG、列印或存 PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>分享・存圖</summary><div class="xp-menu"><button type="button" data-x="share">分享</button><button type="button" data-x="copy">複製圖片</button><button type="button" data-x="png">下載 PNG</button><button type="button" data-x="pdf">列印／存 PDF</button></div><span class="xp-msg" aria-live="polite"></span></details>
-  
+  <details class="ask"><summary><img src="assets/avatar-ginni.jpg" alt="" width="24" height="24">這是什麼？問子琦</summary><div class="ask-row"><img src="assets/avatar-julian.jpg" alt="雙宇" width="36" height="36"><p><b>雙宇</b>特斯拉的本益比動不動幾百倍，是算錯了嗎？</p></div><div class="ask-row"><img src="assets/avatar-ginni.jpg" alt="子琦" width="36" height="36"><p><b>子琦</b>沒有算錯。本益比是股價除以近四季每股盈餘，特斯拉這幾年獲利比較少，分母很小，本益比就會很大；虧損的那幾年沒有本益比，圖上是空的。市場給特斯拉的價錢，很多是在算未來的期望，不是現在的獲利，所以它的倍數帶會比其他公司高很多。</p></div><p class="ask-note">只是說明數字的意思，不是買賣訊號。</p></details>
 </div>
   <div class="facts"><div class="fact"><h3>距最高點</h3><p>距歷史最高點 <b style="color:var(--c-down)">−29.0%</b>（最高點 2025-12-16，489.88）。這一波最深跌到 −39.1%（2026-07-29），從高點算起已 12 個月，還沒回到前高。</p></div><div class="fact">
     <h3>52 週高低</h3>
@@ -992,7 +995,7 @@ tr.inside td{white-space:normal;font-size:12px;line-height:1.6;color:var(--c-mut
     <p><a href="guide.html" target="_blank" rel="noopener">使用教學</a>（雙宇和子琦帶你看懂這個網站）</p>
     <p><a href="backtest.html">長期來看：回測</a>（年線進出、景氣燈號 vs 長期持有）</p>
     <p><a href="logbook.html" target="_blank" rel="noopener">維修日誌</a>（這個小工具每一次改了什麼、為什麼這樣改）</p>
-    <p>網頁更新於 2026-12-11 10:27（台灣時間）。數字整理自公開資料，可能延遲或有誤，以原始來源為準；不構成投資建議，也不推介任何標的。</p>
+    <p>網頁更新於 2026-12-11 11:32（台灣時間）。數字整理自公開資料，可能延遲或有誤，以原始來源為準；不構成投資建議，也不推介任何標的。</p>
     <p><a href="https://robert3h.github.io/lsa711/">Robert Huang 黃星翰</a> 的小工具 · © 2026</p>
   </div>
 </footer>
@@ -1019,7 +1022,7 @@ function loadSeries(code) {
   if (MW_SERIES[code]) return Promise.resolve(decode(MW_SERIES[code]));
   if (!loading[code]) loading[code] = new Promise((ok, fail) => {
     const s = document.createElement("script");
-    s.src = "series/" + code + ".js?v=202612111027";
+    s.src = "series/" + code + ".js?v=202612111132";
     s.onload = () => MW_SERIES[code] ? ok(decode(MW_SERIES[code])) : fail();
     s.onerror = fail;
     document.head.appendChild(s);
@@ -1106,7 +1109,7 @@ function el(tag, attrs, parent) {
 }
 
 // 河流圖（2026-11-29）：每天對上當天（或前幾天內最近一天）的本益比 → 每股盈餘＝股價 ÷ 本益比；
-// 倍數＝所選期間本益比最低到最高，切成大約 5 帶、取整數好讀的間隔（例 10、15、20、25、30 倍）
+// 倍數＝所選期間本益比的第 10～90 百分位，切成大約 5 帶、取整數好讀的間隔（例 10、15、20、25、30 倍）
 function riverPrep(pe, days, c, i0, last) {
   const pd = pe.days, pc = pe.c, peAt = new Array(last + 1).fill(null);
   let j = 0;
@@ -1115,9 +1118,22 @@ function riverPrep(pe, days, c, i0, last) {
     if (pd[j] <= days[i] && days[i] - pd[j] <= 10 && pc[j] > 0) peAt[i] = pc[j];   // 虧損（本益比是空的或 0）就不畫
   }
   while (i0 < last && peAt[i0] == null) i0++;
-  let lo = Infinity, hi = -Infinity;
-  for (let i = i0; i <= last; i++) if (peAt[i] != null) { lo = Math.min(lo, peAt[i]); hi = Math.max(hi, peAt[i]); }
-  if (!isFinite(lo)) return null;
+  // 2026-12-11：倍數範圍改用期間本益比的第 10～90 百分位（原本是最低～最高）。
+  // 輝達、特斯拉獲利很低的那幾季本益比衝到幾百倍，用最高值會把色帶拉到 250、1500 倍，股價線被壓扁看不到
+  const vals = [];
+  for (let i = i0; i <= last; i++) if (peAt[i] != null) vals.push(peAt[i]);
+  if (!vals.length) return null;
+  vals.sort((a, b) => a - b);
+  const pct = q => vals[Math.min(vals.length - 1, Math.floor(q * (vals.length - 1)))];
+  const lo = pct(0.1), hi = pct(0.9);
+  if (hi / lo > 3) {   // 範圍很寬（特斯拉 50～900 倍）：等距切會讓最低一帶從 200 倍起跳 → 改用等比例的整數倍數（50、100、200、500…）
+    const cand = [];
+    for (let k = 0; k <= 4; k++) for (const b of [1, 1.5, 2, 3, 5, 7]) cand.push(b * 10 ** k);
+    let a = cand.filter(v => v <= lo).pop() || cand[0], z = cand.find(v => v >= hi) || cand[cand.length - 1];
+    let ms = cand.filter(v => v >= a && v <= z);
+    if (ms.length > 6) ms = [0, 1, 2, 3, 4, 5].map(k => ms[Math.round(k * (ms.length - 1) / 5)]);
+    return {i0, peAt, mults: ms, eps: i => peAt[i] == null ? null : c[i] / peAt[i]};
+  }
   const raw = Math.max((hi - lo) / 5, 0.5), p = 10 ** Math.floor(Math.log10(raw));
   const step = [1, 2, 2.5, 5, 10].map(k => k * p).find(s => s >= raw - 1e-9);
   const mults = [];
@@ -1218,6 +1234,8 @@ function render(box) {
   }
   if (stat) { lo = Math.min(lo, stat.mean - stat.sd); hi = Math.max(hi, stat.mean + stat.sd); }
   if (rv) for (const i of pts) { const e = rv.eps(i); if (e != null) { lo = Math.min(lo, e * rv.mults[0]); hi = Math.max(hi, e * rv.mults[rv.mults.length - 1]); } }
+  // 2026-12-11：縱軸最多到期間最高股價的 1.8 倍，超出的色帶切掉（不然獲利大增後最上面的倍數帶會把股價線壓扁）
+  if (rv) { let ph = -Infinity; for (const i of pts) ph = Math.max(ph, c[i]); hi = Math.min(hi, ph * 1.8); lo = Math.max(lo, 0); }
   if (stack) lo = 0;
   if (lo === hi) { lo -= 1; hi += 1; }
   const span = Math.max(last - i0, 1);
@@ -1258,17 +1276,20 @@ function render(box) {
     }
   } else if (rv) {                               // 色帶：相鄰兩個倍數之間塗一塊，右邊標「N 倍」
     const rp = pts.filter(i => rv.eps(i) != null), nb = rv.mults.length - 1;
+    const cid = "rvclip-" + box.dataset.code;   // 色帶只畫在圖框內（縱軸有上限）
+    el("rect", {x: pl, y: pt, width: W - pl - pr, height: H - pt - pb}, el("clipPath", {id: cid}, el("defs", {}, svg)));
+    const g = el("g", {"clip-path": `url(#${cid})`}, svg);
     const line = m => rp.map(i => X(i).toFixed(1) + "," + Y(rv.eps(i) * m).toFixed(1));
     for (let k = 0; k < nb; k++) {
       const col = RIVER_COLORS[Math.round(nb > 1 ? k / (nb - 1) * (RIVER_COLORS.length - 1) : 2)];
-      el("polygon", {points: line(rv.mults[k]).concat(line(rv.mults[k + 1]).reverse()).join(" "), fill: col, "fill-opacity": 0.34, stroke: "none"}, svg);
+      el("polygon", {points: line(rv.mults[k]).concat(line(rv.mults[k + 1]).reverse()).join(" "), fill: col, "fill-opacity": 0.34, stroke: "none"}, g);
     }
     const eL = rv.eps(rp[rp.length - 1]);
     let prevY = Infinity;
     for (const m of rv.mults) {
-      el("polyline", {points: line(m).join(" "), fill: "none", stroke: "var(--c-muted2)", "stroke-width": 0.6, "stroke-opacity": 0.7}, svg);
+      el("polyline", {points: line(m).join(" "), fill: "none", stroke: "var(--c-muted2)", "stroke-width": 0.6, "stroke-opacity": 0.7}, g);
       const y = Y(eL * m);
-      if (prevY - y >= 12) { peLabels.push([y + 4, "var(--c-ink2)", `${m} 倍`, true]); prevY = y; }
+      if (y >= pt + 6 && prevY - y >= 12) { peLabels.push([y + 4, "var(--c-ink2)", `${m} 倍`, true]); prevY = y; }
     }
   } else {   // 虛線旁直接標字（2026-12-04 Robert：「虛線需要標記清楚是什麼」）；標在右端，左端是走勢線的起點會疊在一起
     const base = volMode ? avg : c[i0];

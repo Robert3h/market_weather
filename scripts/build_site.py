@@ -37,7 +37,7 @@ FLOW_LINES = [("c", "外資", "#7fa7d9"), ("t", "投信", "#e0a95a"), ("s", "自
 PARTS = {"turnover_all": ("turnover", "turnover_otc"), "margin_all": ("margin", "margin_otc")}   # 堆疊面積：上市（藍）、上櫃（橘）
 LISTED_LATE = ("spcx",)   # 真的是新上市；其他資料不滿一年的（例如台股籌碼還在補歷史）寫「有資料以來」
 SUFFIX = {"txf_foreign": " 口", "us_spread": "%", "us10y": "%", "tw10y": "%", "turnover_all": " 億", "margin_all": " 億", "pcr": "%", "inst": " 億"}   # 走勢圖、比較圖數字後面加的單位   # 殖利率：顯示成 %，漲跌用「個百分點」（2026-11-24 加台債）
-DIGITS = {"txf_foreign": 0, "us_spread": 2, "taiex": 2, "otc": 2, "txn": 0, "spx": 2, "dji": 2, "ixic": 2, "2330": 1, "vix": 2, "vixts": 2, "turnover_all": 0, "pcr": 1, "inst": 1, "margin_all": 0, "turnover": 0, "turnover_otc": 0, "margin": 0, "margin_otc": 0, "us10y": 3, "tw10y": 3, "usdtwd": 3, "2330_pe": 2, "gold": 1, "btc": 0}   # 走勢圖數字的小數位
+DIGITS = {"txf_foreign": 0, "us_spread": 2, "taiex": 2, "otc": 2, "txn": 0, "spx": 2, "dji": 2, "ixic": 2, "2330": 1, "vix": 2, "vixts": 2, "turnover_all": 0, "pcr": 1, "inst": 1, "margin_all": 0, "turnover": 0, "turnover_otc": 0, "margin": 0, "margin_otc": 0, "us10y": 3, "tw10y": 3, "usdtwd": 3, "2330_pe": 2, "tsm_pe": 2, "nvda_pe": 2, "tsla_pe": 2, "gold": 1, "btc": 0}   # 走勢圖數字的小數位
 
 UP, DN, FLAT = "#ef6a5f", "#3fb27f", "#a7a59e"   # 紅漲綠跌（台股習慣），風向組用灰色
 WEATHER = {
@@ -768,6 +768,16 @@ EXPLAIN = {
     "2330": ("本益比和河流圖要怎麼看？",
              "本益比就是「用現在的股價買，要幾年的獲利才回本」，數字越高代表市場給的價錢越高。虛線是期間平均，上下兩條是常見的高低範圍。"
              "河流圖把不同本益比畫成一條條色帶，看股價現在落在歷史上偏貴還是偏便宜的那一帶。但公司獲利前景變了，合理的價錢也會跟著變。"),
+    # 2026-12-11：TSM、輝達、特斯拉也有本益比和河流圖
+    "tsm": ("ADR 的本益比，為什麼常常比台股的台積電高？",
+            "ADR 是台積電在美國掛牌的版本，1 股 ADR 等於 5 股台積電，賺的是同一家公司的錢。這裡用證交所的台積電每股盈餘乘 5、再換成美元來算。"
+            "美國投資人通常願意多付一點，所以本益比常比台股高一些，這段差距叫溢價。看河流圖時，和自己過去比就好，不用和台股硬比。"),
+    "nvda": ("輝達的本益比，為什麼這幾年變化這麼大？",
+             "本益比是股價除以近四季每股盈餘，資料來自美國證管會的官方財報，每季財報公布後才換新。"
+             "輝達這幾年獲利成長得很快，股價常常先跑、獲利後追上，本益比就會先衝高再降下來。河流圖可以看股價落在過去哪一個倍數帶。"),
+    "tsla": ("特斯拉的本益比動不動幾百倍，是算錯了嗎？",
+             "沒有算錯。本益比是股價除以近四季每股盈餘，特斯拉這幾年獲利比較少，分母很小，本益比就會很大；虧損的那幾年沒有本益比，圖上是空的。"
+             "市場給特斯拉的價錢，很多是在算未來的期望，不是現在的獲利，所以它的倍數帶會比其他公司高很多。"),
 }
 
 
@@ -824,13 +834,13 @@ def chart_block(code, kind):
         pe_warn = (f'<span style="color:#eb9474">資料停在 {md(down[0])}：來源從 {md(down[1])} 起連不上，每天會自動再試</span>'
                    if down else "")
         modes = ('<div class="modes" role="group" aria-label="圖表類型">'
-                 f'<button type="button" data-m="price" aria-pressed="true">{"股價" if code == "2330" else "指數"}</button>'
+                 f'<button type="button" data-m="price" aria-pressed="true">{"股價" if code in ("2330", "tsm", "nvda", "tsla") else "指數"}</button>'
                  f'<button type="button" data-m="pe" aria-pressed="false">本益比{pe_flag}</button>'
                  + ('<button type="button" data-m="river" aria-pressed="false">河流圖</button>' if code in RIVER_FOR else "")
                  + '</div>\n  ')
         if code in RIVER_FOR:
             legend += ('<p class="legend" data-for="river" hidden><span>色帶＝每股盈餘（近四季）× 本益比倍數；'
-                       '越上面倍數越高（股價相對盈餘越貴），越下面越低（越便宜）。倍數依所選期間本益比的高低自動定。'
+                       '越上面倍數越高（股價相對盈餘越貴），越下面越低（越便宜）。倍數依所選期間本益比的常見範圍自動定（去掉最高、最低各一成的極端值）。'
                        '只是和過去比，不是買賣訊號。</span></p>')
         legend += (f'<p class="legend" data-for="pe" hidden><span><i style="border-color:{PE_MEAN}"></i>期間平均</span>'
                    f'<span><i style="border-color:{PE_BAND}"></i>±1 標準差</span><span>（{PE_NOTE.get(pe_code, "")}）</span>{pe_warn}</p>')
@@ -851,7 +861,7 @@ def chart_block(code, kind):
 
 # 存圖時圖片底下寫的資料來源（和 SOURCES_TEXT 一致；沒列的是 Yahoo Finance）
 SRC_OF = {"txf_foreign": "期交所", "us_spread": "美國財政部", "inst": "證交所", "turnover_all": "證交所、櫃買中心", "margin_all": "證交所、櫃買中心", "pcr": "期交所", "taiex": "證交所", "2330": "證交所", "otc": "櫃買中心", "tw10y": "櫃買中心", "txn": "期交所",
-          "2330_pe": "證交所", "spx_pe": "multpl.com"}
+          "2330_pe": "證交所", "spx_pe": "multpl.com", "tsm_pe": "證交所、Yahoo Finance", "nvda_pe": "美國證管會 SEC、Yahoo Finance", "tsla_pe": "美國證管會 SEC、Yahoo Finance"}
 # 存圖（2026-11-27 Robert）：每張走勢圖右下角一顆淡色小按鈕，照現在的深淺色、漲跌顏色輸出；圖片底下自動加資料日期和來源
 # 2026-12-04 Robert：「直接快速分享給其他應用程式或 LINE」→ 最前面加「分享」：叫出手機（iPhone、Android 各自）的分享選單，
 # 圖片＋連到這一張圖的網址；不支援的瀏覽器改成複製連結
@@ -866,13 +876,16 @@ XP_MENU = ('<details class="xp"><summary title="分享、複製圖片、下載 P
 
 
 MA_LINES = [(60, "#e0a95a", "季線 60 日"), (240, "#7fa7d9", "年線 240 日")]   # 移動平均線：天數、顏色、名稱（只是參考座標）
-PE_FOR = {"2330": "2330_pe", "spx": "spx_pe"}   # 哪個指標有本益比：指標代號 → 本益比資料代號（data/<代號>.csv）
+PE_FOR = {"2330": "2330_pe", "spx": "spx_pe", "tsm": "tsm_pe", "nvda": "nvda_pe", "tsla": "tsla_pe"}   # 哪個指標有本益比：指標代號 → 本益比資料代號（data/<代號>.csv）
 PE_NOTE = {"2330_pe": "證交所本益比，每天",
-           "spx_pe": "multpl.com，每月、過去 12 個月盈餘；最近幾個月是用預估盈餘算的估計值，之後會修正"}
+           "spx_pe": "multpl.com，每月、過去 12 個月盈餘；最近幾個月是用預估盈餘算的估計值，之後會修正",
+           "tsm_pe": "證交所台積電本益比換算：每股盈餘 × 5（1 股 ADR＝5 股）÷ 美元兌台幣",
+           "nvda_pe": "美國證管會財報，近四季稀釋每股盈餘；財報公布後才換新",
+           "tsla_pe": "美國證管會財報，近四季稀釋每股盈餘；財報公布後才換新；虧損的年份沒有本益比"}
 PE_MEAN, PE_BAND = "#ecebe6", "#8f8d87"  # 本益比圖：期間平均線、±1 標準差線的顏色
 # 本益比河流圖（2026-11-29 Robert：「顏色區分貴跟便宜」，先做台積電）：股價疊在「每股盈餘 × 幾倍本益比」的色帶上。
 # 每股盈餘＝股價 ÷ 證交所本益比（近四季）。只放每天都有本益比、而且和股價同一個來源的（標普本益比是每月估計，不適用）
-RIVER_FOR = {"2330"}
+RIVER_FOR = {"2330", "tsm", "nvda", "tsla"}   # 2026-12-11 加 TSM、輝達、特斯拉（每天都有本益比）
 RIVER_COLORS = ["#4f7fd6", "#4fa3b5", "#9a9a86", "#d9a54a", "#d9774a"]   # 低倍數→高倍數：冷藍→暖橘（避開紅綠，紅綠留給漲跌）
 RANGES = [("5D", "5天"), ("1M", "1月"), ("3M", "3月"), ("6M", "6月"), ("YTD", "今年"),
           ("1Y", "1年"), ("3Y", "3年"), ("5Y", "5年"), ("MAX", "最長")]
@@ -1211,7 +1224,7 @@ function el(tag, attrs, parent) {
 }
 
 // 河流圖（2026-11-29）：每天對上當天（或前幾天內最近一天）的本益比 → 每股盈餘＝股價 ÷ 本益比；
-// 倍數＝所選期間本益比最低到最高，切成大約 5 帶、取整數好讀的間隔（例 10、15、20、25、30 倍）
+// 倍數＝所選期間本益比的第 10～90 百分位，切成大約 5 帶、取整數好讀的間隔（例 10、15、20、25、30 倍）
 function riverPrep(pe, days, c, i0, last) {
   const pd = pe.days, pc = pe.c, peAt = new Array(last + 1).fill(null);
   let j = 0;
@@ -1220,9 +1233,22 @@ function riverPrep(pe, days, c, i0, last) {
     if (pd[j] <= days[i] && days[i] - pd[j] <= 10 && pc[j] > 0) peAt[i] = pc[j];   // 虧損（本益比是空的或 0）就不畫
   }
   while (i0 < last && peAt[i0] == null) i0++;
-  let lo = Infinity, hi = -Infinity;
-  for (let i = i0; i <= last; i++) if (peAt[i] != null) { lo = Math.min(lo, peAt[i]); hi = Math.max(hi, peAt[i]); }
-  if (!isFinite(lo)) return null;
+  // 2026-12-11：倍數範圍改用期間本益比的第 10～90 百分位（原本是最低～最高）。
+  // 輝達、特斯拉獲利很低的那幾季本益比衝到幾百倍，用最高值會把色帶拉到 250、1500 倍，股價線被壓扁看不到
+  const vals = [];
+  for (let i = i0; i <= last; i++) if (peAt[i] != null) vals.push(peAt[i]);
+  if (!vals.length) return null;
+  vals.sort((a, b) => a - b);
+  const pct = q => vals[Math.min(vals.length - 1, Math.floor(q * (vals.length - 1)))];
+  const lo = pct(0.1), hi = pct(0.9);
+  if (hi / lo > 3) {   // 範圍很寬（特斯拉 50～900 倍）：等距切會讓最低一帶從 200 倍起跳 → 改用等比例的整數倍數（50、100、200、500…）
+    const cand = [];
+    for (let k = 0; k <= 4; k++) for (const b of [1, 1.5, 2, 3, 5, 7]) cand.push(b * 10 ** k);
+    let a = cand.filter(v => v <= lo).pop() || cand[0], z = cand.find(v => v >= hi) || cand[cand.length - 1];
+    let ms = cand.filter(v => v >= a && v <= z);
+    if (ms.length > 6) ms = [0, 1, 2, 3, 4, 5].map(k => ms[Math.round(k * (ms.length - 1) / 5)]);
+    return {i0, peAt, mults: ms, eps: i => peAt[i] == null ? null : c[i] / peAt[i]};
+  }
   const raw = Math.max((hi - lo) / 5, 0.5), p = 10 ** Math.floor(Math.log10(raw));
   const step = [1, 2, 2.5, 5, 10].map(k => k * p).find(s => s >= raw - 1e-9);
   const mults = [];
@@ -1323,6 +1349,8 @@ function render(box) {
   }
   if (stat) { lo = Math.min(lo, stat.mean - stat.sd); hi = Math.max(hi, stat.mean + stat.sd); }
   if (rv) for (const i of pts) { const e = rv.eps(i); if (e != null) { lo = Math.min(lo, e * rv.mults[0]); hi = Math.max(hi, e * rv.mults[rv.mults.length - 1]); } }
+  // 2026-12-11：縱軸最多到期間最高股價的 1.8 倍，超出的色帶切掉（不然獲利大增後最上面的倍數帶會把股價線壓扁）
+  if (rv) { let ph = -Infinity; for (const i of pts) ph = Math.max(ph, c[i]); hi = Math.min(hi, ph * 1.8); lo = Math.max(lo, 0); }
   if (stack) lo = 0;
   if (lo === hi) { lo -= 1; hi += 1; }
   const span = Math.max(last - i0, 1);
@@ -1363,17 +1391,20 @@ function render(box) {
     }
   } else if (rv) {                               // 色帶：相鄰兩個倍數之間塗一塊，右邊標「N 倍」
     const rp = pts.filter(i => rv.eps(i) != null), nb = rv.mults.length - 1;
+    const cid = "rvclip-" + box.dataset.code;   // 色帶只畫在圖框內（縱軸有上限）
+    el("rect", {x: pl, y: pt, width: W - pl - pr, height: H - pt - pb}, el("clipPath", {id: cid}, el("defs", {}, svg)));
+    const g = el("g", {"clip-path": `url(#${cid})`}, svg);
     const line = m => rp.map(i => X(i).toFixed(1) + "," + Y(rv.eps(i) * m).toFixed(1));
     for (let k = 0; k < nb; k++) {
       const col = RIVER_COLORS[Math.round(nb > 1 ? k / (nb - 1) * (RIVER_COLORS.length - 1) : 2)];
-      el("polygon", {points: line(rv.mults[k]).concat(line(rv.mults[k + 1]).reverse()).join(" "), fill: col, "fill-opacity": 0.34, stroke: "none"}, svg);
+      el("polygon", {points: line(rv.mults[k]).concat(line(rv.mults[k + 1]).reverse()).join(" "), fill: col, "fill-opacity": 0.34, stroke: "none"}, g);
     }
     const eL = rv.eps(rp[rp.length - 1]);
     let prevY = Infinity;
     for (const m of rv.mults) {
-      el("polyline", {points: line(m).join(" "), fill: "none", stroke: "#8f8d87", "stroke-width": 0.6, "stroke-opacity": 0.7}, svg);
+      el("polyline", {points: line(m).join(" "), fill: "none", stroke: "#8f8d87", "stroke-width": 0.6, "stroke-opacity": 0.7}, g);
       const y = Y(eL * m);
-      if (prevY - y >= 12) { peLabels.push([y + 4, "#c9c7c0", `${m} 倍`, true]); prevY = y; }
+      if (y >= pt + 6 && prevY - y >= 12) { peLabels.push([y + 4, "#c9c7c0", `${m} 倍`, true]); prevY = y; }
     }
   } else {   // 虛線旁直接標字（2026-12-04 Robert：「虛線需要標記清楚是什麼」）；標在右端，左端是走勢線的起點會疊在一起
     const base = volMode ? avg : c[i0];

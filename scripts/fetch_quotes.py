@@ -73,6 +73,16 @@ PE_SERIES = {
 }
 PE_START = "200509"   # 證交所本益比資料從 94 年 9 月開始
 
+# 美股個股本益比（2026-12-11 Robert：「追蹤指標盡量加本益比跟河流圖」）：
+# 每股盈餘用美國證管會（SEC EDGAR）官方財報的稀釋 EPS，近四季加總；每天本益比＝當天收盤 ÷ 當天已公布的近四季 EPS。
+# 代號 → (顯示名稱, 股價代號, Yahoo 代號（查股票分割）, SEC CIK)
+SEC_PE = {
+    "nvda_pe": ("輝達本益比", "nvda", "NVDA", "0001045810"),
+    "tsla_pe": ("特斯拉本益比", "tsla", "TSLA", "0001318605"),
+}
+SEC_URL = "https://data.sec.gov/api/xbrl/companyconcept/CIK{}/us-gaap/EarningsPerShareDiluted.json"
+ADR_RATIO = 5   # 台積電 ADR：1 股 ADR＝5 股台積電普通股
+
 
 def get(url, timeout=30):
     req = urllib.request.Request(url, headers=UA)
@@ -670,6 +680,119 @@ def fetch_multpl():
     return sorted(out)
 
 
+def read_series(code):
+    """data/<代號>.csv → [(日期, 數字)]，舊到新。"""
+    path = DATA_DIR / f"{code}.csv"
+    if not path.exists():
+        return []
+    with path.open(encoding="utf-8") as f:
+        return [(r["date"], float(r["close"])) for r in csv.DictReader(f) if r["close"]]
+
+
+def write_series(code, rows, source):
+    """整份重寫（本益比會隨財報修正，不能只 append）。"""
+    with (DATA_DIR / f"{code}.csv").open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["date", "close", "source"])
+        for d, v in rows:
+            w.writerow([d, f"{v:.2f}", source])
+
+
+def asof(series):
+    """回傳函式 at(日期, 最多往前幾天) → 那天或之前最近一天的數字（太久沒有就 None）。series 舊到新。"""
+    import bisect
+    ds = [d for d, _ in series]
+
+    def at(d, max_days=10):
+        i = bisect.bisect_right(ds, d) - 1
+        if i < 0:
+            return None
+        if (dt.date.fromisoformat(d) - dt.date.fromisoformat(ds[i])).days > max_days:
+            return None
+        return series[i][1]
+    return at
+
+
+def fetch_splits(symbol):
+    """Yahoo 的股票分割紀錄 → [(日期, 倍數)]。Yahoo 的收盤價已經照分割調整過，EPS 也要跟著調。"""
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?period1=0&period2=9999999999&interval=1mo&events=split"
+    res = json.loads(get(url, timeout=60))["chart"]["result"][0]
+    out = []
+    for s in (res.get("events") or {}).get("splits", {}).values():
+        d = dt.datetime.fromtimestamp(s["date"], dt.timezone.utc).date().isoformat()
+        out.append((d, s["numerator"] / s["denominator"]))
+    return sorted(out)
+
+
+def sec_ttm_eps(cik, splits):
+    """SEC 財報的稀釋 EPS → [(公布日, 近四季 EPS)]，公布日舊到新。
+    每一季取「第一次公布」那份（後來的財報會重述舊數字，但當時大家看到的是第一次那份）；
+    數字照「公布之後」發生的股票分割除回去，和 Yahoo 調整過的股價同一個基準。
+    第四季財報只有全年數字：第四季＝全年 − 前三季。"""
+    facts = json.loads(get(SEC_URL.format(cik), timeout=60))["units"]["USD/shares"]
+    first = {}   # (start, end) → 第一次公布的那筆
+    for x in facts:
+        if "start" not in x:
+            continue
+        k = (x["start"], x["end"])
+        if k not in first or x["filed"] < first[k]["filed"]:
+            first[k] = x
+
+    def adj(x):
+        f = 1.0
+        for d, r in splits:
+            if d > x["filed"]:
+                f *= r
+        return x["val"] / f
+
+    days = lambda a, b: (dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days
+    q = {}   # 季末 → (EPS, 公布日)
+    for (s, e), x in first.items():
+        if 80 <= days(s, e) <= 100:
+            q[e] = (adj(x), x["filed"])
+    for (s, e), x in first.items():   # 第四季
+        if 350 <= days(s, e) <= 380 and e not in q:
+            inside = [k for k in q if s < k < e]
+            if len(inside) == 3:
+                q[e] = (adj(x) - sum(q[k][0] for k in inside), x["filed"])
+    ends = sorted(q)
+    out = []
+    for i in range(3, len(ends)):
+        four = ends[i - 3:i + 1]
+        if all(80 <= days(a, b) <= 100 for a, b in zip(four, four[1:])):
+            out.append((max(q[k][1] for k in four), sum(q[k][0] for k in four)))
+    return sorted(out)
+
+
+def build_sec_pe(code, price_code, symbol, cik):
+    """每天本益比＝收盤 ÷ 當天已公布的近四季 EPS；EPS ≤ 0（虧損）那段不算（和證交所一樣留空）。"""
+    ttm = sec_ttm_eps(cik, fetch_splits(symbol))
+    eps_at = asof(ttm)
+    rows = []
+    for d, c in read_series(price_code):
+        e = eps_at(d, max_days=200)   # 財報一季一次；超過 200 天沒新財報就不算
+        if e and e > 0:
+            rows.append((d, c / e))
+    if not rows:
+        raise ValueError("算不出本益比")
+    write_series(code, rows, "SEC EDGAR 近四季稀釋 EPS")
+    return rows
+
+
+def build_tsm_pe():
+    """台積電 ADR 本益比：用證交所的台積電本益比反推每股盈餘（新台幣）× 5 ÷ 美元兌台幣匯率 → 每股 ADR 盈餘（美元）。"""
+    p2330, pe2330, fx = asof(read_series("2330")), asof(read_series("2330_pe")), asof(read_series("usdtwd"))
+    rows = []
+    for d, c in read_series("tsm"):
+        p, pe, r = p2330(d), pe2330(d), fx(d)
+        if p and pe and pe > 0 and r:
+            rows.append((d, c / (p / pe * ADR_RATIO / r)))
+    if not rows:
+        raise ValueError("算不出本益比")
+    write_series("tsm_pe", rows, "證交所台積電本益比換算")
+    return rows
+
+
 def save_multpl(rows):
     with (DATA_DIR / "spx_pe.csv").open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")   # 統一 LF，和其他 CSV 一樣
@@ -954,6 +1077,20 @@ def main():
             ok += 1
         except Exception as e:
             log(args.where, code, "twse_pe", "FAIL", "", 0, repr(e)[:200])
+            print(f"FAIL {name:<18} {e!r}"[:200])
+
+    derived = [(c, n, lambda c=c, p=p, s=s, k=k: build_sec_pe(c, p, s, k), "SEC EDGAR") for c, (n, p, s, k) in SEC_PE.items()]
+    derived.append(("tsm_pe", "台積電 ADR 本益比", build_tsm_pe, "證交所換算"))
+    for code, name, make, source in derived:   # 美股個股本益比（2026-12-11）：用上面剛抓好的股價算
+        if args.only and code not in args.only:
+            continue
+        try:
+            rows = make()
+            log(args.where, code, source, "OK", rows[-1][0], len(rows))
+            print(f"OK   {name:<18} 最新 {rows[-1][0]}  {rows[-1][1]:.2f}  （共 {len(rows)} 天）")
+            ok += 1
+        except Exception as e:
+            log(args.where, code, source, "FAIL", "", 0, repr(e)[:200])
             print(f"FAIL {name:<18} {e!r}"[:200])
 
     for code, (name, mode, fetch_unit, floor, source) in CHIPS.items():   # 台股籌碼：近期＋慢慢補歷史

@@ -3263,3 +3263,42 @@ run_at,where,indicator,source,status,last_date,rows,note
 2026-12-16 10:59:09,GitHub Actions,txn,TAIFEX futDataDown,OK,2026-12-16,2335,
 2026-12-16 10:59:11,GitHub Actions,events_cbc,cbc.gov.tw,OK,2026-09-17,122,升降息 55 次、維持 64 次
 2026-12-16 10:59:12,GitHub Actions,ndc_signal,data.gov.tw 6099,OK,2026-10,538,
+2026-12-16 11:57:49,GitHub Actions,taiex,TWSE FMTQIK,OK,2026-12-15,7218,
+2026-12-16 11:57:53,GitHub Actions,2330,TWSE STOCK_DAY,OK,2026-12-15,6700,
+2026-12-16 11:57:53,GitHub Actions,tsm,Yahoo TSM,OK,2026-12-15,7341,
+2026-12-16 11:57:55,GitHub Actions,otc,TPEx 櫃買指數,OK,2026-12-15,6747,
+2026-12-16 11:57:55,GitHub Actions,spx,Yahoo ^GSPC,OK,2026-12-15,14361,
+2026-12-16 11:57:56,GitHub Actions,dji,Yahoo ^DJI,OK,2026-12-15,8801,
+2026-12-16 11:57:56,GitHub Actions,ixic,Yahoo ^IXIC,OK,2026-12-15,14083,
+2026-12-16 11:57:56,GitHub Actions,qqq,Yahoo QQQ,OK,2026-12-15,6986,
+2026-12-16 11:57:56,GitHub Actions,smh,Yahoo SMH,OK,2026-12-15,6673,
+2026-12-16 11:57:56,GitHub Actions,sox,Yahoo ^SOX,OK,2026-12-15,8210,
+2026-12-16 11:57:56,GitHub Actions,nvda,Yahoo NVDA,OK,2026-12-15,7018,
+2026-12-16 11:57:56,GitHub Actions,tsla,Yahoo TSLA,OK,2026-12-15,4142,
+2026-12-16 11:57:56,GitHub Actions,spcx,Yahoo SPCX,OK,2026-12-15,129,
+2026-12-16 11:57:56,GitHub Actions,vix,Yahoo ^VIX,OK,2026-12-15,9310,
+2026-12-16 11:57:56,GitHub Actions,vix3m,Yahoo ^VIX3M,OK,2026-12-15,5137,
+2026-12-16 11:57:56,GitHub Actions,us10y,Yahoo ^TNX,OK,2026-12-15,14259,
+2026-12-16 11:57:59,GitHub Actions,tw10y,TPEx 公債殖利率曲線,OK,2026-12-15,5149,沒有新的日子
+2026-12-16 11:57:59,GitHub Actions,usdtwd,Yahoo TWD=X,OK,2026-12-15,5484,
+2026-12-16 11:57:59,GitHub Actions,gold,Yahoo GC=F,OK,2026-12-14,6598,
+2026-12-16 11:57:59,GitHub Actions,btc,Yahoo BTC-USD,OK,2026-12-14,4472,
+2026-12-16 11:58:04,GitHub Actions,2330_pe,TWSE BWIBBU,OK,2026-12-15,5234,
+2026-12-16 11:58:05,GitHub Actions,nvda_pe,SEC EDGAR,OK,2026-12-15,3962,
+2026-12-16 11:58:06,GitHub Actions,tsla_pe,SEC EDGAR,OK,2026-12-15,1605,
+2026-12-16 11:58:06,GitHub Actions,tsm_pe,證交所換算,OK,2026-12-15,5169,
+2026-12-16 11:58:11,GitHub Actions,turnover,TWSE FMTQIK,OK,2026-12-15,6658,歷史已補完
+2026-12-16 11:59:20,GitHub Actions,turnover_otc,TPEx tradingIndex,OK,2026-12-15,6658,歷史補到 2000-01
+2026-12-16 11:59:25,GitHub Actions,pcr,TAIFEX pcRatio,OK,2026-12-15,6143,歷史已補完
+2026-12-16 12:04:45,GitHub Actions,margin,TWSE MI_MARGN,OK,2026-12-15,1581,歷史補到 2020-06-17
+2026-12-16 12:21:27,GitHub Actions,margin_otc,TPEx margin balance,OK,2026-12-15,1299,歷史補到 2021-08-11
+2026-12-16 12:26:45,GitHub Actions,inst_foreign,TWSE BFI82U,OK,2026-12-15,947,歷史補到 2023-01-12
+2026-12-16 12:26:45,GitHub Actions,inst_trust,TWSE BFI82U,OK,2026-12-15,947,歷史補到 2023-01-12
+2026-12-16 12:26:45,GitHub Actions,inst_dealer,TWSE BFI82U,OK,2026-12-15,947,歷史補到 2023-01-12
+2026-12-16 12:26:50,GitHub Actions,txf_foreign,TAIFEX futContractsDate,OK,2026-12-15,715,歷史已補完
+2026-12-16 12:26:50,GitHub Actions,us_spread,US Treasury yield curve,OK,2026-12-15,9244,歷史已補完
+2026-12-16 12:26:50,GitHub Actions,spx_pe,multpl.com,FAIL,,0,"URLError(ConnectionRefusedError(111, 'Connection refused'))"
+2026-12-16 12:26:51,GitHub Actions,events_fed,federalreserve.gov,OK,2026-12-09,61,61 筆連到聲明稿
+2026-12-16 12:26:54,GitHub Actions,txn,TAIFEX futDataDown,OK,2026-12-16,2335,
+2026-12-16 12:26:56,GitHub Actions,events_cbc,cbc.gov.tw,OK,2026-09-17,122,升降息 55 次、維持 64 次
+2026-12-16 12:26:57,GitHub Actions,ndc_signal,data.gov.tw 6099,OK,2026-10,538,

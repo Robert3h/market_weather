@@ -40,7 +40,7 @@ jobs:
     steps:
       # 2026-12-06：兩次推送接連觸發時，第二次排隊等第一次跑完，但預設 checkout 的是「觸發時」的舊版本，
       # 第一次 commit 的新資料和網頁它沒拿到 → 最後 rebase 衝突失敗。改成每次都拿 main 最新的。
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5   # 2026-12-17：v4 用的 Node 20 已被 GitHub 淘汰（每次都跳警告）
         with:
           ref: main
 

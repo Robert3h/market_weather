@@ -62,7 +62,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5   # 2026-12-17：v4 用的 Node 20 已被 GitHub 淘汰（每次都跳警告）
 
       # GitHub 的 Ubuntu 機器沒有中文字型，PDF 的中文會變成方框（2026-11-30 第一次試寄就是這樣）
       - name: 安裝中文字型

@@ -179,6 +179,12 @@ def fetch_twse_index(_, months=TWSE_MONTHS):
 CHIP_BACK_MONTHS = 12
 CHIP_BACK_MONTHS_OF = {"us_spread": 120}   # 財政部一年一個檔、同一年只問一次：每次往前補 10 年（約 10 次請求）
 CHIP_PAUSE = (3, 5)   # 台股籌碼每次請求之間等幾秒（隨機）
+# 2026-12-17：往前補歷史的時間上限。12/15 補歷史那次網路慢，「抓行情」超過 30 分鐘被取消、整次沒存。
+# 每個指標往前補最多 BACKFILL_MINUTES_EACH 分鐘、整次執行往前補到 BACKFILL_MINUTES_TOTAL 分鐘就不再補；
+# 停下來的地方下次從 CSV 最早那天接著補，不會留缺口。近期資料不受限制，照抓。
+BACKFILL_MINUTES_EACH = 6
+BACKFILL_MINUTES_TOTAL = 18
+RUN_START = time.time()
 
 
 def fetch_twse_turnover_month(ym):
@@ -226,7 +232,11 @@ def run_backfill(fetch_unit, recent, older):
     """依序抓 recent（近期，由舊到新）再抓 older（往前補，由近到遠）。每個單位失敗等 10 秒重試一次；
     往前補的單位還是失敗就停在那裡（下次從 CSV 最早的日子接著補，不會留缺口）。回傳 (資料, 補到哪一個單位, 錯誤)。"""
     rows, done, errors, last_recent = {}, None, [], None
+    each_end = time.time() + BACKFILL_MINUTES_EACH * 60
+    total_end = RUN_START + BACKFILL_MINUTES_TOTAL * 60
     for i, u in enumerate(recent + older):
+        if u in older and time.time() > min(each_end, total_end):   # 時間到了：這次補到這裡就好
+            break
         if i and not getattr(fetch_unit, "cached", lambda _: False)(u):   # 2026-12-04 Robert：間隔 3～5 秒隨機（平均 4 秒，比固定 3 秒更客氣；不偽裝成真人、不改程式的身分標示）
             time.sleep(random.uniform(*CHIP_PAUSE))
         for attempt in (1, 2):   # 偶爾網路查詢失敗、對方回應太慢（2026-12-04 GitHub 上遇過）

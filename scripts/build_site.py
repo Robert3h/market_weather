@@ -593,8 +593,7 @@ function cmpRender(box) {
     const a = el("tspan", {style: `fill:${s.color}`}, t); a.textContent = s.m.name + "  ";
     const b = el("tspan", {style: `fill:${ch.color}`}, t); b.textContent = ch.text;
   }
-  el("text", {x: pl, y: H - 6}, svg).textContent = iso(T0);
-  el("text", {x: W - pr, y: H - 6, "text-anchor": "end"}, svg).textContent = iso(T1);
+  timeAxis(svg, T0, T1, X, W, pl, pr, H - 6, pt, H - pb, null);
   const vline = el("line", {y1: pt, y2: H - pb, stroke: "#8f8d87", visibility: "hidden"}, svg);
   const dots = ser.map(s => el("circle", {r: 3.5, fill: s.color, stroke: "#14161a", "stroke-width": 2, visibility: "hidden"}, svg));
   plot.replaceChildren(svg);
@@ -1150,6 +1149,50 @@ function decode(raw) {            // 日期是「和前一筆差幾天」，還�
 }
 const iso = day => new Date(day * DAY).toISOString().slice(0, 10);
 
+// 走勢圖底下的時間刻度（2026-12-18 Robert：「依照不同區間，在底下標記 m 月、y 年」）。看盤軟體常見的做法：
+//   1 個半月以內標日期（12/15）；1 年左右標月份（12月、2026年1月：跨年那格和最左邊那格帶年份）；更長標年份（2025年）。
+//   太擠就自動隔幾個標一次（手機 1 年＝每 2 個月）。每個刻度畫一條淡淡的直線，方便對到圖上。
+// d0、d1：起訖日（天數）；xOf(day)：那天在圖上的 x（交易日圖回傳那天或之後第一個交易日的位置）；
+// tdays：交易日清單（只有標日期時用，避免把週末標在週一的位置），沒有就跳過週末。
+function timeAxis(svg, d0, d1, xOf, W, pl, pr, y, gTop, gBot, tdays) {
+  const tw = t => [...t].reduce((w, ch) => w + (ch.charCodeAt(0) > 255 ? 11 : 6.3), 0);   // 11px 字大約寬度
+  const span = Math.max(d1 - d0, 1), room = W - pl - pr, pxDay = room / span;
+  const U = (yy, mm, dd) => Date.UTC(yy, mm, dd) / DAY, D = d => new Date(d * DAY);
+  const ticks = [];   // {d, long, short}
+  if (span <= 45) {
+    const cand = tdays ? tdays.filter(d => d >= d0 && d <= d1) : [];
+    if (!tdays) for (let d = d0; d <= d1; d++) { const w = D(d).getUTCDay(); if (w && w < 6) cand.push(d); }
+    const per = room / Math.max(cand.length, 1), k = Math.max(1, Math.ceil(40 / per));
+    for (let j = cand.length - 1; j >= 0; j -= k) { const t = D(cand[j]); const lb = `${t.getUTCMonth() + 1}/${t.getUTCDate()}`; ticks.unshift({d: cand[j], long: lb, short: lb}); }
+  } else if (span <= 400) {
+    const step = [1, 2, 3, 6].find(k => k * 30.4 * pxDay >= 36) || 6;
+    const a = D(d0);
+    for (let yy = a.getUTCFullYear(), mm = a.getUTCMonth() + 1; ; mm++) {
+      if (mm > 11) { yy++; mm = 0; }
+      const d = U(yy, mm, 1); if (d > d1) break;
+      if (mm % step) continue;
+      const first = !ticks.length;
+      ticks.push({d, long: mm === 0 || first ? `${yy}年${mm + 1}月` : `${mm + 1}月`, short: mm === 0 ? `${yy}年` : `${mm + 1}月`});
+    }
+  } else {
+    const step = [1, 2, 5, 10, 20].find(k => k * 365.25 * pxDay >= 46) || 20;
+    for (let yy = D(d0).getUTCFullYear() + 1; U(yy, 0, 1) <= d1; yy++)
+      if (yy % step === 0) ticks.push({d: U(yy, 0, 1), long: `${yy}年`, short: `${yy}年`});
+  }
+  const pos = ticks.map(t => ({...t, x: xOf(t.d)})).filter(t => t.x != null && t.x >= pl - 0.5 && t.x <= W - pr + 0.5);
+  let lastR = -Infinity;
+  pos.forEach((t, k) => {
+    const nx = k + 1 < pos.length ? pos[k + 1].x - tw(pos[k + 1].short) / 2 - 6 : W;
+    let lb = tw(t.long) / 2 + t.x <= nx ? t.long : t.short;
+    let w = tw(lb), left = Math.max(t.x - w / 2, pl), anchor = left > t.x - w / 2 ? "start" : "middle";
+    if (left + w > W - 2) { left = W - 2 - w; anchor = "end"; }
+    if (left < lastR + 6) return;   // 和前一個標籤疊到：這個不標
+    lastR = left + w;
+    svg.prepend(el("line", {x1: t.x.toFixed(1), x2: t.x.toFixed(1), y1: gTop, y2: gBot, stroke: "#1f2227"}, svg));   // 放最底層，不蓋到走勢線
+    el("text", {x: anchor === "start" ? left : anchor === "end" ? W - 2 : t.x, y, "text-anchor": anchor}, svg).textContent = lb;
+  });
+}
+
 // 區間起點：最後一個「日期 <= 目標日」的交易日（和 Google 財經一樣拿那天收盤當基準）
 function startIndex(days, r) {
   const n = days.length;
@@ -1289,10 +1332,10 @@ function renderFlow(box) {
     el("text", {x: W - pr + 6, y: Y(t) + 4}, svg).textContent = t.toLocaleString("en-US", {maximumFractionDigits: 0}) + " 億";
   }
   if (!ticks.includes(0)) el("line", {x1: pl, x2: W - pr, y1: Y(0), y2: Y(0), stroke: "#5a5d64", "stroke-dasharray": "3 4"}, svg);
+  timeAxis(svg, days[i0], days[last], d => { if (d > days[last]) return null; let a = i0, b = last; while (a < b) { const m = (a + b) >> 1; if (days[m] < d) a = m + 1; else b = m; } return X(a); },
+    W, pl, pr, H - 6, pt, H - pb, days);
   for (const L of lines) el("polyline", {points: pts.map(i => X(i).toFixed(1) + "," + Y(L.cum[i]).toFixed(1)).join(" "), fill: "none",
     stroke: L.color, "stroke-width": L.k === "sum" ? 1.2 : 1.8, "stroke-dasharray": L.k === "sum" ? "6 3" : "", "stroke-linejoin": "round"}, svg);
-  el("text", {x: pl, y: H - 6}, svg).textContent = iso(days[i0]);
-  el("text", {x: W - pr, y: H - 6, "text-anchor": "end"}, svg).textContent = iso(days[last]);
   const vline = el("line", {y1: pt, y2: H - pb, stroke: "#8f8d87", visibility: "hidden"}, svg);
   const dots = lines.map(L => el("circle", {r: 3.5, fill: L.color, stroke: "#14161a", "stroke-width": 2, visibility: "hidden"}, svg));
   plot.replaceChildren(svg);
@@ -1369,6 +1412,8 @@ function render(box) {
     el("text", {x: W - pr + 6, y: Y(t) + 4}, svg).textContent =
       t.toLocaleString("en-US", {minimumFractionDigits: tdg, maximumFractionDigits: tdg}) + suf;
   }
+  const xOfDay = d => { let a = i0, b = last; if (d > days[last]) return null; while (a < b) { const m = (a + b) >> 1; if (days[m] < d) a = m + 1; else b = m; } return X(a); };
+  timeAxis(svg, days[i0], days[last], xOfDay, W, pl, pr, H - 6, pt, H - pb, days);
   if (stack) {   // 下層上市、上層上櫃；頂端那條線＝合計（下面照常畫）
     const A = pts.map(i => X(i).toFixed(1) + "," + Y(data.a[i]).toFixed(1)), T = pts.map(i => X(i).toFixed(1) + "," + Y(c[i]).toFixed(1));
     const floor = [X(pts[pts.length - 1]).toFixed(1) + "," + Y(0).toFixed(1), X(pts[0]).toFixed(1) + "," + Y(0).toFixed(1)];
@@ -1421,8 +1466,6 @@ function render(box) {
     fill: "none", stroke: color, "stroke-width": 1.6, "stroke-linejoin": "round"}, svg);
   for (const [y, col, t, right] of peLabels)
     el("text", {x: right ? W - pr - 4 : pl + 2, y, "text-anchor": right ? "end" : "start", style: `fill:${col};paint-order:stroke;stroke:#14161a;stroke-width:4px;stroke-linejoin:round`}, svg).textContent = t;
-  el("text", {x: pl, y: H - 6}, svg).textContent = iso(days[i0]);
-  el("text", {x: W - pr, y: H - 6, "text-anchor": "end"}, svg).textContent = iso(days[last]);
   // 「過去跌超過 20%」表格點了哪一次：從高點到回到前高塗一段底色（只在指數／股價模式）
   if (box._band && !pe) {
     const seek = v => { let a = i0, b = last; while (a < b) { const m = (a + b) >> 1; if (days[m] < v) a = m + 1; else b = m; } return a; };

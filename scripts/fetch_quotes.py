@@ -43,6 +43,13 @@ FULL_THRESHOLD = 1000   # CSV 少於這麼多天，就自動抓全部歷史
 # 台股指標的歷史補資料來源（Yahoo 代號）
 BACKFILL = {"taiex": "^TWII", "2330": "2330.TW"}
 
+# 2026-12-24 逐日和證交所比對後的更正（每次存檔都套用，GitHub 上的舊資料也會跟著修好）
+# 假交易日：颱風休市，證交所沒有這一天，Yahoo 卻重複前一天的收盤價
+GHOST_DAYS = {"taiex": ("2001-09-18", "2014-07-23", "2016-07-08"),
+              "2330": ("2001-09-18", "2014-07-23", "2016-07-08")}
+# 漏掉的交易日：Yahoo 沒給，用證交所 STOCK_DAY 的收盤價補
+MISSING_DAYS = {"2330": {"2025-08-01": ("1140.0", "TWSE STOCK_DAY")}}
+
 # 代號 → (顯示名稱, 來源函式名稱, 來源參數)
 INDICATORS = {
     "taiex":  ("台股加權指數", "twse_index", None),
@@ -58,6 +65,7 @@ INDICATORS = {
     "nvda":   ("輝達 NVDA", "yahoo", "NVDA"),              # 2026-11-23 加：觀察名單
     "tsla":   ("特斯拉 TSLA", "yahoo", "TSLA"),            # 2026-11-29 加：Robert 喜歡的公司
     "spcx":   ("SpaceX SPCX", "yahoo", "SPCX"),            # 2026-11-29 加：2026-06-12 在那斯達克上市
+    "brkb":   ("波克夏 B 股 BRK.B", "yahoo", "BRK-B"),     # 2026-12-24 加：Yahoo 的代號是 BRK-B（1996-05 起）；A 股一股太貴，看 B 股
     "vix":    ("VIX 恐慌指數", "yahoo", "^VIX"),
     "vix3m":  ("VIX3M（3 個月）", "yahoo", "^VIX3M"),         # 2026-12-01 加：和 VIX 相除＝期限結構（網頁只顯示比值）
     "us10y":  ("美國 10 年期公債殖利率", "yahoo", "^TNX"),
@@ -234,10 +242,11 @@ def run_backfill(fetch_unit, recent, older):
     rows, done, errors, last_recent = {}, None, [], None
     each_end = time.time() + BACKFILL_MINUTES_EACH * 60
     total_end = RUN_START + BACKFILL_MINUTES_TOTAL * 60
+    cached = getattr(fetch_unit, "cached", lambda _: False)
     for i, u in enumerate(recent + older):
-        if u in older and time.time() > min(each_end, total_end):   # 時間到了：這次補到這裡就好
+        if u in older and not cached(u) and time.time() > min(each_end, total_end):   # 時間到了：這次補到這裡就好（已經問過的不花時間，照存）
             break
-        if i and not getattr(fetch_unit, "cached", lambda _: False)(u):   # 2026-12-04 Robert：間隔 3～5 秒隨機（平均 4 秒，比固定 3 秒更客氣；不偽裝成真人、不改程式的身分標示）
+        if i and not cached(u):   # 2026-12-04 Robert：間隔 3～5 秒隨機（平均 4 秒，比固定 3 秒更客氣；不偽裝成真人、不改程式的身分標示）
             time.sleep(random.uniform(*CHIP_PAUSE))
         for attempt in (1, 2):   # 偶爾網路查詢失敗、對方回應太慢（2026-12-04 GitHub 上遇過）
             try:
@@ -397,8 +406,15 @@ CHIPS = {
 }
 
 
+INST_CODES = ("inst_foreign", "inst_trust", "inst_dealer")
+
+
 def fetch_chip(code, mode, fetch_unit, floor, backfill=True):
     first = first_date(code)
+    if code in INST_CODES and first:
+        # 三個法人從同一天往前補，才能共用同一次請求（2026-12-24 修：12/17 加時間上限後，外資先用完時間，
+        # 投信、自營商起點不同、用不到快取，從此卡在 2022-10）。落後的那個補到哪，就從哪裡接著補。
+        first = max(filter(None, map(first_date, INST_CODES)))
     if mode == "month":
         recent = [m[:6] for m in month_starts(TWSE_MONTHS_DAILY)]
         start = first[:4] + first[5:7] if first else recent[0]
@@ -993,6 +1009,10 @@ def save_csv(code, rows, source):
                 old[r["date"]] = (r["close"], r["source"])
     for d, c in rows.items():
         old[d] = (c, source)
+    for d, v in MISSING_DAYS.get(code, {}).items():
+        old.setdefault(d, v)
+    for d in GHOST_DAYS.get(code, ()):
+        old.pop(d, None)
     with path.open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")   # 統一 LF：Linux（GitHub）和 Windows 寫出來一樣
         w.writerow(["date", "close", "source"])

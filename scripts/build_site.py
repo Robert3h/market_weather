@@ -2232,6 +2232,212 @@ def deck_sets(folder):
     return {r: sorted((base / r).glob("*.jpg")) for r in DECK_LABEL}
 
 
+def deck_downloads(folder, name, labels):
+    """下載 PDF 的按鈕＋第幾版、出版日期、之後網站又改版幾次。"""
+    # 2026-11-27 Robert：可以下載 PDF（publish_guide.py 把 PDF 和 JPG 放在同一個資料夾）
+    pdfs = [(r, f) for r in labels for f in sorted((OUT.parent / folder / r).glob("*.pdf"))]
+    dls = ""
+    if pdfs:
+        dls = ('<p class="dls">下載 PDF：' + "　".join(
+            f'<a href="{folder}/{r}/{f.name}" download>{labels[r]}（{f.stat().st_size / 1048576:.1f} MB）</a>' for r, f in pdfs)
+            + '</p>')
+        # 2026-12-04 Robert：「手冊應該要標記出版日期，下載處也標註網站目前最新的版本日期」
+        # 出版日期、版次從 PDF 檔名讀（<比例>_<名稱>_<YYYYMMDD>_v<版>.pdf）；網站版本＝歷史版本清單最新一筆
+        m = re.search(r"_(\d{8})_v(\d+)\.pdf$", pdfs[0][1].name)
+        site = site_version()
+        if m:
+            pub = f"{m.group(1)[:4]}-{m.group(1)[4:6]}-{m.group(1)[6:]}"
+            line = f'第 {m.group(2)} 版 · 出版日期 {pub}'
+            if site:
+                later = sum(1 for v in site["all"] if v["date"] > pub)
+                line += (f'　網站目前版本 {site["date"]}（{html.escape(site["title"])}）'
+                         + (f'<br><span class="stale">手冊出版後網站又改版 {later} 次，畫面可能和手冊不完全一樣，以網站為準。</span>' if later else ""))
+            dls += f'<p class="dls muted">{line}</p>'
+    return dls
+
+
+# ---------- 翻頁書（2026-12-24 Robert：「看起來可以有那種翻頁的效果，手機跟行動裝置比例各自不同」，參考他個人網站的星際護照） ----------
+# 使用教學用。直式 4:5：電腦攤開兩頁、手機一次一頁；橫式 16:9：一次一頁。沒有 JS 時是一排可以左右滑的圖。
+# 翻法：按左右半邊、拖著翻、方向鍵、‹ ›、「跳到」選單、目錄頁直接點；最後一頁再按就回到封面。
+BOOK_NAMES = {"4x5": "書本（直式）", "16x9": "投影片（橫式）"}
+GUIDE_ALTS = ["封面：股市晴雨表使用教學，雙宇和子琦在登機門迎接", "目錄", "今天的天氣：大字、原因、晴雨日曆", "磚塊和列表：30 個指標一頁看完",
+              "走勢圖：選期間、看某一天、量一段", "比較①：挑指標", "比較②：看圖，由高到低", "分享・存圖：傳到 LINE 給家人",
+              "走勢圖下面還有：河流圖、跌得多深、問子琦", "籌碼和風向：成交金額、三大法人、市場氣氛", "找路和設定：段落選單、深淺色、回測頁", "使用須知"]
+BOOK_CSS = """.doc.wide{max-width:1240px}
+.bk-pick{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.bk-pick button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #3a3d44;background:transparent;color:#c9c7c0;cursor:pointer}
+.bk-pick button:hover{border-color:#d97757;color:#ecebe6}
+.bk-pick button[aria-pressed=true]{background:#d97757;border-color:#d97757;color:#14161a;font-weight:600}
+.bk :is(button,select):focus-visible,.bk-stage:focus-visible{outline:2px solid #d97757;outline-offset:2px}
+.bk-strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory}
+.bk-strip img{flex:0 0 min(88%,440px);width:min(88%,440px);height:auto;scroll-snap-align:start;border-radius:10px}
+.bk.on .bk-strip{display:none}
+.bk-stage{position:relative;overflow-x:clip;padding:14px 0 22px;cursor:pointer;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.bk-book{position:relative;margin:0 auto;perspective:2400px;transition:transform .6s cubic-bezier(.45,.05,.3,1)}
+.bk-pg,.bk-leaf{position:absolute;top:0;height:100%}
+.bk-pg{background:#101214;box-shadow:0 14px 34px rgba(0,0,0,.38);overflow:hidden}
+.bk-pg[hidden]{display:none}
+.bk-stage img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
+.bk-l{left:0;border-radius:10px 2px 2px 10px}.bk-r{right:0;border-radius:2px 10px 10px 2px}
+.bk-l,.bk-r{width:50%}
+.bk-one .bk-l{display:none}.bk-one .bk-r{width:100%;border-radius:4px 12px 12px 4px}
+.bk-l::after,.bk-r::after,.bk-face::after{content:"";position:absolute;inset:0;pointer-events:none}
+.bk-r::after,.bk-f::after{background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(0,0,0,.08) 4%,transparent 9%)}
+.bk-l::after,.bk-b::after{background:linear-gradient(270deg,rgba(0,0,0,.42),rgba(0,0,0,.08) 4%,transparent 9%)}
+.bk-leaf{right:0;width:50%;transform-origin:left center;transform-style:preserve-3d;z-index:3;will-change:transform}
+.bk-one .bk-leaf{width:100%}
+.bk-leaf[hidden]{display:none}
+.bk-face{position:absolute;inset:0;overflow:hidden;background:#101214;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.bk-f{border-radius:2px 10px 10px 2px}.bk-b{transform:rotateY(180deg);border-radius:10px 2px 2px 10px}
+.bk-face i{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(255,255,255,.10) 55%,rgba(0,0,0,.35));opacity:var(--sh,0)}
+.bk-under{position:absolute;inset:0;background:#000;opacity:var(--sh,0);pointer-events:none}
+.bk-go{position:absolute;padding:0;border:0;background:transparent;border-radius:8px;cursor:pointer}
+.bk-go:hover{background:rgba(217,119,87,.16)}
+.bk-ctl{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.bk-ctl[hidden]{display:none}
+.bk-ctl button,.bk-ctl select{font:inherit;font-size:15px;min-width:44px;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #3a3d44;background:#14161a;color:#ecebe6;cursor:pointer}
+.bk-ctl button:hover:not(:disabled),.bk-ctl select:hover{border-color:#d97757}
+.bk-ctl button:disabled{opacity:.35;cursor:default}
+.bk-ctl .pos{min-width:76px;text-align:center;font-variant-numeric:tabular-nums;color:#a7a59e;font-size:14px}
+.bk-ctl select{max-width:190px}
+.bk-tip{margin:8px 0 14px;text-align:center;font-size:13px;color:#a7a59e}
+.bk.full{position:fixed;inset:0;z-index:200;background:#0c0d0f;display:flex;flex-direction:column;justify-content:center;padding:8px 8px max(8px,env(safe-area-inset-bottom))}
+.bk.full .bk-pick,.bk.full .bk-tip{display:none}
+.bk.full .bk-stage{padding:0 0 10px}
+.bk.full .bk-ctl button,.bk.full .bk-ctl select{background:#1a1c20;color:#eee;border-color:#444}
+html.bk-lock{overflow:hidden}
+@media (max-width:640px){.bk-stage{margin:0 -8px}.bk-ctl{gap:5px;flex-wrap:nowrap}.bk-ctl button{padding:0 8px;white-space:nowrap}.bk-ctl select{max-width:112px;padding:0 6px}.bk-ctl .pos{min-width:48px;font-size:13px}}
+@media (prefers-reduced-motion:reduce){.bk-book{transition:none}}
+@media print{.bk-stage,.bk-ctl,.bk-pick,.bk-tip{display:none}}
+"""
+
+BOOK_JS = r"""
+(function(){
+  const bk=document.querySelector('.bk'); if(!bk) return;
+  const $=q=>bk.querySelector(q), stage=$('.bk-stage'), book=$('.bk-book'), L=$('.bk-l'), R=$('.bk-r'), leaf=$('.bk-leaf'), F=$('.bk-f'), B=$('.bk-b');
+  const picks=[...bk.querySelectorAll('.bk-pick button')], prev=$('.prev'), next=$('.next'), pos=$('.pos'), jump=$('select'), fs=$('.fs');
+  const calm=matchMedia('(prefers-reduced-motion: reduce)');
+  const decks={}; bk.querySelectorAll('.bk-strip').forEach(s=>decks[s.dataset.r]={imgs:[...s.querySelectorAll('img')].map(i=>({src:i.getAttribute('src'),alt:i.alt})), a:+s.dataset.a, toc:JSON.parse(s.dataset.toc||'null')});
+  // c＝翻過了幾張紙。攤開兩頁：左邊是第 2c 頁、右邊是第 2c+1 頁；一次一頁：就是第 c+1 頁（c 從 0 算）
+  let r=innerHeight<480&&decks['16x9']?'16x9':(decks['4x5']?'4x5':'16x9'), two=false, c=0, busy=false;
+  const D=()=>decks[r], N=()=>D().imgs.length, last=()=>two?Math.floor(N()/2):N()-1;
+  const left=k=>two?2*k-1:-1, right=k=>two?2*k:k, pageOf=k=>Math.min(N()-1,two?Math.max(0,2*k-1):k), at=p=>two?Math.ceil(p/2):p;
+  function put(el,i,links){   // 把第 i 頁（從 0 算）放進一面；links＝目錄頁放上可以點的區塊
+    el.querySelectorAll('.bk-go').forEach(b=>b.remove());
+    const im=el.querySelector('img'), p=D().imgs[i];
+    if(!p){ el.hidden=!el.classList.contains('bk-face'); im.removeAttribute('src'); im.alt=''; return; }
+    el.hidden=false; if(im.getAttribute('src')!==p.src) im.src=p.src; im.alt=links?p.alt:'';
+    const toc=D().toc;
+    if(links&&toc&&toc.at===i+1) toc.rows.forEach(t=>{ const b=document.createElement('button'); b.type='button'; b.className='bk-go'; b.setAttribute('aria-label','翻到「'+t.name+'」，第 '+t.page+' 頁');
+      b.style.cssText=`left:${t.x}%;top:${t.y}%;width:${t.w}%;height:${t.h}%`; b.dataset.p=t.page-1; el.append(b); });
+  }
+  const shift=k=>two?(k===0?-25:k===last()?25:0):0;   // 只有封面或封底時，把那一頁放到正中間
+  function render(){
+    put(L,left(c),true); put(R,right(c),true); leaf.hidden=true; stage.style.setProperty('--sh',0);
+    book.style.transform=`translateX(${shift(c)}%)`;
+    const a=left(c), b=right(c), shown=[a,b].filter(i=>i>=0&&i<N()).map(i=>i+1);
+    pos.textContent=shown.join('–')+' / '+N(); prev.disabled=c===0;
+    next.textContent=c===last()?'↺':'›'; next.setAttribute('aria-label',c===last()?'回到封面':'下一頁'); jump.value=pageOf(c);
+    for(let k=c-2;k<=c+3;k++) [left(k),right(k)].forEach(i=>{ const p=D().imgs[i]; if(p&&!p.pre){ p.pre=new Image(); p.pre.src=p.src; } });   // 前後幾頁先載好，翻的時候才不會空白
+  }
+  let turn=null;   // 正在翻的那張紙：{to, dir, t}，t＝0 還沒翻、1 翻完
+  function begin(to){
+    const dir=to>c?1:-1, lo=dir>0?c:to, hi=dir>0?to:c;
+    turn={to,dir,t:0};
+    put(L,left(lo)); put(R,right(hi)); put(F,right(lo)); put(B,two?left(hi):-1); leaf.hidden=false; angle(0);
+  }
+  function angle(t){
+    turn.t=t; const k=turn.dir>0?t:1-t;
+    leaf.style.transform=`rotateY(${-k*(two?180:92)}deg)`;
+    stage.style.setProperty('--sh',(two?Math.sin(Math.PI*k)*.5:k*.5).toFixed(3));
+  }
+  function settle(end){   // 從現在的角度翻到底（end=1）或放回去（end=0）
+    busy=true; const from=turn.t, ms=Math.max(140,(two?760:460)*Math.abs(end-from)), t0=performance.now();
+    if(end) book.style.transform=`translateX(${shift(turn.to)}%)`;
+    const done=()=>{ if(end) c=turn.to; turn=null; busy=false; render(); };
+    if(calm.matches){ done(); return; }
+    requestAnimationFrame(function step(now){
+      const x=Math.min(1,Math.max(0,(now-t0)/ms)), e=x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+      angle(from+(end-from)*e); if(x<1) requestAnimationFrame(step); else done();
+    });
+  }
+  function align(){   // 翻頁時，書如果沒有整本在畫面裡，順手捲到頁首下面，不用自己對位置
+    if(bk.classList.contains('full')) return;
+    const head=document.querySelector('.site-header'), top=head?head.offsetHeight:0, b=stage.getBoundingClientRect(), end=$('.bk-ctl').getBoundingClientRect().bottom;
+    if(b.top<top-1||end>innerHeight) scrollBy({top:b.top-top,behavior:calm.matches?'auto':'smooth'});
+  }
+  function go(to){ to=Math.max(0,Math.min(last(),to)); if(busy||turn||to===c) return; align(); begin(to); settle(1); }
+  const fwd=()=>go(c===last()?0:c+1), back=()=>go(c-1);
+  function fit(){   // 書的大小：寬度和高度都塞得下；直式夠寬就攤開兩頁
+    const p=turn||busy?null:pageOf(c), full=bk.classList.contains('full'), W=stage.clientWidth, a=D().a;
+    const head=document.querySelector('.site-header'), H=innerHeight-(full?$('.bk-ctl').offsetHeight+26:(head?head.offsetHeight:0)+$('.bk-ctl').offsetHeight+56);
+    const was=two; two=r==='4x5'&&W>=720;
+    const h=Math.max(full?160:Math.min(420,W/a,innerHeight-24),Math.min(H,(two?W/2:W)/a)), w=Math.min(two?W/2:W,h*a);
+    book.style.width=(two?2*w:w)+'px'; book.style.height=w/a+'px'; bk.classList.toggle('bk-one',!two);
+    if(p!==null){ if(was!==two) c=at(p); render(); }
+  }
+  function show(v){ const p=pageOf(c); r=v; picks.forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===v)); two=false; c=0; fit(); c=at(Math.min(p,N()-1)); render(); }
+  picks.forEach(b=>b.addEventListener('click',()=>{ if(!busy&&!turn) show(b.dataset.r); }));
+  prev.addEventListener('click',back); next.addEventListener('click',fwd);
+  jump.addEventListener('change',()=>go(at(+jump.value)));
+  // 拖著翻：手指或滑鼠左右拉，紙跟著走；放開時超過一點點就翻過去，不然放回來。放大（兩指縮放）看的時候不翻頁
+  let d=null, dragged=false;
+  const zoomed=()=>window.visualViewport&&visualViewport.scale>1.05;
+  if(window.visualViewport) visualViewport.addEventListener('resize',()=>{ stage.style.touchAction=zoomed()?'auto':''; });
+  stage.addEventListener('pointerdown',e=>{ dragged=false; if(e.button||!e.isPrimary||busy||turn||zoomed()) { d=null; return; } d={x:e.clientX,y:e.clientY,id:e.pointerId,time:e.timeStamp}; });
+  stage.addEventListener('pointermove',e=>{
+    if(!d||e.pointerId!==d.id) return; const dx=e.clientX-d.x;
+    if(!turn){ if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(e.clientY-d.y)) return; const to=c+(dx<0?1:-1); dragged=true; if(to<0||to>last()){ d=null; return; } begin(to); try{ stage.setPointerCapture(d.id); }catch(x){} }
+    angle(Math.max(0,Math.min(1,-dx*turn.dir/(book.clientWidth*(two?.8:.9)))));
+  });
+  const drop=e=>{ if(!d||e.pointerId!==d.id) return; const o=d; d=null; if(turn&&!busy) settle(e.type==='pointerup'&&(turn.t>.25||(turn.t>.06&&e.timeStamp-o.time<260))?1:0); };
+  stage.addEventListener('pointerup',drop); stage.addEventListener('pointercancel',drop);
+  stage.addEventListener('click',e=>{
+    if(dragged||zoomed()){ dragged=false; return; }
+    const g=e.target.closest('.bk-go'); if(g){ go(at(+g.dataset.p)); return; }
+    const b=stage.getBoundingClientRect(); if((e.clientX-b.left)/b.width<(two?.5:.3)&&c>0) back(); else fwd();
+  });
+  bk.addEventListener('keydown',e=>{ if(e.target===jump) return; if(e.key==='ArrowRight'){ fwd(); e.preventDefault(); } if(e.key==='ArrowLeft'){ back(); e.preventDefault(); } });
+  // 全螢幕：iPhone 的 Safari 不支援真的全螢幕，就把書鋪滿整個畫面。橫式在 Android 順便轉成橫的
+  function full(on){ bk.classList.toggle('full',on); document.documentElement.classList.toggle('bk-lock',on); fs.textContent=on?'離開':'全螢幕'; fs.setAttribute('aria-label',on?'離開全螢幕':'全螢幕'); fit();
+    const o=screen.orientation; if(!on&&o&&o.unlock) try{ o.unlock(); }catch(e){} }
+  const lock=()=>{ const o=screen.orientation; fit(); if(r==='16x9'&&o&&o.lock) o.lock('landscape').catch(()=>{}); };
+  fs.addEventListener('click',()=>{ const on=!bk.classList.contains('full');
+    full(on); if(on&&bk.requestFullscreen) bk.requestFullscreen().then(lock,()=>{}); if(!on&&document.fullscreenElement) document.exitFullscreen().catch(()=>{}); });
+  document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement&&bk.classList.contains('full')) full(false); else fit(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&bk.classList.contains('full')) full(false); });
+  let rt; addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(fit,120); });
+  bk.classList.add('on'); stage.hidden=false; $('.bk-ctl').hidden=false; $('.bk-pick').hidden=false; $('.bk-tip').hidden=false; show(r);
+})();
+"""
+
+
+def flip_book(folder, name, alts):
+    """翻頁書的 HTML（使用教學）。圖和 toc.json 由 工具/publish_guide.py 放進 website/<folder>/<比例>/。"""
+    sets = {r: v for r, v in deck_sets(folder).items() if v}
+    order = [r for r in ("4x5", "16x9") if r in sets]
+    alt = lambda r, i: alts[i] if len(alts) == len(sets[r]) else f"{name} 第 {i + 1} 頁"   # 換了投影片忘了改文字時，不讓每日更新停下來
+    strips = ""
+    for r in order:
+        f = OUT.parent / folder / r / "toc.json"
+        toc = html.escape(f.read_text(encoding="utf-8")) if f.exists() else ""
+        strips += (f'<div class="bk-strip" data-r="{r}" data-a="{0.8 if r == "4x5" else 16 / 9:.5f}" data-toc="{toc}">'
+                   + "".join(f'<img src="{folder}/{r}/{x.name}" alt="{html.escape(alt(r, i))}" loading="lazy">' for i, x in enumerate(sets[r])) + "</div>")
+    picks = "".join(f'<button type="button" data-r="{r}" aria-pressed="false">{BOOK_NAMES[r]}</button>' for r in order)
+    opts = "".join(f'<option value="{i}">{i + 1}　{html.escape(re.split("：", alt(order[0], i))[0])}</option>' for i in range(len(sets[order[0]])))
+    return f"""<div class="bk">
+    <div class="bk-pick" role="group" aria-label="選擇版本" hidden>{picks}</div>
+    {strips}
+    <div class="bk-stage" tabindex="0" role="group" aria-label="{name}翻頁書，用左右方向鍵翻頁" hidden><div class="bk-book">
+      <div class="bk-pg bk-l"><img alt=""><span class="bk-under"></span></div><div class="bk-pg bk-r"><img alt=""><span class="bk-under"></span></div>
+      <div class="bk-leaf" aria-hidden="true" hidden><div class="bk-face bk-f"><img alt=""><i></i></div><div class="bk-face bk-b"><img alt=""><i></i></div></div>
+    </div></div>
+    <div class="bk-ctl" hidden><button type="button" class="prev" aria-label="上一頁">‹</button><span class="pos" aria-live="polite"></span><button type="button" class="next" aria-label="下一頁">›</button><select aria-label="跳到哪一頁">{opts}</select><button type="button" class="fs">全螢幕</button></div>
+    <p class="bk-tip" hidden>點左右兩邊或用手拖著翻，目錄裡的項目可以直接點。</p>
+  </div>
+  {deck_downloads(folder, name, BOOK_NAMES)}"""
+
+
 def deck_pair(folder, name, alts=None, eager=2):
     """兩顆切換按鈕＋兩組投影片的 HTML。alts＝{比例: 每張的替代文字}，張數要和圖一樣，不一樣就停下來（換了投影片忘了改文字）。"""
     sets = deck_sets(folder)
@@ -2249,25 +2455,7 @@ def deck_pair(folder, name, alts=None, eager=2):
           f'<span class="pos" aria-live="polite">1 / {len(v)}</span>'
           '<button type="button" class="next" aria-label="下一張">›</button><button type="button" class="fs">全螢幕</button></div></div>'
         for r, v in sets.items() if v)
-    # 2026-11-27 Robert：可以下載 PDF（publish_guide.py 把 PDF 和 JPG 放在同一個資料夾）
-    pdfs = [(r, f) for r in DECK_LABEL for f in sorted((OUT.parent / folder / r).glob("*.pdf"))]
-    dls = ""
-    if pdfs:
-        dls = ('<p class="dls">下載 PDF：' + "　".join(
-            f'<a href="{folder}/{r}/{f.name}" download>{DECK_LABEL[r][0]}（{f.stat().st_size / 1048576:.1f} MB）</a>' for r, f in pdfs)
-            + '</p>')
-        # 2026-12-04 Robert：「手冊應該要標記出版日期，下載處也標註網站目前最新的版本日期」
-        # 出版日期、版次從 PDF 檔名讀（<比例>_<名稱>_<YYYYMMDD>_v<版>.pdf）；網站版本＝歷史版本清單最新一筆
-        m = re.search(r"_(\d{8})_v(\d+)\.pdf$", pdfs[0][1].name)
-        site = site_version()
-        if m:
-            pub = f"{m.group(1)[:4]}-{m.group(1)[4:6]}-{m.group(1)[6:]}"
-            line = f'第 {m.group(2)} 版 · 出版日期 {pub}'
-            if site:
-                later = sum(1 for v in site["all"] if v["date"] > pub)
-                line += (f'　網站目前版本 {site["date"]}（{html.escape(site["title"])}）'
-                         + (f'<br><span class="stale">手冊出版後網站又改版 {later} 次，畫面可能和手冊不完全一樣，以網站為準。</span>' if later else ""))
-            dls += f'<p class="dls muted">{line}</p>'
+    dls = deck_downloads(folder, name, {r: v[0] for r, v in DECK_LABEL.items()})
     return f'<div class="pick" role="group" aria-label="選擇版本">{picks}</div>\n  {dls}\n  {decks}'
 
 
@@ -2292,12 +2480,12 @@ def guide_page(w, built, nav_links):
     body = f"""<div class="doc wide">
 <section>
   <h1>使用教學</h1>
-  <p>雙宇和子琦帶你看懂這個網站：今天的天氣、指標、走勢圖、比較和回測頁怎麼看。</p>
-  {deck_pair("guide", "使用教學")}
+  <p>雙宇和子琦帶你看懂這個網站。前面六項每天都會用到，後面的有空再看。</p>
+  {flip_book("guide", "使用教學", GUIDE_ALTS)}
   <p class="muted">想知道這個小工具是怎麼一步步改出來的？看<a href="logbook.html">維修日誌</a>。</p>
 </section>
 </div>"""
-    page = doc_shell("使用教學 · market_weather", body, w, built, nav_links, GUIDE_CSS, GUIDE_JS)
+    page = doc_shell("使用教學 · market_weather", body, w, built, nav_links, BOOK_CSS, BOOK_JS)
     (OUT.parent / "guide.html").write_text(themed(page, "guide.html"), encoding="utf-8", newline="\n")
     return True
 

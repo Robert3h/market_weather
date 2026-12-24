@@ -2597,8 +2597,7 @@ def logbook_page(w, built, nav_links):
                     for k, n, name, short, _ in LBD.PRINCIPLES)
     quick = ""
     if has_deck:
-        counts = "、".join(f"{BOOK_NAMES[r]} {len(sets[r])} 頁" for r in ("4x5", "16x9") if sets.get(r))
-        quick = f'<p class="quick">字太多了嗎？<a href="#deck">看機長和座艙長的翻頁書（{counts}）↓</a></p>'
+        quick = f'<p class="quick">字太多了嗎？<a href="#deck">看機長和座艙長的翻頁書（{max(len(v) for v in sets.values())} 頁）↓</a></p>'
     sections = "".join(f"""
 <section aria-labelledby="{k}">
   <h2 id="{k}"><span class="log">初衷 {n}</span>{E(name)}</h2>
@@ -2614,8 +2613,8 @@ def logbook_page(w, built, nav_links):
     deck = (f"""
 <section aria-labelledby="deck">
   <h2 id="deck">翻頁書</h2>
-  <p class="sub">同一份維修日誌做成一本書：子琦廣播帶路，雙宇引用 Robert 改裝當天說的話。直式是精簡版，橫式每一次改裝都有一頁。</p>
-  {flip_book("logbook", "維修日誌", {"16x9": LBD.DECK_ALTS, "4x5": LBD.DECK_ALTS45})}
+  <p class="sub">雙宇和子琦挑出重點，帶你看改裝前、現在差在哪裡。每一次改裝的完整紀錄，在上面的卡片。</p>
+  {flip_book("logbook", "維修日誌", {"4x5": LBD.DECK_ALTS, "16x9": LBD.DECK_ALTS})}
 </section>""" if has_deck else "")
     first = min(c[2] for c in LBD.CARDS)
     body = f"""<div class="doc wide">

@@ -16,6 +16,8 @@ on:
     - cron: "47 22 * * 1-5"   # 台灣隔天 06:47：美股備用
     - cron: "47 23 * * 1-5"   # 台灣隔天 07:47：美股備用
     - cron: "47 0 * * 2-6"    # 台灣 08:47（週二～六）：美股備用
+    - cron: "23 3 * * 0,6"    # 台灣週六、日 11:23：補台股籌碼歷史（2026-12-24 加，週末沒有新行情，專心補舊資料）
+    - cron: "23 9 * * 0,6"    # 台灣週六、日 17:23：同上，第二次
   push:                        # 推上新程式或新的網站檔案（例如歷史版本）時，立刻重跑一次
     branches: [main]
     paths: ["scripts/**", ".github/workflows/**", "website/**"]
@@ -45,15 +47,16 @@ jobs:
           ref: main
 
       # 2026-12-08：台股籌碼往前補歷史一次要 20 多分鐘，每次都補會拖垮更新。
-      # 改成一天只在 16:47 那次補，其他時候只抓最新的（幾分鐘就好）。
+      # 改成平日只在 16:47 那次補、週末兩次都補（2026-12-24），其他時候只抓最新的（幾分鐘就好）。
       - name: 抓行情
         timeout-minutes: 30
         run: |
-          if [ "${{ github.event.schedule }}" = "47 8 * * 1-5" ]; then
-            python3 -I scripts/fetch_quotes.py --where "GitHub Actions"
-          else
-            python3 -I scripts/fetch_quotes.py --where "GitHub Actions" --no-backfill
-          fi
+          case "${{ github.event.schedule }}" in
+            "47 8 * * 1-5"|"23 3 * * 0,6"|"23 9 * * 0,6")
+              python3 -I scripts/fetch_quotes.py --where "GitHub Actions" ;;
+            *)
+              python3 -I scripts/fetch_quotes.py --where "GitHub Actions" --no-backfill ;;
+          esac
 
       - name: 重建網站
         run: python3 -I scripts/build_site.py

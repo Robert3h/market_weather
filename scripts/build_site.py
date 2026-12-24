@@ -52,6 +52,7 @@ ROWS = [
     ("taiex", "加權指數", "TAIEX", "台股", "price"),
     ("otc", "櫃買指數", "TPEx · 上櫃股票", "台股", "price"),   # 2026-11-24 加（櫃買中心）
     ("txn", "台指期夜盤", "TX 近月 · 前一晚 15:00～05:00 · 漲跌和前一天結算比", "台股", "price"),   # 2026-11-27 加（期交所）
+    ("0050", "元大台灣 50", "0050 · 台灣市值前 50 大公司的 ETF", "台股", "price"),   # 2026-12-24 加（Robert）
     ("2330", "台積電", "2330", "台股", "price"),
     ("spx", "標普 500", "S&P 500", "美股", "price"),
     ("dji", "道瓊工業", "DJIA", "美股", "price"),                 # 2026-11-24 加
@@ -67,6 +68,7 @@ ROWS = [
     ("vix", "VIX 恐慌指數", "20 以下算平靜", "風向", "point"),
     # 2026-12-01 加（Robert：看市場情緒）：VIX ÷ VIX3M。平常短期比長期低（< 1）；> 1＝眼前的恐慌高過 3 個月後，通常只在急跌時出現
     ("vixts", "VIX 期限結構", "VIX ÷ VIX3M · 大於 1＝短期恐慌高過長期", "風向", "point"),
+    ("hyg", "高收益債 ETF", "HYG · 財務較弱公司的債券 · 價格不含配息", "風向", "price"),   # 2026-12-24 加（Robert）：看信用風險
     ("us10y", "美債 10 年殖利率", "US10Y · 漲跌用 bp（1 bp＝0.01 個百分點）", "風向", "bp"),   # 2026-12-01：利率漲跌改用 bp（業界慣例）
     ("us_spread", "美債 10−2 年利差", "10 年減 2 年殖利率 · 美國財政部 · 小於 0＝倒掛 · 漲跌用 bp", "風向", "bp"),   # 2026-12-06 加
     ("tw10y", "台債 10 年殖利率", "指標公債 · 櫃買中心 · 沒成交的日子官方沿用前一筆 · 漲跌用 bp", "風向", "bp"),   # 2026-11-24 加
@@ -85,13 +87,13 @@ ROWS = [
     ("gold", "黃金", "紐約期貨 · 美元／盎司", "其他資產", "price"),   # 2026-11-22 加：只看走勢，和其他資產比較
     ("btc", "比特幣", "BTC · 美元 · 週末也交易", "其他資產", "price"),
 ]
-SOURCES_TEXT = "證交所（台股、上市成交金額、融資餘額、三大法人買賣超）、櫃買中心（櫃買指數、上櫃成交金額、上櫃融資餘額、台債 10 年）、期交所（台指期夜盤、選擇權 P/C 比、外資台指期未平倉）、Yahoo Finance（美股、VIX、美債、匯率、黃金、比特幣）、美國財政部（美債 10 年減 2 年利差）、國發會（景氣燈號，政府資料開放平台）"
+SOURCES_TEXT = "證交所（台股、上市成交金額、融資餘額、三大法人買賣超）、櫃買中心（櫃買指數、上櫃成交金額、上櫃融資餘額、台債 10 年）、期交所（台指期夜盤、選擇權 P/C 比、外資台指期未平倉）、Yahoo Finance（美股、VIX、高收益債、美債、匯率、黃金、比特幣）、Robert Shiller（標普 500 盈餘）、美國財政部（美債 10 年減 2 年利差）、國發會（景氣燈號，政府資料開放平台）"
 
 # 指標旁的小國旗（2026-12-01 Robert：「標記一下是屬於台股還是美股」）：圖和右上角漲跌顏色切換的國旗同一組
 FLAG_SVG = {"tw": ("台灣", '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#e8112d"/><rect width="15" height="10" fill="#0a2a8c"/><polygon points="7.50,1.40 8.06,2.92 9.30,1.88 9.02,3.48 10.62,3.20 9.58,4.44 11.10,5.00 9.58,5.56 10.62,6.80 9.02,6.52 9.30,8.12 8.06,7.08 7.50,8.60 6.94,7.08 5.70,8.12 5.98,6.52 4.38,6.80 5.42,5.56 3.90,5.00 5.42,4.44 4.38,3.20 5.98,3.48 5.70,1.88 6.94,2.92" fill="#fff"/><circle cx="7.5" cy="5" r="2.05" fill="#0a2a8c"/><circle cx="7.5" cy="5" r="1.75" fill="#fff"/></svg>'),
             "us": ("美國", '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="0.000" width="30" height="1.538" fill="#b31942"/><rect y="3.077" width="30" height="1.538" fill="#b31942"/><rect y="6.154" width="30" height="1.538" fill="#b31942"/><rect y="9.231" width="30" height="1.538" fill="#b31942"/><rect y="12.308" width="30" height="1.538" fill="#b31942"/><rect y="15.385" width="30" height="1.538" fill="#b31942"/><rect y="18.462" width="30" height="1.538" fill="#b31942"/><rect width="12" height="10.769" fill="#0a3161"/><circle cx="1.4" cy="1.30" r=".45" fill="#fff"/><circle cx="3.8" cy="1.30" r=".45" fill="#fff"/><circle cx="6.2" cy="1.30" r=".45" fill="#fff"/><circle cx="8.6" cy="1.30" r=".45" fill="#fff"/><circle cx="11.0" cy="1.30" r=".45" fill="#fff"/><circle cx="2.6" cy="3.05" r=".45" fill="#fff"/><circle cx="5.0" cy="3.05" r=".45" fill="#fff"/><circle cx="7.4" cy="3.05" r=".45" fill="#fff"/><circle cx="9.8" cy="3.05" r=".45" fill="#fff"/><circle cx="1.4" cy="4.80" r=".45" fill="#fff"/><circle cx="3.8" cy="4.80" r=".45" fill="#fff"/><circle cx="6.2" cy="4.80" r=".45" fill="#fff"/><circle cx="8.6" cy="4.80" r=".45" fill="#fff"/><circle cx="11.0" cy="4.80" r=".45" fill="#fff"/><circle cx="2.6" cy="6.55" r=".45" fill="#fff"/><circle cx="5.0" cy="6.55" r=".45" fill="#fff"/><circle cx="7.4" cy="6.55" r=".45" fill="#fff"/><circle cx="9.8" cy="6.55" r=".45" fill="#fff"/><circle cx="1.4" cy="8.30" r=".45" fill="#fff"/><circle cx="3.8" cy="8.30" r=".45" fill="#fff"/><circle cx="6.2" cy="8.30" r=".45" fill="#fff"/><circle cx="8.6" cy="8.30" r=".45" fill="#fff"/><circle cx="11.0" cy="8.30" r=".45" fill="#fff"/><circle cx="2.6" cy="10.05" r=".45" fill="#fff"/><circle cx="5.0" cy="10.05" r=".45" fill="#fff"/><circle cx="7.4" cy="10.05" r=".45" fill="#fff"/><circle cx="9.8" cy="10.05" r=".45" fill="#fff"/></svg>')}
-COUNTRY = {**dict.fromkeys(["taiex", "otc", "txn", "2330", "tw10y", "ndc", "turnover_all", "pcr", "margin_all", "inst", "txf_foreign"], "tw"),
-           **dict.fromkeys(["spx", "dji", "ixic", "qqq", "sox", "smh", "nvda", "tsm", "tsla", "spcx", "brkb", "vix", "vixts", "us10y", "us_spread"], "us"),
+COUNTRY = {**dict.fromkeys(["taiex", "otc", "txn", "0050", "2330", "tw10y", "ndc", "turnover_all", "pcr", "margin_all", "inst", "txf_foreign"], "tw"),
+           **dict.fromkeys(["spx", "dji", "ixic", "qqq", "sox", "smh", "nvda", "tsm", "tsla", "spcx", "brkb", "hyg", "vix", "vixts", "us10y", "us_spread"], "us"),
            "usdtwd": "us tw"}   # 黃金、比特幣是全球市場，不放
 
 
@@ -459,7 +461,8 @@ CMP_COLORS = ["#ecebe6", "#7fa7d9", "#e0a95a", "#5fc4b8", "#d58fb5"]   # 依勾�
 def compare_block(has_ndc):
     """「比較」：勾選最多 5 個指標放在一起看。上下排＝各自刻度、同一條時間軸；疊在一起＝同一起點的漲跌 %。
     has_ndc：有國發會景氣燈號資料時，多一個「景氣燈號」可以勾（每月資料，畫成階梯線）。"""
-    items = [(code, name) for code, name, *_ in ROWS] + ([("ndc", "景氣燈號（每月）")] if has_ndc else [])
+    # 買賣超（flow）沒有比較圖用的資料，放了按鈕勾下去整張圖會載入失敗（2026-12-24 修）
+    items = [(code, name) for code, name, _, _, kind in ROWS if kind != "flow"] + ([("ndc", "景氣燈號（每月）")] if has_ndc else [])
     chips = "".join(f'<button type="button" data-c="{code}" aria-pressed="false">{name}{flags(code)}</button>'
                     for code, name in items)
     buttons = "".join(
@@ -726,7 +729,7 @@ def load_events():
 
 def source_down(code):
     """fetch_log 裡這個代號最近一次是 FAIL → (資料最後一天, 從哪天開始連續失敗)；正常回 None。
-    2026-11-27 Robert：抓不到資料時，頁面或線圖要看得出來（標普本益比 multpl.com 連不上）。"""
+    2026-11-27 Robert：抓不到資料時，頁面或線圖要看得出來（當時標普本益比的來源連不上）。"""
     f = DATA_DIR / "fetch_log.csv"
     if not f.exists():
         return None
@@ -753,6 +756,9 @@ EXPLAIN = {
     "vixts": ("VIX 除以 VIX3M，這個數字在看什麼？",
               "VIX 是大家對「接下來一個月」的緊張程度，VIX3M 是「接下來三個月」。平常大家比較擔心遠的、不擔心近的，所以比值小於 1。"
               "一旦超過 1，就是大家突然對「眼前」很緊張，通常發生在急跌的時候。"),
+    "hyg": ("債券 ETF 為什麼放在「風向」？",
+            "HYG 裝的是一籃子「財務比較弱」的公司發的債券，利息比較高，倒帳的風險也比較高。大家擔心這些公司還不出錢時，會先賣掉這種債券，價格就會往下。"
+            "所以它常被當成市場「擔不擔心企業倒帳」的溫度計。不過利率上升也會讓它跌，要和美債殖利率一起看；另外它每個月配息，這裡的價格沒有把配息算進去。"),
     "txf_foreign": ("外資淨空單 10 萬口，是在看空台股嗎？",
                     "不一定。外資手上本來就有很多台股，常常用期貨空單來「買保險」，萬一下跌，期貨賺的可以補現股賠的。"
                     "所以單看數字大小意義不大，比較常看的是它突然大增還是大減，再搭配外資買賣超一起看。"),
@@ -779,6 +785,13 @@ EXPLAIN = {
              "沒有算錯。本益比是股價除以近四季每股盈餘，特斯拉這幾年獲利比較少，分母很小，本益比就會很大；虧損的那幾年沒有本益比，圖上是空的。"
              "市場給特斯拉的價錢，很多是在算未來的期望，不是現在的獲利，所以它的倍數帶會比其他公司高很多。"),
 }
+
+
+# 警語（2026-12-24 Robert：挑選放上來的指標或標的不代表投資建議；比特幣這類極高波動的，只是觀察情緒變化，並非推介與支持）
+NOTICE = ('<section class="notice" aria-label="重要聲明"><b>放上來，不等於推薦</b>'
+          '<p>這裡挑選的指標和標的，只用來觀察市場，不構成任何投資建議，也不是任何形式的推介或背書。'
+          '像比特幣這類波動極大的標的，放進來只是想看市場情緒轉變時它會怎麼反應，不代表支持或看好。</p></section>')
+WATCH_ONLY = {"btc": '<p class="warn">波動極大，放在這裡只為了觀察市場情緒變化，不是推介，也不代表支持。</p>'}
 
 
 def explain_html(code):
@@ -848,20 +861,20 @@ def chart_block(code, kind):
     avg_attr = f' data-avg="{AVG_MODE[code]}"' if code in AVG_MODE else ""
     if pe_code:
         src_attr += f' data-pesrc="{SRC_OF.get(pe_code, "")}"'
-    mk = "台股" if code in ("taiex", "otc", "txn", "2330", "usdtwd", "tw10y") else "美股"   # 事件的「市場」：台股事件只標在台股、台幣
+    mk = "台股" if code in ("taiex", "otc", "txn", "0050", "2330", "usdtwd", "tw10y") else "美股"   # 事件的「市場」：台股事件只標在台股、台幣
     return f"""<div class="chart" data-code="{code}" data-kind="{kind}" data-dg="{DIGITS.get(code, 2)}" data-mk="{mk}"{suf}{pe_attr}{src_attr}{avg_attr}>
   {modes}<div class="ranges" role="group" aria-label="選擇期間">{buttons}</div>
   <p class="readout" aria-live="polite">載入中…</p>
   <div class="plot"></div>
   <p class="evline" aria-live="polite"></p>{legend}
   {XP_MENU}
-  {explain_html(code)}
+  {explain_html(code)}{WATCH_ONLY.get(code, "")}
 </div>"""
 
 
 # 存圖時圖片底下寫的資料來源（和 SOURCES_TEXT 一致；沒列的是 Yahoo Finance）
-SRC_OF = {"txf_foreign": "期交所", "us_spread": "美國財政部", "inst": "證交所", "turnover_all": "證交所、櫃買中心", "margin_all": "證交所、櫃買中心", "pcr": "期交所", "taiex": "證交所", "2330": "證交所", "otc": "櫃買中心", "tw10y": "櫃買中心", "txn": "期交所",
-          "2330_pe": "證交所", "spx_pe": "multpl.com", "tsm_pe": "證交所、Yahoo Finance", "nvda_pe": "美國證管會 SEC、Yahoo Finance", "tsla_pe": "美國證管會 SEC、Yahoo Finance"}
+SRC_OF = {"txf_foreign": "期交所", "us_spread": "美國財政部", "inst": "證交所", "turnover_all": "證交所、櫃買中心", "margin_all": "證交所、櫃買中心", "pcr": "期交所", "taiex": "證交所", "0050": "證交所", "2330": "證交所", "otc": "櫃買中心", "tw10y": "櫃買中心", "txn": "期交所",
+          "2330_pe": "證交所", "spx_pe": "Robert Shiller（shillerdata.com）", "tsm_pe": "證交所、Yahoo Finance", "nvda_pe": "美國證管會 SEC、Yahoo Finance", "tsla_pe": "美國證管會 SEC、Yahoo Finance"}
 # 存圖（2026-11-27 Robert）：每張走勢圖右下角一顆淡色小按鈕，照現在的深淺色、漲跌顏色輸出；圖片底下自動加資料日期和來源
 # 2026-12-04 Robert：「直接快速分享給其他應用程式或 LINE」→ 最前面加「分享」：叫出手機（iPhone、Android 各自）的分享選單，
 # 圖片＋連到這一張圖的網址；不支援的瀏覽器改成複製連結
@@ -878,7 +891,7 @@ XP_MENU = ('<details class="xp"><summary title="分享、複製圖片、下載 P
 MA_LINES = [(60, "#e0a95a", "季線 60 日"), (240, "#7fa7d9", "年線 240 日")]   # 移動平均線：天數、顏色、名稱（只是參考座標）
 PE_FOR = {"2330": "2330_pe", "spx": "spx_pe", "tsm": "tsm_pe", "nvda": "nvda_pe", "tsla": "tsla_pe"}   # 哪個指標有本益比：指標代號 → 本益比資料代號（data/<代號>.csv）
 PE_NOTE = {"2330_pe": "證交所本益比，每天",
-           "spx_pe": "multpl.com，每月、過去 12 個月盈餘；最近幾個月是用預估盈餘算的估計值，之後會修正",
+           "spx_pe": "耶魯大學 Shiller 教授整理，每月、過去 12 個月盈餘；盈餘還沒公布的月份先用最近一次的盈餘估計，之後會修正",
            "tsm_pe": "證交所台積電本益比換算：每股盈餘 × 5（1 股 ADR＝5 股）÷ 美元兌台幣",
            "nvda_pe": "美國證管會財報，近四季稀釋每股盈餘；財報公布後才換新",
            "tsla_pe": "美國證管會財報，近四季稀釋每股盈餘；財報公布後才換新；虧損的年份沒有本益比"}
@@ -2972,7 +2985,9 @@ main{{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:22px}}
 .hero .word{{font-size:76px;font-weight:700;line-height:1}}
 .why{{margin:0;font-size:16px;line-height:1.6;color:#c9c7c0}}
 .dates{{margin:4px 0 0;font-size:13px;color:#8f8d87}}
-.disclaim{{margin:0 0 10px;font-size:12px;color:#8f8d87}}
+.disclaim{{margin:0 0 10px;font-size:14px;color:#c9c7c0}}.disclaim b{{color:#e0a95a}}
+.notice{{border:1px solid #e0a95a;border-radius:8px;padding:12px 16px;font-size:14px;line-height:1.75;color:#c9c7c0}}
+.notice b{{display:block;font-size:16px;color:#e0a95a}}.notice p{{margin:4px 0 0}}
 .night{{margin:8px 0 0;font-size:14px;color:#c9c7c0}}.night span{{color:#8f8d87;font-size:12px}}
 .block{{border-top:1px solid #262930;padding-top:14px;display:flex;flex-direction:column;gap:6px}}
 .block p{{margin:0;font-size:15px;line-height:1.6}}
@@ -3138,7 +3153,7 @@ tr.inside td{{white-space:normal;font-size:12px;line-height:1.6;color:#8f8d87;pa
   </div>
 </header>
 <div class="wrap">
-  <p class="disclaim">觀察市場用的小工具，只整理公開數字，不是投資建議。</p>
+  <p class="disclaim">觀察市場用的小工具，只整理公開數字，<b>不是投資建議</b>。</p>
   {missing_html}
   <div class="cols">
     <aside id="today">
@@ -3158,6 +3173,7 @@ tr.inside td{{white-space:normal;font-size:12px;line-height:1.6;color:#8f8d87;pa
       </section>
     </aside>
     <main>
+      {NOTICE}
       {"".join(groups_html)}
     </main>
   </div>

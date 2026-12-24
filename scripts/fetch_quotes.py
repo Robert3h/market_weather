@@ -41,12 +41,16 @@ TWSE_PAUSE = 3     # 證交所請求太快會被暫時封鎖，每次間隔 3 �
 FULL_THRESHOLD = 1000   # CSV 少於這麼多天，就自動抓全部歷史
 
 # 台股指標的歷史補資料來源（Yahoo 代號）
-BACKFILL = {"taiex": "^TWII", "2330": "2330.TW"}
+BACKFILL = {"taiex": "^TWII", "2330": "2330.TW", "0050": "0050.TW"}
+# 0050（2026-12-24 和證交所比對）：Yahoo 2014 年以前的價格沒有照 2025 年 6 月的 1 拆 4 調整 → 除以 4；
+# 2009 年的價格常常一天跳 10% 以上（當時漲跌幅限制 7%），不可信 → 從 2010 年開始（證交所網站也只查得到 2010 年起）
+SPLIT_FIX = {"0050": ("2010-01-01", "2014-01-01", 4)}   # 代號 → (從哪天開始收, 這天以前要除, 除以多少)
 
 # 2026-12-24 逐日和證交所比對後的更正（每次存檔都套用，GitHub 上的舊資料也會跟著修好）
 # 假交易日：颱風休市，證交所沒有這一天，Yahoo 卻重複前一天的收盤價
 GHOST_DAYS = {"taiex": ("2001-09-18", "2014-07-23", "2016-07-08"),
-              "2330": ("2001-09-18", "2014-07-23", "2016-07-08")}
+              "2330": ("2001-09-18", "2014-07-23", "2016-07-08"),
+              "0050": ("2025-06-11", "2025-06-12", "2025-06-13", "2025-06-16", "2025-06-17")}   # 分割前暫停交易
 # 漏掉的交易日：Yahoo 沒給，用證交所 STOCK_DAY 的收盤價補
 MISSING_DAYS = {"2330": {"2025-08-01": ("1140.0", "TWSE STOCK_DAY")}}
 
@@ -54,6 +58,7 @@ MISSING_DAYS = {"2330": {"2025-08-01": ("1140.0", "TWSE STOCK_DAY")}}
 INDICATORS = {
     "taiex":  ("台股加權指數", "twse_index", None),
     "2330":   ("台積電 2330", "twse_stock", "2330"),
+    "0050":   ("元大台灣50 ETF 0050", "twse_stock", "0050"),   # 2026-12-24 加（Robert）
     "tsm":    ("台積電 ADR (TSM)", "yahoo", "TSM"),
     "otc":    ("櫃買指數", "tpex_index", None),            # 2026-11-24 加
     "spx":    ("標普 500", "yahoo", "^GSPC"),
@@ -71,6 +76,7 @@ INDICATORS = {
     "us10y":  ("美國 10 年期公債殖利率", "yahoo", "^TNX"),
     "tw10y":  ("台灣 10 年期公債殖利率", "tpex_bond10y", None),   # 2026-11-24 加
     "usdtwd": ("美元兌台幣", "yahoo", "TWD=X"),
+    "hyg":    ("高收益公司債 ETF HYG", "yahoo", "HYG"),    # 2026-12-24 加：信用風險的替代指標（2007-04 起）
     "gold":   ("黃金（紐約期貨，美元／盎司）", "yahoo", "GC=F"),   # 2026-11-22 加：只看走勢，和其他資產比較
     "btc":    ("比特幣（美元）", "yahoo", "BTC-USD"),           # 週末也有交易
 }
@@ -635,6 +641,20 @@ def fetch_yahoo(symbol, full=False):
     return rows, f"Yahoo {symbol}"
 
 
+def fetch_yahoo_tw(code, full=False):
+    """台股的 Yahoo 資料（補早期歷史、證交所連不上時的備案）：修正分割、去掉 Yahoo 混進來的休市日。
+    休市日用加權指數（證交所）有沒有那一天判斷；比加權指數最新一天還新的日子照收。"""
+    rows, source = fetch_yahoo(BACKFILL[code], full=full)
+    if code in SPLIT_FIX:
+        start, before, k = SPLIT_FIX[code]
+        rows = {d: round(c / k, 4) if d < before else c for d, c in rows.items() if d >= start}
+    if code != "taiex":
+        days = {d for d, _ in read_series("taiex")}
+        if days:
+            rows = {d: c for d, c in rows.items() if d in days or d > max(days) or d < min(days)}
+    return rows, source
+
+
 SOURCES = {"twse_index": fetch_twse_index, "twse_stock": fetch_twse_stock, "yahoo": fetch_yahoo,
            "tpex_index": fetch_tpex_index, "tpex_bond10y": fetch_tpex_bond10y}
 TPEX_FULL = {"tpex_index": TPEX_INDEX_START, "tpex_bond10y": TPEX_BOND_START}   # 櫃買中心：全部歷史從這個月開始
@@ -686,24 +706,72 @@ def save_ndc(rows):
         w.writerows(rows)
 
 
-# 標普 500 本益比（multpl.com，第三方，每月一筆、1871 年起）。用過去 12 個月盈餘算；
-# 最近幾個月的盈餘還沒公布完，是用預估盈餘算的「估計值」（表上標 †），之後會被修正，所以每次整份覆蓋。
-MULTPL_URL = "https://www.multpl.com/s-p-500-pe-ratio/table/by-month"
+# 標普 500 本益比（2026-12-24 Robert：改自動抓；multpl.com 從 11/24 起連不上，它的盈餘本來就來自 Shiller 教授的資料）
+# Shiller（耶魯大學）的 ie_data.xls：1871 年起每月股價平均、過去 12 個月盈餘。檔案網址帶版本號，每次從官網首頁找；
+# 版本沒變就不重新下載（檔案 1.6 MB），用上次存的 data/spx_shiller.csv。
+SHILLER_HOME = "https://shillerdata.com/"
+SHILLER_CSV = "spx_shiller.csv"   # date,price,eps,ver
+SHILLER_STALE_DAYS = 240          # 最新一筆盈餘超過這麼多天沒更新，就不再往後估（寧可顯示停在哪天）
 
 
-def fetch_multpl():
-    """回傳 [(日期, 本益比, 是否估計)]，日期舊到新。最新一列是當月到目前為止（例如 11/20）。"""
-    page = get(MULTPL_URL).decode("utf-8")
+def read_shiller():
+    """上次存的 Shiller 資料 → ([(月份第一天, 股價, 盈餘)], 版本)"""
+    path = DATA_DIR / SHILLER_CSV
+    if not path.exists():
+        return [], ""
+    with path.open(encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    return [(r["date"], float(r["price"]), float(r["eps"])) for r in rows], rows[-1]["ver"] if rows else ""
+
+
+def fetch_shiller():
+    """官網有新版就下載、存檔；回傳同 read_shiller() 的資料。只收有盈餘的月份。"""
+    page = get(SHILLER_HOME).decode("utf-8", "replace")
+    m = re.search(r"//img1\.wsimg\.com/[\w./%-]+/ie_data\.xls(?:\?ver=(\d+))?", page)
+    if not m:
+        raise ValueError("shillerdata.com 首頁找不到 ie_data.xls，網頁可能改了")
+    rows, ver = read_shiller()
+    new_ver = m.group(1) or ""
+    if rows and new_ver and new_ver == ver:
+        return rows
+    sys.path.insert(0, str(Path(__file__).resolve().parent))   # python -I 不會把程式所在資料夾放進搜尋路徑
+    from xls_reader import read_sheets
     out = []
-    for d, cell in re.findall(r"<tr[^>]*>\s*<td>([^<]+)</td>\s*<td>(.*?)</td>", page, re.S):
-        v = re.search(r"\d+(?:\.\d+)?\s*$", re.sub(r"<[^>]+>", " ", cell).strip())
-        if not v:
+    for sh in read_sheets(get("https:" + m.group(0), timeout=90)):
+        if [sh.get((7, c)) for c in range(4)] != ["Date", "P", "D", "E"]:
             continue
-        date = dt.datetime.strptime(d.strip(), "%b %d, %Y").date().isoformat()
-        out.append((date, float(v.group()), "Estimate" in cell))
-    if len(out) < 1000:
-        raise ValueError(f"multpl 表格只有 {len(out)} 列，格式可能改了")
-    return sorted(out)
+        for r in range(8, max(k[0] for k in sh) + 1):
+            d, p, e = sh.get((r, 0)), sh.get((r, 1)), sh.get((r, 3))
+            if all(isinstance(x, (int, float)) for x in (d, p, e)) and p > 0 and e > 0:
+                out.append((f"{int(d):04d}-{round((d - int(d)) * 100):02d}-01", p, e))   # 2026.1＝10 月
+    if len(out) < 1800 or [r[0] for r in out] != sorted({r[0] for r in out}):
+        raise ValueError(f"Shiller 表格只讀到 {len(out)} 個月，格式可能改了")
+    with (DATA_DIR / SHILLER_CSV).open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["date", "price", "eps", "ver"])
+        for d, p, e in out:
+            w.writerow([d, f"{p:.2f}", f"{e:.4f}", new_ver])
+    return out
+
+
+def build_spx_pe(rows):
+    """本益比＝當月平均股價 ÷ 過去 12 個月盈餘。盈餘還沒公布的月份，先用最近一次的盈餘除我們自己抓的標普 500 收盤
+    （過去的月份用月平均、這個月用最新收盤），來源標「估計」。回傳 [(日期, 本益比, 是否估計)]。"""
+    out = [(d, p / e, False) for d, p, e in rows]
+    last_d, _, eps = rows[-1]
+    spx = read_series("spx")
+    if (dt.date.fromisoformat(spx[-1][0]) - dt.date.fromisoformat(last_d)).days > SHILLER_STALE_DAYS:
+        return out
+    months = {}
+    for d, c in spx:
+        if d[:7] > last_d[:7]:
+            months.setdefault(d[:7], []).append((d, c))
+    for ym in sorted(months):
+        if ym == spx[-1][0][:7]:
+            out.append((spx[-1][0], spx[-1][1] / eps, True))
+        else:
+            out.append((f"{ym}-01", sum(c for _, c in months[ym]) / len(months[ym]) / eps, True))
+    return out
 
 
 def read_series(code):
@@ -819,12 +887,12 @@ def build_tsm_pe():
     return rows
 
 
-def save_multpl(rows):
+def save_spx_pe(rows):
     with (DATA_DIR / "spx_pe.csv").open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")   # 統一 LF，和其他 CSV 一樣
         w.writerow(["date", "close", "source"])
         for d, v, est in rows:
-            w.writerow([d, f"{v:.2f}", "multpl 估計" if est else "multpl"])
+            w.writerow([d, f"{v:.2f}", "Shiller 估計" if est else "Shiller"])
 
 
 # ---------- 政策事件：聯準會升降息（2026-11-23，點子清單第四節第 6 點的做法 ①） ----------
@@ -1056,7 +1124,7 @@ def main():
         full = args.full or count_rows(code) < FULL_THRESHOLD
         try:
             if full and code in BACKFILL:   # 台股：先用 Yahoo 補早期歷史，下面證交所再覆蓋近期
-                hist, hsrc = fetch_yahoo(BACKFILL[code], full=True)
+                hist, hsrc = fetch_yahoo_tw(code, full=True)
                 save_csv(code, hist, hsrc)
                 print(f"     {name:<18} 歷史補到 {min(hist)}（{hsrc}）")
             if kind == "yahoo":
@@ -1077,7 +1145,7 @@ def main():
                 except Exception as e:   # 證交所被擋（例如 GitHub 的美國機器）→ 改用 Yahoo 備案
                     print(f"     {name:<18} 證交所失敗（{e!r}"[:120] + "），改用 Yahoo 備案")
                     log(args.where, code, kind, "FAIL", "", 0, repr(e)[:200])
-                    rows, source = fetch_yahoo(BACKFILL[code])
+                    rows, source = fetch_yahoo_tw(code)
             if not rows:
                 raise ValueError("回傳沒有資料")
             total = save_csv(code, rows, source)
@@ -1144,16 +1212,23 @@ def main():
             log(args.where, code, source, "FAIL", "", 0, repr(e)[:200])
             print(f"FAIL {name:<18} {e!r}"[:200])
 
-    if not args.only or "spx_pe" in args.only:   # 標普 500 本益比（multpl.com，每月）
+    if not args.only or "spx_pe" in args.only:   # 標普 500 本益比（Shiller 每月盈餘）
         try:
-            rows = fetch_multpl()
-            save_multpl(rows)
-            est = sum(1 for r in rows if r[2])
-            log(args.where, "spx_pe", "multpl.com", "OK", rows[-1][0], len(rows), f"最近 {est} 筆是估計值")
-            print(f"OK   {'標普 500 本益比':<18} 最新 {rows[-1][0]}  {rows[-1][1]}（{'估計' if rows[-1][2] else '實際'}）  （共 {len(rows)} 個月，最近 {est} 筆估計）")
+            note = ""
+            try:
+                base = fetch_shiller()
+            except Exception as e:   # 官網暫時連不上：盈餘一個月才更新一次，先用上次存的
+                base, _ = read_shiller()
+                if not base:
+                    raise
+                note = f"；官網這次沒抓到，用上次存的盈餘：{e!r}"[:160]
+            rows = build_spx_pe(base)
+            save_spx_pe(rows)
+            log(args.where, "spx_pe", "shillerdata.com", "OK", rows[-1][0], len(rows), f"盈餘到 {base[-1][0][:7]}{note}")
+            print(f"OK   {'標普 500 本益比':<18} 最新 {rows[-1][0]}  {rows[-1][1]:.2f}  （共 {len(rows)} 個月，盈餘到 {base[-1][0][:7]}{note}）")
             ok += 1
         except Exception as e:
-            log(args.where, "spx_pe", "multpl.com", "FAIL", "", 0, repr(e)[:200])
+            log(args.where, "spx_pe", "shillerdata.com", "FAIL", "", 0, repr(e)[:200])
             print(f"FAIL {'標普 500 本益比':<18} {e!r}"[:200])
 
     if not args.only or "events_fed" in args.only:   # 政策事件：聯準會升降息

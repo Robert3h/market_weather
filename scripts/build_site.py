@@ -12,6 +12,7 @@ import datetime as dt
 import html
 import json
 import sys
+import unicodedata
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -458,28 +459,62 @@ CMP_DEFAULT = ["taiex", "2330", "spx"]   # 「比較」第一次打開時預設�
 CMP_COLORS = ["#ecebe6", "#7fa7d9", "#e0a95a", "#5fc4b8", "#d58fb5"]   # 依勾選順序配色（避開紅綠，紅綠留給漲跌）
 
 
+# 比較的挑選方式（2026-12-24 Robert：「開始有點多東西了，讓選擇和搜尋更容易」→ 已選的放上面、常用組合、搜尋＋分組）
+CMP_PRESETS = [("台美大盤", ["taiex", "spx", "ixic"]), ("台積電和 ADR", ["2330", "tsm"]),
+               ("半導體", ["sox", "smh", "nvda", "2330"]), ("股市和避險", ["spx", "gold", "us10y", "vix"])]
+CMP_TABS = {"台股": "台股", "美股": "美股", "風向": "風向", "台股籌碼": "籌碼", "其他資產": "其他"}
+# 搜尋時除了名稱、副標、代號，也認得這些說法
+CMP_ALIAS = {"taiex": "大盤 台灣 twii", "otc": "上櫃", "txn": "期貨 台指期", "0050": "台灣50 etf 元大", "2330": "tsmc 護國神山", "spx": "sp500 s&p 美國大盤",
+             "ixic": "nasdaq 那指", "qqq": "nasdaq100 etf", "sox": "費半", "smh": "etf", "nvda": "nvidia 黃仁勳", "tsm": "tsmc", "tsla": "tesla 馬斯克",
+             "spcx": "太空 馬斯克", "brkb": "brk/b berkshire hathaway 波克夏海瑟威 巴菲特 buffett", "vix": "波動率", "vixts": "vix3m", "hyg": "信用 債券 垃圾債",
+             "us10y": "美國 公債 利率", "us_spread": "倒掛 利率", "tw10y": "台灣 公債 利率", "usdtwd": "匯率 美金 台幣 usd", "turnover_all": "成交量 交易量",
+             "margin_all": "散戶 槓桿", "pcr": "put call", "txf_foreign": "空單", "gold": "gold 金價 避險", "btc": "bitcoin 加密貨幣", "ndc": "國發會 紅燈 藍燈"}
+
+
+def search_key(*parts):
+    """搜尋用的字串：全形轉半形、小寫、臺→台，去掉空白和標點（JS 的 norm() 同一套規則，BRK/B、brk.b、BRKB 都找得到）。"""
+    x = unicodedata.normalize("NFKC", " ".join(parts)).lower().replace("臺", "台")
+    return "".join(ch for ch in x if ch.isalnum() or ch == " ")
+
+
 def compare_block(has_ndc):
-    """「比較」：勾選最多 5 個指標放在一起看。上下排＝各自刻度、同一條時間軸；疊在一起＝同一起點的漲跌 %。
-    has_ndc：有國發會景氣燈號資料時，多一個「景氣燈號」可以勾（每月資料，畫成階梯線）。"""
+    """「比較」：挑最多 5 個指標放在一起看。上下排＝各自刻度、同一條時間軸；疊在一起＝同一起點的漲跌 %。
+    has_ndc：有國發會景氣燈號資料時，多一個「景氣燈號」可以選（每月資料，畫成階梯線）。"""
     # 買賣超（flow）沒有比較圖用的資料，放了按鈕勾下去整張圖會載入失敗（2026-12-24 修）
-    items = [(code, name) for code, name, _, _, kind in ROWS if kind != "flow"] + ([("ndc", "景氣燈號（每月）")] if has_ndc else [])
-    chips = "".join(f'<button type="button" data-c="{code}" aria-pressed="false">{name}{flags(code)}</button>'
-                    for code, name in items)
+    items = [(code, name, sub, group) for code, name, sub, group, kind in ROWS if kind != "flow"]
+    if has_ndc:
+        items.append(("ndc", "景氣燈號", "國發會 · 每月", "風向"))
+    opts = "".join(
+        f'<button type="button" class="opt" data-c="{code}" data-g="{group}" aria-pressed="false" '
+        f'data-k="{html.escape(search_key(name, sub.split(" · ")[0], code, group, CMP_ALIAS.get(code, "")))}">'
+        f'<span class="on">{name}{flags(code)}</span><small>{html.escape(sub.split(" · ")[0])}</small></button>'
+        for code, name, sub, group in items)
+    tabs = "".join(f'<button type="button" data-g="{g}" aria-pressed="{str(i == 0).lower()}">{label}</button>'
+                   for i, (g, label) in enumerate(CMP_TABS.items()))
+    presets = "".join(f'<button type="button" data-set="{",".join(codes)}" aria-pressed="false">{name}</button>' for name, codes in CMP_PRESETS)
     buttons = "".join(
         f'<button type="button" data-r="{r}" aria-pressed="{str(r == "1Y").lower()}">{label}</button>'
         for r, label in RANGES)
-    # 勾選按鈕直接露在外面（2026-11-22 改：原本收在「把指標放在一起看」裡面，太不明顯）。
-    # 按任一個勾選按鈕或「看比較圖」才展開圖，一進網頁不會多一大張圖。
+    # 挑了指標、按常用組合或「看比較圖」才展開圖，一進網頁不會多一大張圖。
+    # 選單：電腦在原地展開；手機從畫面下方滑出（CSS 的 .picker）。
     return f"""<div class="cmp">
-  <p class="hint">勾選最多 5 個指標，放在一起看走勢</p>
-  <div class="chips" role="group" aria-label="勾選要比較的指標">{chips}</div>
+  <p class="hint">最多選 5 個指標，放在一起看走勢</p>
+  <div class="picked"><span class="plist" role="group" aria-label="已選的指標"></span><button type="button" class="add" aria-expanded="false" aria-controls="cmp-pick">＋ 加指標</button><span class="cnt" role="status"></span></div>
+  <div class="presets" role="group" aria-label="常用組合"><span>常用</span>{presets}</div>
+  <div class="pick-bg" hidden></div>
+  <div class="picker" id="cmp-pick" role="dialog" aria-label="挑選要比較的指標" hidden>
+    <div class="ptop"><input type="search" placeholder="搜尋名稱或代號" aria-label="搜尋指標名稱或代號" autocomplete="off" enterkeyhint="done"><button type="button" class="done">完成</button></div>
+    <div class="ptabs" role="group" aria-label="分組">{tabs}</div>
+    <p class="pmsg" role="status" hidden></p>
+    <div class="opts">{opts}</div>
+  </div>
   <button type="button" class="open" aria-expanded="false" aria-controls="cmp-body">看比較圖<span aria-hidden="true">▾</span></button>
   <div class="body" id="cmp-body" hidden>
   <div class="modes" role="group" aria-label="排法"><button type="button" data-m="stack" aria-pressed="true">上下排</button><button type="button" data-m="overlay" aria-pressed="false">疊在一起</button></div>
   <div class="ranges" role="group" aria-label="選擇期間">{buttons}</div>
   <p class="readout" aria-live="polite">載入中…</p>
   <div class="plot"></div>
-  <p class="note">上下排：每張圖各自刻度，手指移動時每張圖標出同一天，虛線是期間起點。疊在一起：每條線都從期間起點算 0%，看誰強誰弱。台股、美股休市日不同，以最晚收盤的那個市場對齊日期。{"景氣燈號是國發會每月公布的分數（約每月 27 日公布上個月），一整個月畫成同一個高度；上下排時看分數增減（背景顏色是燈號的分數區間），疊在一起時和其他指標一樣算變化 %，只供參考。線下方的色帶是每個月的燈號。" if has_ndc else ""}</p>
+  <p class="note">依期間漲跌幅由高到低排列，每個指標的顏色固定；殖利率、VIX 這類不是看漲跌 % 的，上下排時排在後面。上下排：每張圖各自刻度，手指移動時每張圖標出同一天，虛線是期間起點。疊在一起：每條線都從期間起點算 0%，看誰強誰弱。台股、美股休市日不同，以最晚收盤的那個市場對齊日期。{"景氣燈號是國發會每月公布的分數（約每月 27 日公布上個月），一整個月畫成同一個高度；上下排時看分數增減（背景顏色是燈號的分數區間），疊在一起時和其他指標一樣算變化 %，只供參考。線下方的色帶是每個月的燈號。" if has_ndc else ""}</p>
   {XP_MENU}
   </div>
 </div>"""
@@ -517,8 +552,8 @@ function ndcMonthly(raw) {   // 景氣燈號（每月）→ 比較用的格式�
 }
 function cmpRender(box) {
   const plot = box.querySelector(".plot"), readout = box.querySelector(".readout");
-  const ser = box._sel.filter(c => box._d[c]).map(code => ({code, m: CMP_META[code], d: box._d[code], color: CMP_COLORS[box._sel.indexOf(code)]}));
-  if (!ser.length) { plot.replaceChildren(); readout.textContent = "勾選上面的指標（最多 5 個）。"; return; }
+  const ser = box._sel.filter(c => box._d[c]).map(code => ({code, m: CMP_META[code], d: box._d[code], color: CMP_COLORS[box._slot[code]]}));
+  if (!ser.length) { plot.replaceChildren(); readout.textContent = "按「＋ 加指標」挑幾個來比較（最多 5 個）。"; return; }
   const stack = box._mode !== "overlay", r = box._range;
   const lastDay = s => s.d.days[s.d.days.length - 1];
   const ref = ser.reduce((a, b) => lastDay(b) > lastDay(a) ? b : a);   // 用最晚收盤的那個指標對齊日期
@@ -526,8 +561,11 @@ function cmpRender(box) {
   const T1 = lastDay(ref); box._T1 = iso(T1);   // 存圖時寫「資料至」
   for (const s of ser) {
     s.i0 = Math.max(0, lastLE(s.d.days, T0)); s.last = s.d.days.length - 1; s.base = s.d.c[s.i0];
-    s.pct = i => (s.d.c[i] / s.base - 1) * 100;
+    s.pct = i => (s.d.c[i] - s.base) / (Math.abs(s.base) || 1) * 100;   // 除以絕對值：利差、外資淨口數起點是負的時候，方向才不會相反
+    s.isPct = !stack || s.m.kind === "price" || s.m.kind === "vol";
   }
+  // 圖例和上下排的順序：依這段期間的漲跌幅由高到低（2026-12-24 Robert）；上下排時，不是用 % 表示的（殖利率、VIX、燈號）排後面、照挑選順序
+  ser.sort((a, b) => (b.isPct - a.isPct) || (a.isPct ? b.pct(b.last) - a.pct(a.last) : 0));
   const W = Math.max(plot.clientWidth, 280), pl = 4, pr = 58, pt = 8, pb = ser.some(s => s.d.l) ? 30 : 22, GAP = 18;   // 有景氣燈號色帶時，底下多留一點給日期
   const PH = stack ? (ser.length > 3 ? 84 : 104) : 250;
   const H = pt + (stack ? ser.length * PH + (ser.length - 1) * GAP : PH) + pb;
@@ -554,6 +592,11 @@ function cmpRender(box) {
     }
   };
   const labels = [];
+  const chg = (s, i) => {   // 上下排的漲跌：照指標自己的單位（%、bp、點、分），小圖和圖例寫一樣的
+    const ch = change(s.base, s.d.c[i], s.m.kind, s.m.dg);
+    if (s.m.kind === "score") ch.text += " 分";
+    return ch;
+  };
   if (stack) {
     ser.forEach((s, k) => {
       const top = pt + k * (PH + GAP);
@@ -575,9 +618,7 @@ function cmpRender(box) {
       s.Y = i => Yv(s.d.c[i]);
       line(s, s.Y);
       if (s.d.l) strip(s, top + PH + 3);
-      const ch = change(s.base, s.d.c[s.last], s.m.kind, s.m.dg);
-      if (s.m.kind === "score") ch.text += " 分";
-      labels.push([top + 13, s, ch]);
+      labels.push([top + 13, s, chg(s, s.last)]);
     });
   } else {
     let lo = 0, hi = 0;
@@ -604,8 +645,8 @@ function cmpRender(box) {
 
   const dot = s => `<span style="color:${s.color}">●</span>`;
   const pctText = v => `${v > 0 ? "▲" : v < 0 ? "▼" : "－"} ${Math.abs(v).toFixed(2)}%`;
-  const chgHtml = (s, i) => {   // 漲跌：一般是 %；景氣燈號在上下排時看分數增減
-    if (stack && s.m.kind === "score") { const d = s.d.c[i] - s.base; return `<span style="color:${NEUTRAL}">${d > 0 ? "▲" : d < 0 ? "▼" : "－"} ${Math.abs(d)} 分</span>`; }
+  const chgHtml = (s, i) => {
+    if (stack) { const ch = chg(s, i); return `<span style="color:${ch.color}">${ch.text}</span>`; }
     const v = s.pct(i);
     return `<span style="color:${v >= 0 ? UP : DN}">${pctText(v)}</span>`;
   };
@@ -637,14 +678,62 @@ document.querySelectorAll(".cmp").forEach(box => {
   try { box._sel = JSON.parse(localStorage.getItem("mw_compare")); } catch (e) {}   // 記住上次勾了哪些（只存在這台裝置的瀏覽器）
   if (!Array.isArray(box._sel)) box._sel = CMP_DEFAULT.slice();
   box._sel = box._sel.filter(c => CMP_META[c]).slice(0, CMP_MAX);
-  const chips = box.querySelectorAll(".chips button"), readout = box.querySelector(".readout");
-  const sync = () => chips.forEach(b => {
-    const k = box._sel.indexOf(b.dataset.c);
-    b.setAttribute("aria-pressed", k >= 0);
-    b.style.setProperty("--c", k >= 0 ? CMP_COLORS[k] : "transparent");
-    b.disabled = k < 0 && box._sel.length >= CMP_MAX;
+  const $ = q => box.querySelector(q), $$ = q => [...box.querySelectorAll(q)], readout = $(".readout");
+  const opts = $$(".opt"), picker = $(".picker"), bg = $(".pick-bg"), add = $(".add"), find = $(".picker input"), msg = $(".pmsg");
+  const optOf = c => opts.find(o => o.dataset.c === c);
+  const norm = x => x.normalize("NFKC").toLowerCase().replace(/臺/g, "台").replace(/[^\p{L}\p{N}]/gu, "");
+  const small = matchMedia("(max-width:640px)");
+  let tab = $(".ptabs button").dataset.g;
+  box._slot = {};   // 指標 → 第幾個顏色。加進來時拿第一個沒人用的顏色，之後不變；移除別的指標也不會換色
+  const sync = () => {
+    for (const c in box._slot) if (!box._sel.includes(c)) delete box._slot[c];
+    for (const c of box._sel) if (!(c in box._slot)) { const used = Object.values(box._slot); box._slot[c] = CMP_COLORS.findIndex((_, i) => !used.includes(i)); }
+    const full = box._sel.length >= CMP_MAX;
+    opts.forEach(o => {
+      const on = box._sel.includes(o.dataset.c);
+      o.setAttribute("aria-pressed", on);
+      o.style.setProperty("--c", on ? CMP_COLORS[box._slot[o.dataset.c]] : "transparent");
+      o.disabled = !on && full;
+    });
+    $(".plist").replaceChildren(...box._sel.map(c => {
+      const chip = document.createElement("span"), x = document.createElement("button");
+      chip.className = "pchip"; chip.style.setProperty("--c", CMP_COLORS[box._slot[c]]);
+      chip.innerHTML = optOf(c).querySelector(".on").innerHTML;
+      x.type = "button"; x.textContent = "×"; x.dataset.x = c; x.setAttribute("aria-label", "移除" + CMP_META[c].name);
+      chip.append(x); return chip;
+    }));
+    $(".cnt").textContent = `${box._sel.length}／${CMP_MAX}` + (full ? "　已選滿，按 × 移除再加" : "");
+    $(".done").textContent = `完成 ${box._sel.length}／${CMP_MAX}`;   // 手機選單蓋住上面，選了幾個寫在這裡
+    $$(".presets button").forEach(p => p.setAttribute("aria-pressed", p.dataset.set.split(",").sort().join() === [...box._sel].sort().join()));
+  };
+  const filter = () => {   // 有打字：跨組搜尋；沒打字：看選中的那一組
+    const q = norm(find.value); let n = 0;
+    opts.forEach(o => { const hit = q ? o.dataset.k.replace(/ /g, "").includes(q) : o.dataset.g === tab; o.hidden = !hit; n += hit; });
+    $$(".ptabs button").forEach(t => t.setAttribute("aria-pressed", !q && t.dataset.g === tab));
+    msg.hidden = n > 0; msg.textContent = n ? "" : `找不到「${find.value.trim()}」，換個名稱或代號試試。`;
+  };
+  const showPicker = on => {
+    picker.hidden = !on; bg.hidden = !on; add.setAttribute("aria-expanded", on);
+    document.documentElement.classList.toggle("pick-lock", on && small.matches);
+    if (on) { find.value = ""; filter(); if (!small.matches) find.focus({preventScroll: true}); else $(".done").focus({preventScroll: true}); }
+    else add.focus({preventScroll: true});
+  };
+  add.addEventListener("click", () => showPicker(picker.hidden));
+  $(".done").addEventListener("click", () => showPicker(false));
+  bg.addEventListener("click", () => showPicker(false));
+  small.addEventListener("change", () => document.documentElement.classList.toggle("pick-lock", !picker.hidden && small.matches));
+  picker.addEventListener("keydown", e => {
+    if (e.isComposing) return;   // 注音選字時的 Enter、Esc 不算
+    if (e.key === "Escape") { e.preventDefault(); showPicker(false); }
+    else if (e.key === "Enter" && e.target === find) { e.preventDefault(); const o = opts.find(o => !o.hidden); if (norm(find.value) && o && !o.disabled) o.click(); }
+    else if (e.key === "Tab" && small.matches) {   // 手機版蓋住整頁：Tab 留在選單裡
+      const f = [...picker.querySelectorAll("input,button")].filter(x => !x.disabled && x.offsetParent), a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    }
   });
-  const load = () => Promise.all(box._sel.map(c => box._d[c] || loadSeries(c).then(d => { box._d[c] = c === "ndc" ? ndcMonthly(d) : d; })))
+  find.addEventListener("input", filter);
+  $$(".ptabs button").forEach(t => t.addEventListener("click", () => { tab = t.dataset.g; find.value = ""; filter(); }));
+  const load = () => Promise.all([...box._sel].map(c => box._d[c] || loadSeries(c).then(d => { box._d[c] = c === "ndc" ? ndcMonthly(d) : d; })))
     .then(() => cmpRender(box)).catch(() => { readout.textContent = "走勢資料載入失敗。"; });
   sync();
   const body = box.querySelector(".body"), open = box.querySelector(".open");
@@ -656,13 +745,22 @@ document.querySelectorAll(".cmp").forEach(box => {
     if (on) load();
   };
   open.addEventListener("click", () => setOpen(body.hidden));
-  chips.forEach(b => b.addEventListener("click", () => {
-    const c = b.dataset.c, k = box._sel.indexOf(c);
-    if (k >= 0) box._sel.splice(k, 1); else if (box._sel.length < CMP_MAX) box._sel.push(c);
+  const pick = (sel, show) => {   // 換一組選擇：記住、更新按鈕；挑新的就自動展開圖
+    box._sel = sel;
     try { localStorage.setItem("mw_compare", JSON.stringify(box._sel)); } catch (e) {}
     sync();
-    if (body.hidden) setOpen(true); else load();   // 按勾選按鈕就自動展開圖
+    if (!body.hidden) load(); else if (show) setOpen(true);
+  };
+  opts.forEach(o => o.addEventListener("click", () => {
+    const c = o.dataset.c, on = box._sel.includes(c);
+    if (on || box._sel.length < CMP_MAX) pick(on ? box._sel.filter(x => x !== c) : [...box._sel, c], !on);
   }));
+  $(".plist").addEventListener("click", e => {
+    const c = e.target.dataset.x; if (!c) return;
+    const k = box._sel.indexOf(c); pick(box._sel.filter(x => x !== c), false);
+    const rest = $$(".plist button"); (rest[Math.min(k, rest.length - 1)] || add).focus({preventScroll: true});   // 鍵盤使用者不會掉焦點
+  });
+  $$(".presets button").forEach(p => p.addEventListener("click", () => pick(p.dataset.set.split(",").filter(c => CMP_META[c]), true)));
   box.querySelectorAll(".ranges button").forEach(b => b.addEventListener("click", () => {
     box._range = b.dataset.r;
     box.querySelectorAll(".ranges button").forEach(x => x.setAttribute("aria-pressed", x === b));
@@ -1714,7 +1812,7 @@ function chartImage(box) {
   const isCmp = box.classList.contains("cmp");   // 比較圖（2026-11-27 Robert：「疊圖也要可以下載」）
   const row = box.closest("details"), nameEl = row && row.querySelector(".name");
   const name = isCmp ? "比較" : nameEl ? (nameEl.firstChild.textContent || "").trim() : box.dataset.code;
-  const src = isCmp ? (box._mode === "overlay" ? "疊在一起：每條線從期間起點算漲跌 %" : "上下排：每張圖各自刻度")
+  const src = isCmp ? (box._mode === "overlay" ? "疊在一起：從期間起點算漲跌 %，由高到低" : "各自刻度，依漲跌幅由高到低")
     : nameEl && nameEl.querySelector("small") ? nameEl.querySelector("small").textContent.trim() : "";
   const data = box._mode === "pe" ? box._pe : box._data;
   const isNdc = box.classList.contains("ndc");   // 景氣燈號（2026-12-06 補分享）：每月一筆，資料至＝最後一個有分數的月份
@@ -3107,14 +3205,55 @@ tr.inside td{{white-space:normal;font-size:12px;line-height:1.6;color:#8f8d87;pa
 .cmp .open[aria-expanded=true]{{border-color:#3a3d44;color:#a7a59e;margin-bottom:10px}}
 .cmp .body[hidden]{{display:none}}
 .row.one{{grid-template-columns:1fr}}
-.chips{{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}}
-.chips button{{font:inherit;font-size:13px;min-height:34px;padding:0 12px;border-radius:17px;border:1px solid #3a3d44;background:transparent;color:#a7a59e;cursor:pointer}}
-.chips button::before{{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--c,transparent);box-shadow:inset 0 0 0 1px #5a5d64;vertical-align:1px}}
-.chips button:hover{{border-color:#8f8d87;color:#ecebe6}}
-.chips button:focus-visible{{outline:2px solid #d97757;outline-offset:1px}}
-.chips button[aria-pressed=true]{{color:#ecebe6;border-color:#8f8d87;background:#1c1f24}}
-.chips button[aria-pressed=true]::before{{box-shadow:none}}
-.chips button:disabled{{opacity:.4;cursor:not-allowed}}
+.picked{{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}}
+.plist{{display:contents}}
+.pchip{{display:inline-flex;align-items:center;min-height:36px;padding-left:12px;border-radius:18px;border:1px solid #5a5d64;background:#1c1f24;color:#ecebe6;font-size:14px}}
+.pchip::before,.opt .on::before{{content:"";flex:none;width:10px;height:10px;border-radius:50%;margin-right:7px;background:var(--c,transparent)}}
+.pchip button{{font:inherit;font-size:18px;line-height:1;width:36px;min-height:34px;padding:0;border:0;border-radius:17px;background:transparent;color:#a7a59e;cursor:pointer}}
+.pchip button:hover{{color:#d97757}}
+.picked .add{{font:inherit;font-size:14px;min-height:36px;padding:0 14px;border-radius:18px;border:1px dashed #d97757;background:transparent;color:#d97757;cursor:pointer}}
+.picked .add:hover,.picked .add[aria-expanded=true]{{border-style:solid;background:#1c1f24}}
+.cnt{{font-size:13px;color:#a7a59e;font-variant-numeric:tabular-nums}}
+.presets{{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px;font-size:13px;color:#8f8d87}}
+.presets span{{margin-right:2px}}
+.presets button,.ptabs button{{font:inherit;font-size:13px;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid #3a3d44;background:transparent;color:#a7a59e;cursor:pointer;white-space:nowrap}}
+.presets button:hover,.ptabs button:hover{{border-color:#8f8d87;color:#ecebe6}}
+.presets button[aria-pressed=true]{{border-color:#d97757;color:#d97757}}
+.picker{{border:1px solid #3a3d44;border-radius:12px;background:#181a1f;padding:12px;margin-bottom:14px}}
+.picker[hidden],.pick-bg,.opt[hidden]{{display:none}}
+.ptop{{display:flex;gap:8px;margin-bottom:10px}}
+.ptop input{{flex:1;min-width:0;font:inherit;font-size:16px;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid #5a5d64;background:#14161a;color:#ecebe6}}
+.ptop input::placeholder{{color:#8f8d87}}
+.ptop .done{{white-space:nowrap;font-variant-numeric:tabular-nums;font:inherit;font-size:14px;min-height:40px;padding:0 16px;border-radius:8px;border:1px solid #3a3d44;background:transparent;color:#ecebe6;cursor:pointer}}
+.ptop .done:hover{{border-color:#d97757;color:#d97757}}
+.ptabs{{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}}
+.ptabs button[aria-pressed=true]{{background:#ecebe6;border-color:#ecebe6;color:#14161a;font-weight:600}}
+.pmsg{{margin:8px 4px;font-size:14px;color:#a7a59e}}
+.opts{{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}}
+.opt{{font:inherit;text-align:left;min-height:52px;padding:6px 12px;border-radius:8px;border:1px solid #2c2f36;background:transparent;color:#ecebe6;cursor:pointer}}
+.opt .on{{display:flex;align-items:center;font-size:14px}}
+.opt .on::before{{box-shadow:inset 0 0 0 1px #8f8d87}}
+.opt small{{display:block;margin-left:17px;font-size:12px;color:#8f8d87;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+.opt:hover{{border-color:#8f8d87}}
+.opt[aria-pressed=true]{{border-color:#a7a59e;background:#1f2126}}
+.opt[aria-pressed=true] .on::before{{box-shadow:none}}
+.opt:disabled{{opacity:.45;cursor:not-allowed}}
+.pchip button:focus-visible,.picked .add:focus-visible,.presets button:focus-visible,.picker button:focus-visible,.picker input:focus-visible{{outline:2px solid #d97757;outline-offset:1px}}
+@media (max-width:640px){{
+  .pick-bg:not([hidden]){{display:block;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55)}}
+  .picker{{position:fixed;left:0;right:0;bottom:0;z-index:61;height:min(78vh,620px);margin:0;border-width:1px 0 0;border-radius:16px 16px 0 0;padding:14px 14px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column}}
+  .opts{{grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}}
+  .opt .on{{flex-wrap:wrap}}
+  .ptabs{{flex-wrap:nowrap}}.ptabs button{{flex:1;padding:0;min-height:44px}}
+  .ptop input,.ptop .done{{min-height:44px}}
+  .pchip{{min-height:44px;border-radius:22px}}.pchip button{{width:44px;min-height:42px}}
+  .picked .add{{min-height:44px;border-radius:22px}}
+  .pchip{{font-size:13px}}
+  .presets{{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}}.presets::-webkit-scrollbar{{display:none}}.presets>*{{flex:none}}
+  .presets button{{min-height:40px;padding:0 10px}}
+  html.pick-lock{{overflow:hidden}}
+}}
+@media print{{.picked .add,.cnt,.presets,.picker,.pick-bg{{display:none!important}}}}
 .note{{margin:8px 0 0;font-size:12px;line-height:1.6;color:#8f8d87}}
 .legend i{{display:inline-block;width:18px;border-top:2px dashed;vertical-align:middle;margin-right:5px}}
 .plot svg{{display:block;width:100%;height:220px;touch-action:pan-y;cursor:crosshair}}

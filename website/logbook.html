@@ -40,24 +40,54 @@ ul{margin:0;padding-left:1.2em;color:var(--c-ink2);font-size:14px;line-height:1.
 @media (max-width:480px){.hwrap{padding:4px 12px 0;gap:0;flex-wrap:wrap}.brand{font-size:14px;gap:6px;min-height:36px}
 .site-header nav{margin-left:0;width:100%;justify-content:space-between}.site-header nav a{padding:0 4px}
 table{font-size:12px}th,td{padding:6px 4px}h1{font-size:24px}}
-.doc.wide{max-width:1040px}
-.pick{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 16px}
-.pick button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--c-rule3);background:transparent;color:var(--c-ink2);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
-.pick button:hover{border-color:var(--c-accent);color:var(--c-ink)}
-.pick button:focus-visible,.ctl button:focus-visible,.strip:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
-.pick button[aria-pressed=true]{background:var(--c-accent);border-color:var(--c-accent);color:var(--c-bg);font-weight:600}
-.pick .rec{font-size:12px;line-height:1.4;padding:0 6px;border-radius:4px;border:1px solid currentColor}
-.deck[hidden]{display:none}
-.strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:2px}
-.strip::-webkit-scrollbar{display:none}
-.strip img{flex:0 0 88%;width:88%;height:auto;scroll-snap-align:start;border-radius:10px;border:1px solid var(--c-rule);display:block;background:var(--c-surface2)}
-.deck[data-r="4x5"] .strip img{flex-basis:min(88%,440px);width:min(88%,440px)}
-.ctl{display:flex;align-items:center;gap:8px;margin-top:10px}
-.ctl button{font:inherit;font-size:15px;min-width:44px;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--c-rule3);background:transparent;color:var(--c-ink);cursor:pointer}
-.ctl button:hover{border-color:var(--c-accent);color:var(--c-accent)}
-.ctl .pos{font-variant-numeric:tabular-nums;color:var(--c-muted);font-size:14px;margin-right:auto}
-.deck:fullscreen{background:#000;display:flex;flex-direction:column;justify-content:center;padding:12px}
-.deck:fullscreen .strip img,.deck[data-r="4x5"]:fullscreen .strip img{flex-basis:100%;width:100%;max-height:calc(100vh - 84px);object-fit:contain;border:0;background:#000}
+.doc.wide{max-width:1240px}
+.bk-pick{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.bk-pick button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--c-rule3);background:transparent;color:var(--c-ink2);cursor:pointer}
+.bk-pick button:hover{border-color:var(--c-accent);color:var(--c-ink)}
+.bk-pick button[aria-pressed=true]{background:var(--c-accent);border-color:var(--c-accent);color:var(--c-bg);font-weight:600}
+.bk :is(button,select):focus-visible,.bk-stage:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
+.bk-strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory}
+.bk-strip img{flex:0 0 min(88%,440px);width:min(88%,440px);height:auto;scroll-snap-align:start;border-radius:10px}
+.bk.on .bk-strip{display:none}
+.bk-stage{position:relative;overflow-x:clip;padding:14px 0 22px;cursor:pointer;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.bk-book{position:relative;margin:0 auto;perspective:2400px;transition:transform .6s cubic-bezier(.45,.05,.3,1)}
+.bk-pg,.bk-leaf{position:absolute;top:0;height:100%}
+.bk-pg{background:#101214;box-shadow:0 14px 34px rgba(0,0,0,.38);overflow:hidden}
+.bk-pg[hidden]{display:none}
+.bk-stage img{color:transparent;display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
+.bk-l{left:0;border-radius:10px 2px 2px 10px}.bk-r{right:0;border-radius:2px 10px 10px 2px}
+.bk-l,.bk-r{width:50%}
+.bk-one .bk-l{display:none}.bk-one .bk-r{width:100%;border-radius:4px 12px 12px 4px}
+.bk-l::after,.bk-r::after,.bk-face::after{content:"";position:absolute;inset:0;pointer-events:none}
+.bk-r::after,.bk-f::after{background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(0,0,0,.08) 4%,transparent 9%)}
+.bk-l::after,.bk-b::after{background:linear-gradient(270deg,rgba(0,0,0,.42),rgba(0,0,0,.08) 4%,transparent 9%)}
+.bk-leaf{right:0;width:50%;transform-origin:left center;transform-style:preserve-3d;z-index:3;will-change:transform}
+.bk-one .bk-leaf{width:100%}
+.bk-leaf[hidden]{display:none}
+.bk-face{position:absolute;inset:0;overflow:hidden;background:#101214;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.bk-f{border-radius:2px 10px 10px 2px}.bk-b{transform:rotateY(180deg);border-radius:10px 2px 2px 10px}
+.bk-face i{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(255,255,255,.10) 55%,rgba(0,0,0,.35));opacity:var(--sh,0)}
+.bk-under{position:absolute;inset:0;background:#000;opacity:var(--sh,0);pointer-events:none}
+.bk-go{position:absolute;padding:0;border:0;background:transparent;border-radius:8px;cursor:pointer}
+.bk-go:hover{background:rgba(217,119,87,.16)}
+.bk-ctl{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.bk-ctl[hidden]{display:none}
+.bk-ctl button,.bk-ctl select{font:inherit;font-size:15px;min-width:44px;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--c-rule3);background:var(--c-bg);color:var(--c-ink);cursor:pointer}
+.bk-ctl button:hover:not(:disabled),.bk-ctl select:hover{border-color:var(--c-accent)}
+.bk-ctl button:disabled{opacity:.35;cursor:default}
+.bk-ctl .pos{min-width:76px;text-align:center;font-variant-numeric:tabular-nums;color:var(--c-muted);font-size:14px}
+.bk-ctl select{max-width:190px}
+.bk-tip{margin:8px 0 14px;text-align:center;font-size:13px;color:var(--c-muted)}
+.bk.full{position:fixed;inset:0;z-index:200;background:#0c0d0f;display:flex;flex-direction:column;justify-content:center;padding:8px 8px max(8px,env(safe-area-inset-bottom))}
+.bk.full .bk-pick,.bk.full .bk-tip{display:none}
+.bk.full .bk-stage{padding:0 0 10px}
+.bk.full .bk-ctl button,.bk.full .bk-ctl select{background:#1a1c20;color:#eee;border-color:#444}
+html.bk-lock{overflow:hidden}
+@media (max-width:640px){.bk-stage{margin:0 -8px}.bk-ctl{gap:5px;flex-wrap:nowrap}.bk-ctl button{padding:0 8px;white-space:nowrap}.bk-ctl select{max-width:112px;padding:0 6px}.bk-ctl .pos{min-width:48px;font-size:13px}}
+@media (prefers-reduced-motion:reduce){.bk-book{transition:none}}
+@media print{.bk-stage,.bk-ctl,.bk-pick,.bk-tip{display:none}}
+/* 卡片維持 1040px 寬；翻頁書比較寬，往左右兩邊撐開 */
+.doc.wide{max-width:1040px}.bk{margin-inline:calc((100% - max(100%,min(1240px,100vw - 56px)))/2)}.bk.full{margin:0}
 .log{font-family:Consolas,"Cascadia Mono",monospace;font-size:12px;letter-spacing:.08em;color:var(--c-muted2)}
 .lb-head h1{margin-top:6px}
 .lb-stack{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -146,8 +176,9 @@ section h2 .log{margin-right:6px}
   <h1>這個小工具是怎麼改出來的</h1>
   <p class="lead">從 2026-11-20 開工到現在，進廠改裝過 50 次。每一次，都在回答同樣三件事。</p>
   <ol class="lb-stack"><li><a href="#glance"><span class="log">初衷 01</span><b>一眼看懂</b><span>先看結論，細節點開才有</span></a></li><li><a href="#fact"><span class="log">初衷 02</span><b>只講事實</b><span>數字有來源、有日期，不說買賣</span></a></li><li><a href="#long"><span class="log">初衷 03</span><b>看長一點</b><span>把今天放進歷史裡看</span></a></li></ol>
-  <p class="quick">字太多了嗎？<a href="#deck">看機長和座艙長的投影片版（電腦版 16:9 · 48 頁、手機版 4:5 · 10 張）↓</a></p>
+  <p class="quick">字太多了嗎？<a href="#deck">看機長和座艙長的翻頁書（書本（直式） 10 頁、投影片（橫式） 48 頁）↓</a></p>
 </header>
+<div class="lb-cards">
 <nav class="lb-topics" aria-label="依主題看" hidden><span class="log">依主題看</span><button type="button" data-t="" aria-pressed="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><rect x="18" y="5" width="9" height="9" rx="2" style="fill:var(--c-accent)" style="stroke:var(--c-accent)"/><rect x="5" y="18" width="9" height="9" rx="2"/><rect x="18" y="18" width="9" height="9" rx="2"/></svg><b>全部</b><span class="n">50</span></button><button type="button" data-t="today" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="4" style="fill:var(--c-accent)" style="stroke:var(--c-accent)"/><path d="M11 3v1.5M3 11h1.5M5.3 5.3l1.1 1.1M16.7 5.3l-1.1 1.1"/><path d="M10 26h14a5 5 0 0 0 0-10 7 7 0 0 0-12.6 2.2A4 4 0 0 0 10 26z"/></svg><b>今天天氣</b><span class="n">6</span></button><button type="button" data-t="chart" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v22h22"/><path d="M9 21l5-6 4 3 7-9"/><circle cx="25" cy="9" r="2.6" style="fill:var(--c-accent)" style="stroke:var(--c-accent)"/></svg><b>走勢圖與回測</b><span class="n">14</span></button><button type="button" data-t="data" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 27h22"/><rect x="7" y="16" width="4" height="8" rx="1"/><rect x="14" y="7" width="4" height="17" rx="1" style="fill:var(--c-accent)" style="stroke:var(--c-accent)"/><rect x="21" y="12" width="4" height="12" rx="1"/></svg><b>指標與資料</b><span class="n">16</span></button><button type="button" data-t="share" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 14.5l9-5M11.5 17.5l9 5"/><circle cx="8" cy="16" r="3.5"/><circle cx="24" cy="7.5" r="3.5" style="fill:var(--c-accent)" style="stroke:var(--c-accent)"/><circle cx="24" cy="24.5" r="3.5"/></svg><b>分享與列印</b><span class="n">3</span></button><button type="button" data-t="page" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="22" height="18" rx="2.5"/><path d="M4 10h22M11 10v13"/><path d="M20 17l8.5 3.2-3.6 1.4-1.4 3.6z" style="fill:var(--c-accent)" style="stroke:var(--c-accent)" stroke-width="1.6"/></svg><b>版面與操作</b><span class="n">11</span></button></nav>
 
 <section aria-labelledby="glance">
@@ -520,56 +551,138 @@ section h2 .log{margin-right:6px}
   <p class="sub">讀者看不到這些，但每天準時更新，都靠它們。</p>
   <ul class="lb-ground"><li><p class="log">MX-1121-05</p><h3>每個交易日自動更新兩次</h3><p>台灣時間 15:00（台股收盤後）、06:30（美股收盤後），GitHub 自動抓資料、重建網站；證交所抓不到時改用 Yahoo。</p></li><li><p class="log">MX-1121-01</p><h3>台股數字對過兩個來源</h3><p>近期的台股以證交所為準，和 Yahoo 比對 255 天一致；更早的資料才用 Yahoo 補。</p></li><li><p class="log">MX-1121-03</p><h3>只公開網站那一半</h3><p>公開的只有網頁和行情資料；私人的檔案留在作者自己的電腦，不會被推上去。</p></li><li><p class="log">MX-1122-06</p><h3>每次改版，留一份當時的樣子</h3><p>推上線前，把整個網頁連同當時的資料存一份；「歷史版本」打得開每一版（2026-12-05 起改存在作者電腦，網站上不再列出）。</p></li><li><p class="log">MX-1124-04</p><h3>排程避開整點，再多排幾次</h3><p>GitHub 的排程整點最擠，常晚好幾小時甚至跳過；改成 15:17、16:47、06:47、07:47、08:47，資料沒變就不會多一筆更新。</p></li><li><p class="log">MX-1124-14</p><h3>部署失敗，自己再試一次</h3><p>打包好的網站偶爾還沒登記好就去部署；先等 15 秒，失敗再等 30 秒重試。</p></li><li><p class="log">MX-1124-02</p><h3>收盤價空白時的補救</h3><p>Yahoo 偶爾最後一天的收盤是空的；確定已經收盤，才改用當天收盤價補上。</p></li><li><p class="log">MX-1125-01</p><h3>官方網站斷線，等一下再試</h3><p>櫃買中心偶爾直接斷線；等 10 秒重試，最多 3 次，讀到一半先存起來。</p></li><li><p class="log">MX-1130-06</p><h3>寄信前，先抓最新資料</h3><p>寄信那台機器自己先抓一次行情、重建網頁，信裡不會是前一天的數字。</p></li><li><p class="log">MX-1204-01</p><h3>寄信改由電腦準時叫</h3><p>GitHub 排程常晚好幾小時；改由作者的電腦每天 8:00 叫 GitHub 寄，同一天只寄一封，排程晚到下午就不寄。</p></li><li><p class="log">MX-1204-04</p><h3>會被擋的來源，慢慢補歷史</h3><p>證交所、期交所一次抓太多會被擋；每次只往前補一年（融資 60 天），失敗就停，下次接著補。</p></li><li><p class="log">MX-1206-07</p><h3>接連改版，也不會被舊版蓋掉</h3><p>短時間內推兩次，第二次自動更新拿到的是舊版，存回去時對不起來而停下；改成每次都拿最新的版本，萬一還是對不起來，以剛產生的網頁和資料為準。</p></li></ul>
 </section>
+</div>
 
 <section aria-labelledby="deck">
-  <h2 id="deck">投影片版</h2>
-  <p class="sub">同一份維修日誌做成簡報：子琦廣播帶路，雙宇引用 Robert 改裝當天說的話。</p>
-  <div class="pick" role="group" aria-label="選擇版本"><button type="button" data-r="16x9" aria-pressed="false">電腦版 16:9 · 48 頁</button><button type="button" data-r="4x5" aria-pressed="false">手機版 4:5 · 10 張</button></div>
-  <p class="dls">下載 PDF：<a href="logbook/16x9/16x9_維修日誌_20261204_v3.pdf" download>電腦版 16:9（14.1 MB）</a>　<a href="logbook/4x5/4x5_維修日誌_20261204_v3.pdf" download>手機版 4:5（4.1 MB）</a></p><p class="dls muted">第 3 版 · 出版日期 2026-12-04　網站目前版本 2026-12-24（使用教學 v6：精簡成 12 頁、加目錄，手冊頁改成翻頁書）<br><span class="stale">手冊出版後網站又改版 16 次，畫面可能和手冊不完全一樣，以網站為準。</span></p>
-  <div class="deck" data-r="16x9"><div class="strip" tabindex="0" aria-label="維修日誌 電腦版 16:9，左右滑動"><img src="logbook/16x9/01.jpg" alt="封面：SW711 TECH LOG 維修日誌，股市晴雨表是怎麼改出來的。機長陳雙宇與座艙長永瀨子琦。" loading="lazy"><img src="logbook/16x9/02.jpg" alt="飛行紀錄：2026-11-20 開工到 11-23 的時間軸，以及三個設計初衷：一眼看懂、只講事實、看長一點。" loading="lazy"><img src="logbook/16x9/03.jpg" alt="MX-1120-06：最上面一個大字：晴、陰、雨" loading="lazy"><img src="logbook/16x9/04.jpg" alt="MX-1123-04：頁首一直都在" loading="lazy"><img src="logbook/16x9/05.jpg" alt="MX-1122-03：比較：把指標放在一起看" loading="lazy"><img src="logbook/16x9/06.jpg" alt="MX-1122-07：勾選按鈕直接露出來" loading="lazy"><img src="logbook/16x9/07.jpg" alt="MX-1123-13：使用教學：機長和座艙長帶你看" loading="lazy"><img src="logbook/16x9/08.jpg" alt="MX-1123-15：全螢幕時，手機自己轉橫向" loading="lazy"><img src="logbook/16x9/09.jpg" alt="MX-1123-17：維修日誌：每一次改裝都記下來" loading="lazy"><img src="logbook/16x9/10.jpg" alt="MX-1126-01：磚塊總覽：17 個指標一頁看完" loading="lazy"><img src="logbook/16x9/11.jpg" alt="MX-1125-03：晴雨日曆：上半台股、下半美股" loading="lazy"><img src="logbook/16x9/12.jpg" alt="MX-1123-21：深色、淺色，自己選" loading="lazy"><img src="logbook/16x9/13.jpg" alt="MX-1127-01：漲跌顏色：紅漲綠跌，也可以綠漲紅跌" loading="lazy"><img src="logbook/16x9/14.jpg" alt="MX-1127-07：台指期夜盤：明天開盤前的溫度計" loading="lazy"><img src="logbook/16x9/15.jpg" alt="MX-1120-05：風向指標不上紅綠" loading="lazy"><img src="logbook/16x9/16.jpg" alt="MX-1123-06：名字寫錯了，就改" loading="lazy"><img src="logbook/16x9/17.jpg" alt="MX-1123-07：本益比：估計值標「估計」" loading="lazy"><img src="logbook/16x9/18.jpg" alt="MX-1121-10：台積電本益比：和自己的過去比" loading="lazy"><img src="logbook/16x9/19.jpg" alt="MX-1122-11：黃金、比特幣：放一組，但不吵" loading="lazy"><img src="logbook/16x9/20.jpg" alt="MX-1125-04：晴雨規則：VIX 高，只降一級" loading="lazy"><img src="logbook/16x9/21.jpg" alt="MX-1123-19：走勢圖上標事件" loading="lazy"><img src="logbook/16x9/22.jpg" alt="MX-1127-03：台債：沒成交的日子，官方沿用前一筆" loading="lazy"><img src="logbook/16x9/23.jpg" alt="MX-1121-01：走勢圖：5 天到最長" loading="lazy"><img src="logbook/16x9/24.jpg" alt="MX-1121-09：季線、年線：參考座標" loading="lazy"><img src="logbook/16x9/25.jpg" alt="MX-1121-13：景氣燈號：每月一根" loading="lazy"><img src="logbook/16x9/26.jpg" alt="MX-1123-11：比較裡的景氣燈號，看得出顏色" loading="lazy"><img src="logbook/16x9/27.jpg" alt="MX-1123-05：展開細節：這次跌得算深嗎" loading="lazy"><img src="logbook/16x9/28.jpg" alt="MX-1123-09：回測：長期持有、年線、景氣燈號" loading="lazy"><img src="logbook/16x9/29.jpg" alt="MX-1124-16：新增四個指標：櫃買、道瓊、那斯達克綜合、台債 10 年" loading="lazy"><img src="logbook/16x9/30.jpg" alt="MX-1123-23：大跌表格：點一下，標出「水面下」那一段" loading="lazy"><img src="logbook/16x9/31.jpg" alt="MX-1127-21：存圖：一鍵傳給家人" loading="lazy"><img src="logbook/16x9/32.jpg" alt="MX-1127-28：晴雨日曆：太陽、雲、雨，一列一週" loading="lazy"><img src="logbook/16x9/33.jpg" alt="MX-1129-05：小飛機和段落選單：長長一頁不迷路" loading="lazy"><img src="logbook/16x9/34.jpg" alt="MX-1130-03：每天早上，信箱收到今天的天氣" loading="lazy"><img src="logbook/16x9/35.jpg" alt="MX-1201-03：小國旗：一眼分台灣、美國" loading="lazy"><img src="logbook/16x9/36.jpg" alt="MX-1201-04：按住拖曳，量一段期間" loading="lazy"><img src="logbook/16x9/37.jpg" alt="MX-1201-08：預設改成綠漲紅跌" loading="lazy"><img src="logbook/16x9/38.jpg" alt="MX-1127-19：抓不到，就寫停在哪一天" loading="lazy"><img src="logbook/16x9/39.jpg" alt="MX-1201-06：利率漲跌改用 bp" loading="lazy"><img src="logbook/16x9/40.jpg" alt="MX-1204-05：虛線直接寫它是什麼" loading="lazy"><img src="logbook/16x9/41.jpg" alt="MX-1204-09：手冊寫上出版日期" loading="lazy"><img src="logbook/16x9/42.jpg" alt="MX-1127-23：平常一天震多大" loading="lazy"><img src="logbook/16x9/43.jpg" alt="MX-1129-01：特斯拉、SpaceX 上機" loading="lazy"><img src="logbook/16x9/44.jpg" alt="MX-1129-04：台積電河流圖" loading="lazy"><img src="logbook/16x9/45.jpg" alt="MX-1201-02：VIX 期限結構" loading="lazy"><img src="logbook/16x9/46.jpg" alt="MX-1204-02：台股籌碼：成交量、融資、P/C 比" loading="lazy"><img src="logbook/16x9/47.jpg" alt="看不見的地勤：每個交易日自動更新兩次、台股數字對過兩個來源、只公開網站那一半、每次改版，留一份當時的樣子、排程避開整點，再多排幾次、部署失敗，自己再試一次、收盤價空白時的補救、官方網站斷線，等一下再試、寄信前，先抓最新資料、寄信改由電腦準時叫、會被擋的來源，慢慢補歷史。" loading="lazy"><img src="logbook/16x9/48.jpg" alt="結尾：市場有晴有雨，這個小工具還在改。" loading="lazy"></div><div class="ctl"><button type="button" class="prev" aria-label="上一張">‹</button><span class="pos" aria-live="polite">1 / 48</span><button type="button" class="next" aria-label="下一張">›</button><button type="button" class="fs">全螢幕</button></div></div><div class="deck" data-r="4x5"><div class="strip" tabindex="0" aria-label="維修日誌 手機版 4:5，左右滑動"><img src="logbook/4x5/01.jpg" alt="封面：SW711 TECH LOG 維修日誌。機長陳雙宇與座艙長永瀨子琦。" loading="lazy"><img src="logbook/4x5/02.jpg" alt="飛行紀錄：每一次改裝，都在回答三件事：一眼看懂、只講事實、看長一點。" loading="lazy"><img src="logbook/4x5/03.jpg" alt="初衷 01「一眼看懂」的所有改裝：最上面一個大字：晴、陰、雨、頁首一直都在、比較：把指標放在一起看、勾選按鈕直接露出來、使用教學：機長和座艙長帶你看、全螢幕時，手機自己轉橫向、維修日誌：每一次改裝都記下來、磚塊總覽：17 個指標一頁看完、晴雨日曆：上半台股、下半美股、深色、淺色，自己選、漲跌顏色：紅漲綠跌，也可以綠漲紅跌、台指期夜盤：明天開盤前的溫度計、存圖：一鍵傳給家人、晴雨日曆：太陽、雲、雨，一列一週、小飛機和段落選單：長長一頁不迷路、每天早上，信箱收到今天的天氣、小國旗：一眼分台灣、美國、按住拖曳，量一段期間、預設改成綠漲紅跌。" loading="lazy"><img src="logbook/4x5/04.jpg" alt="MX-1201-04：按住拖曳，量一段期間" loading="lazy"><img src="logbook/4x5/05.jpg" alt="初衷 02「只講事實」的所有改裝：風向指標不上紅綠、名字寫錯了，就改、本益比：估計值標「估計」、台積電本益比：和自己的過去比、黃金、比特幣：放一組，但不吵、晴雨規則：VIX 高，只降一級、走勢圖上標事件、台債：沒成交的日子，官方沿用前一筆、抓不到，就寫停在哪一天、利率漲跌改用 bp、虛線直接寫它是什麼、手冊寫上出版日期。" loading="lazy"><img src="logbook/4x5/06.jpg" alt="MX-1204-05：虛線直接寫它是什麼" loading="lazy"><img src="logbook/4x5/07.jpg" alt="初衷 03「看長一點」的所有改裝：走勢圖：5 天到最長、季線、年線：參考座標、景氣燈號：每月一根、比較裡的景氣燈號，看得出顏色、展開細節：這次跌得算深嗎、回測：長期持有、年線、景氣燈號、新增四個指標：櫃買、道瓊、那斯達克綜合、台債 10 年、大跌表格：點一下，標出「水面下」那一段、平常一天震多大、特斯拉、SpaceX 上機、台積電河流圖、VIX 期限結構、台股籌碼：成交量、融資、P/C 比。" loading="lazy"><img src="logbook/4x5/08.jpg" alt="MX-1204-02：台股籌碼：成交量、融資、P/C 比" loading="lazy"><img src="logbook/4x5/09.jpg" alt="看不見的地勤：每個交易日自動更新兩次、台股數字對過兩個來源、只公開網站那一半、每次改版，留一份當時的樣子、排程避開整點，再多排幾次、部署失敗，自己再試一次、收盤價空白時的補救、官方網站斷線，等一下再試、寄信前，先抓最新資料、寄信改由電腦準時叫、會被擋的來源，慢慢補歷史。" loading="lazy"><img src="logbook/4x5/10.jpg" alt="結尾：市場有晴有雨，這個小工具還在改。" loading="lazy"></div><div class="ctl"><button type="button" class="prev" aria-label="上一張">‹</button><span class="pos" aria-live="polite">1 / 10</span><button type="button" class="next" aria-label="下一張">›</button><button type="button" class="fs">全螢幕</button></div></div>
+  <h2 id="deck">翻頁書</h2>
+  <p class="sub">同一份維修日誌做成一本書：子琦廣播帶路，雙宇引用 Robert 改裝當天說的話。直式是精簡版，橫式每一次改裝都有一頁。</p>
+  <div class="bk">
+    <div class="bk-pick" role="group" aria-label="選擇版本" hidden><button type="button" data-r="4x5" aria-pressed="false">書本（直式） · 10 頁</button><button type="button" data-r="16x9" aria-pressed="false">投影片（橫式） · 48 頁</button></div>
+    <div class="bk-strip" data-r="4x5" data-a="0.80000" data-toc=""><img src="logbook/4x5/01.jpg" alt="封面：SW711 TECH LOG 維修日誌。機長陳雙宇與座艙長永瀨子琦。" data-t="封面" loading="lazy"><img src="logbook/4x5/02.jpg" alt="飛行紀錄：每一次改裝，都在回答三件事：一眼看懂、只講事實、看長一點。" data-t="飛行紀錄" loading="lazy"><img src="logbook/4x5/03.jpg" alt="初衷 01「一眼看懂」的所有改裝：最上面一個大字：晴、陰、雨、頁首一直都在、比較：把指標放在一起看、勾選按鈕直接露出來、使用教學：機長和座艙長帶你看、全螢幕時，手機自己轉橫向、維修日誌：每一次改裝都記下來、磚塊總覽：17 個指標一頁看完、晴雨日曆：上半台股、下半美股、深色、淺色，自己選、漲跌顏色：紅漲綠跌，也可以綠漲紅跌、台指期夜盤：明天開盤前的溫度計、存圖：一鍵傳給家人、晴雨日曆：太陽、雲、雨，一列一週、小飛機和段落選單：長長一頁不迷路、每天早上，信箱收到今天的天氣、小國旗：一眼分台灣、美國、按住拖曳，量一段期間、預設改成綠漲紅跌。" data-t="初衷 01「一眼看懂」的所有改裝" loading="lazy"><img src="logbook/4x5/04.jpg" alt="MX-1201-04：按住拖曳，量一段期間" data-t="按住拖曳，量一段期間" loading="lazy"><img src="logbook/4x5/05.jpg" alt="初衷 02「只講事實」的所有改裝：風向指標不上紅綠、名字寫錯了，就改、本益比：估計值標「估計」、台積電本益比：和自己的過去比、黃金、比特幣：放一組，但不吵、晴雨規則：VIX 高，只降一級、走勢圖上標事件、台債：沒成交的日子，官方沿用前一筆、抓不到，就寫停在哪一天、利率漲跌改用 bp、虛線直接寫它是什麼、手冊寫上出版日期。" data-t="初衷 02「只講事實」的所有改裝" loading="lazy"><img src="logbook/4x5/06.jpg" alt="MX-1204-05：虛線直接寫它是什麼" data-t="虛線直接寫它是什麼" loading="lazy"><img src="logbook/4x5/07.jpg" alt="初衷 03「看長一點」的所有改裝：走勢圖：5 天到最長、季線、年線：參考座標、景氣燈號：每月一根、比較裡的景氣燈號，看得出顏色、展開細節：這次跌得算深嗎、回測：長期持有、年線、景氣燈號、新增四個指標：櫃買、道瓊、那斯達克綜合、台債 10 年、大跌表格：點一下，標出「水面下」那一段、平常一天震多大、特斯拉、SpaceX 上機、台積電河流圖、VIX 期限結構、台股籌碼：成交量、融資、P/C 比。" data-t="初衷 03「看長一點」的所有改裝" loading="lazy"><img src="logbook/4x5/08.jpg" alt="MX-1204-02：台股籌碼：成交量、融資、P/C 比" data-t="台股籌碼：成交量、融資、P/C 比" loading="lazy"><img src="logbook/4x5/09.jpg" alt="看不見的地勤：每個交易日自動更新兩次、台股數字對過兩個來源、只公開網站那一半、每次改版，留一份當時的樣子、排程避開整點，再多排幾次、部署失敗，自己再試一次、收盤價空白時的補救、官方網站斷線，等一下再試、寄信前，先抓最新資料、寄信改由電腦準時叫、會被擋的來源，慢慢補歷史。" data-t="看不見的地勤" loading="lazy"><img src="logbook/4x5/10.jpg" alt="結尾：市場有晴有雨，這個小工具還在改。" data-t="結尾" loading="lazy"></div><div class="bk-strip" data-r="16x9" data-a="1.77778" data-toc=""><img src="logbook/16x9/01.jpg" alt="封面：SW711 TECH LOG 維修日誌，股市晴雨表是怎麼改出來的。機長陳雙宇與座艙長永瀨子琦。" data-t="封面" loading="lazy"><img src="logbook/16x9/02.jpg" alt="飛行紀錄：2026-11-20 開工到 11-23 的時間軸，以及三個設計初衷：一眼看懂、只講事實、看長一點。" data-t="飛行紀錄" loading="lazy"><img src="logbook/16x9/03.jpg" alt="MX-1120-06：最上面一個大字：晴、陰、雨" data-t="最上面一個大字：晴、陰、雨" loading="lazy"><img src="logbook/16x9/04.jpg" alt="MX-1123-04：頁首一直都在" data-t="頁首一直都在" loading="lazy"><img src="logbook/16x9/05.jpg" alt="MX-1122-03：比較：把指標放在一起看" data-t="比較：把指標放在一起看" loading="lazy"><img src="logbook/16x9/06.jpg" alt="MX-1122-07：勾選按鈕直接露出來" data-t="勾選按鈕直接露出來" loading="lazy"><img src="logbook/16x9/07.jpg" alt="MX-1123-13：使用教學：機長和座艙長帶你看" data-t="使用教學：機長和座艙長帶你看" loading="lazy"><img src="logbook/16x9/08.jpg" alt="MX-1123-15：全螢幕時，手機自己轉橫向" data-t="全螢幕時，手機自己轉橫向" loading="lazy"><img src="logbook/16x9/09.jpg" alt="MX-1123-17：維修日誌：每一次改裝都記下來" data-t="維修日誌：每一次改裝都記下來" loading="lazy"><img src="logbook/16x9/10.jpg" alt="MX-1126-01：磚塊總覽：17 個指標一頁看完" data-t="磚塊總覽：17 個指標一頁看完" loading="lazy"><img src="logbook/16x9/11.jpg" alt="MX-1125-03：晴雨日曆：上半台股、下半美股" data-t="晴雨日曆：上半台股、下半美股" loading="lazy"><img src="logbook/16x9/12.jpg" alt="MX-1123-21：深色、淺色，自己選" data-t="深色、淺色，自己選" loading="lazy"><img src="logbook/16x9/13.jpg" alt="MX-1127-01：漲跌顏色：紅漲綠跌，也可以綠漲紅跌" data-t="漲跌顏色：紅漲綠跌，也可以綠漲紅跌" loading="lazy"><img src="logbook/16x9/14.jpg" alt="MX-1127-07：台指期夜盤：明天開盤前的溫度計" data-t="台指期夜盤：明天開盤前的溫度計" loading="lazy"><img src="logbook/16x9/15.jpg" alt="MX-1120-05：風向指標不上紅綠" data-t="風向指標不上紅綠" loading="lazy"><img src="logbook/16x9/16.jpg" alt="MX-1123-06：名字寫錯了，就改" data-t="名字寫錯了，就改" loading="lazy"><img src="logbook/16x9/17.jpg" alt="MX-1123-07：本益比：估計值標「估計」" data-t="本益比：估計值標「估計」" loading="lazy"><img src="logbook/16x9/18.jpg" alt="MX-1121-10：台積電本益比：和自己的過去比" data-t="台積電本益比：和自己的過去比" loading="lazy"><img src="logbook/16x9/19.jpg" alt="MX-1122-11：黃金、比特幣：放一組，但不吵" data-t="黃金、比特幣：放一組，但不吵" loading="lazy"><img src="logbook/16x9/20.jpg" alt="MX-1125-04：晴雨規則：VIX 高，只降一級" data-t="晴雨規則：VIX 高，只降一級" loading="lazy"><img src="logbook/16x9/21.jpg" alt="MX-1123-19：走勢圖上標事件" data-t="走勢圖上標事件" loading="lazy"><img src="logbook/16x9/22.jpg" alt="MX-1127-03：台債：沒成交的日子，官方沿用前一筆" data-t="台債：沒成交的日子，官方沿用前一筆" loading="lazy"><img src="logbook/16x9/23.jpg" alt="MX-1121-01：走勢圖：5 天到最長" data-t="走勢圖：5 天到最長" loading="lazy"><img src="logbook/16x9/24.jpg" alt="MX-1121-09：季線、年線：參考座標" data-t="季線、年線：參考座標" loading="lazy"><img src="logbook/16x9/25.jpg" alt="MX-1121-13：景氣燈號：每月一根" data-t="景氣燈號：每月一根" loading="lazy"><img src="logbook/16x9/26.jpg" alt="MX-1123-11：比較裡的景氣燈號，看得出顏色" data-t="比較裡的景氣燈號，看得出顏色" loading="lazy"><img src="logbook/16x9/27.jpg" alt="MX-1123-05：展開細節：這次跌得算深嗎" data-t="展開細節：這次跌得算深嗎" loading="lazy"><img src="logbook/16x9/28.jpg" alt="MX-1123-09：回測：長期持有、年線、景氣燈號" data-t="回測：長期持有、年線、景氣燈號" loading="lazy"><img src="logbook/16x9/29.jpg" alt="MX-1124-16：新增四個指標：櫃買、道瓊、那斯達克綜合、台債 10 年" data-t="新增四個指標：櫃買、道瓊、那斯達克綜合、台債 10 年" loading="lazy"><img src="logbook/16x9/30.jpg" alt="MX-1123-23：大跌表格：點一下，標出「水面下」那一段" data-t="大跌表格：點一下，標出「水面下」那一段" loading="lazy"><img src="logbook/16x9/31.jpg" alt="MX-1127-21：存圖：一鍵傳給家人" data-t="存圖：一鍵傳給家人" loading="lazy"><img src="logbook/16x9/32.jpg" alt="MX-1127-28：晴雨日曆：太陽、雲、雨，一列一週" data-t="晴雨日曆：太陽、雲、雨，一列一週" loading="lazy"><img src="logbook/16x9/33.jpg" alt="MX-1129-05：小飛機和段落選單：長長一頁不迷路" data-t="小飛機和段落選單：長長一頁不迷路" loading="lazy"><img src="logbook/16x9/34.jpg" alt="MX-1130-03：每天早上，信箱收到今天的天氣" data-t="每天早上，信箱收到今天的天氣" loading="lazy"><img src="logbook/16x9/35.jpg" alt="MX-1201-03：小國旗：一眼分台灣、美國" data-t="小國旗：一眼分台灣、美國" loading="lazy"><img src="logbook/16x9/36.jpg" alt="MX-1201-04：按住拖曳，量一段期間" data-t="按住拖曳，量一段期間" loading="lazy"><img src="logbook/16x9/37.jpg" alt="MX-1201-08：預設改成綠漲紅跌" data-t="預設改成綠漲紅跌" loading="lazy"><img src="logbook/16x9/38.jpg" alt="MX-1127-19：抓不到，就寫停在哪一天" data-t="抓不到，就寫停在哪一天" loading="lazy"><img src="logbook/16x9/39.jpg" alt="MX-1201-06：利率漲跌改用 bp" data-t="利率漲跌改用 bp" loading="lazy"><img src="logbook/16x9/40.jpg" alt="MX-1204-05：虛線直接寫它是什麼" data-t="虛線直接寫它是什麼" loading="lazy"><img src="logbook/16x9/41.jpg" alt="MX-1204-09：手冊寫上出版日期" data-t="手冊寫上出版日期" loading="lazy"><img src="logbook/16x9/42.jpg" alt="MX-1127-23：平常一天震多大" data-t="平常一天震多大" loading="lazy"><img src="logbook/16x9/43.jpg" alt="MX-1129-01：特斯拉、SpaceX 上機" data-t="特斯拉、SpaceX 上機" loading="lazy"><img src="logbook/16x9/44.jpg" alt="MX-1129-04：台積電河流圖" data-t="台積電河流圖" loading="lazy"><img src="logbook/16x9/45.jpg" alt="MX-1201-02：VIX 期限結構" data-t="VIX 期限結構" loading="lazy"><img src="logbook/16x9/46.jpg" alt="MX-1204-02：台股籌碼：成交量、融資、P/C 比" data-t="台股籌碼：成交量、融資、P/C 比" loading="lazy"><img src="logbook/16x9/47.jpg" alt="看不見的地勤：每個交易日自動更新兩次、台股數字對過兩個來源、只公開網站那一半、每次改版，留一份當時的樣子、排程避開整點，再多排幾次、部署失敗，自己再試一次、收盤價空白時的補救、官方網站斷線，等一下再試、寄信前，先抓最新資料、寄信改由電腦準時叫、會被擋的來源，慢慢補歷史。" data-t="看不見的地勤" loading="lazy"><img src="logbook/16x9/48.jpg" alt="結尾：市場有晴有雨，這個小工具還在改。" data-t="結尾" loading="lazy"></div>
+    <div class="bk-stage" tabindex="0" role="group" aria-label="維修日誌翻頁書，用左右方向鍵翻頁" hidden><div class="bk-book">
+      <div class="bk-pg bk-l"><img alt=""><span class="bk-under"></span></div><div class="bk-pg bk-r"><img alt=""><span class="bk-under"></span></div>
+      <div class="bk-leaf" aria-hidden="true" hidden><div class="bk-face bk-f"><img alt=""><i></i></div><div class="bk-face bk-b"><img alt=""><i></i></div></div>
+    </div></div>
+    <div class="bk-ctl" hidden><button type="button" class="prev" aria-label="上一頁">‹</button><span class="pos" aria-live="polite"></span><button type="button" class="next" aria-label="下一頁">›</button><select aria-label="跳到哪一頁"></select><button type="button" class="fs">全螢幕</button></div>
+    <p class="bk-tip" hidden>點左右兩邊或用手拖著翻，也可以用選單跳到某一頁。</p>
+  </div>
+  <p class="dls">下載 PDF：<a href="logbook/4x5/4x5_維修日誌_20261204_v3.pdf" download>書本（直式）（4.1 MB）</a>　<a href="logbook/16x9/16x9_維修日誌_20261204_v3.pdf" download>投影片（橫式）（14.1 MB）</a></p><p class="dls muted">第 3 版 · 出版日期 2026-12-04　網站目前版本 2026-12-24（維修日誌也改成翻頁書）<br><span class="stale">手冊出版後網站又改版 17 次，畫面可能和手冊不完全一樣，以網站為準。</span></p>
 </section>
 </div>
 </main>
 <footer class="site-footer">
   <div class="foot">
-    <p>網頁更新於 2026-12-24 10:29（台灣時間）。數字整理自公開資料，可能延遲或有誤，以原始來源為準；不構成投資建議，也不推介任何標的。</p>
+    <p>網頁更新於 2026-12-24 10:39（台灣時間）。數字整理自公開資料，可能延遲或有誤，以原始來源為準；不構成投資建議，也不推介任何標的。</p>
     <p><a href="index.html">回到今天的天氣</a> · <a href="guide.html" target="_blank" rel="noopener">使用教學</a> · <a href="logbook.html" target="_blank" rel="noopener">維修日誌</a></p>
     <p><a href="https://robert3h.github.io/lsa711/">Robert Huang 黃星翰</a> 的小工具 · © 2026</p>
   </div>
 </footer>
 <script>
 (function(){
-  const picks=[...document.querySelectorAll('.pick button')], decks=[...document.querySelectorAll('.deck')];
-  const phone=matchMedia('(orientation: portrait) and (max-width: 820px)').matches;   // 手機直拿：先看 4:5
-  const rec=phone?'4x5':'16x9';
-  picks.forEach(b=>{ if(b.dataset.r===rec){ b.insertAdjacentHTML('beforeend','<small class="rec">建議</small>'); b.parentNode.prepend(b); } });
-  const show=r=>{ picks.forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===r)); decks.forEach(d=>d.hidden=d.dataset.r!==r); };
-  picks.forEach(b=>b.addEventListener('click',()=>show(b.dataset.r)));
-  show(rec);
-  decks.forEach(d=>{
-    const strip=d.querySelector('.strip'), imgs=[...strip.children], pos=d.querySelector('.pos');
-    const cur=()=>{ let best=0,dist=1e9; imgs.forEach((im,i)=>{ const x=Math.abs(im.offsetLeft-strip.scrollLeft-strip.offsetLeft); if(x<dist){dist=x;best=i;} }); return best; };
-    const go=i=>{ i=Math.max(0,Math.min(imgs.length-1,i)); strip.scrollTo({left:imgs[i].offsetLeft-strip.offsetLeft,behavior:'smooth'}); };
-    const upd=()=>{ pos.textContent=(cur()+1)+' / '+imgs.length; };
-    strip.addEventListener('scroll',()=>{ clearTimeout(strip._t); strip._t=setTimeout(upd,60); });
-    d.querySelector('.prev').addEventListener('click',()=>go(cur()-1));
-    d.querySelector('.next').addEventListener('click',()=>go(cur()+1));
-    strip.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'){go(cur()+1);e.preventDefault();} if(e.key==='ArrowLeft'){go(cur()-1);e.preventDefault();} });
-    const fs=d.querySelector('.fs');
-    if(!d.requestFullscreen){ fs.hidden=true; }
-    // 16:9 全螢幕時要求手機轉成橫向（Screen Orientation API：Android Chrome 支援；iPhone Safari 不支援，失敗就照原樣）
-    const lockLand=()=>{ if(d.dataset.r==='16x9' && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{}); };
-    const unlock=()=>{ if(screen.orientation && screen.orientation.unlock) try{ screen.orientation.unlock(); }catch(e){} };
-    fs.addEventListener('click',()=>{ const i=cur(); (document.fullscreenElement?document.exitFullscreen():d.requestFullscreen().then(lockLand)).then(()=>setTimeout(()=>go(i),200)); });
-    // 兩組投影片都會收到 fullscreenchange：只處理自己的。之前 4:5 那組在 16:9 進全螢幕時誤以為「離開了」而解除橫向鎖定，
-    // 手機轉一下又轉回來（2026-11-23 用 Android 手機實測發現）。所以記住「自己有沒有在全螢幕」，自己離開時才解除。
-    document.addEventListener('fullscreenchange',()=>{
-      const on=document.fullscreenElement===d;
-      if(on){ d._fs=true; fs.textContent='離開全螢幕'; strip.focus(); }
-      else if(d._fs){ d._fs=false; fs.textContent='全螢幕'; unlock(); }
+  const bk=document.querySelector('.bk'); if(!bk) return;
+  const $=q=>bk.querySelector(q), stage=$('.bk-stage'), book=$('.bk-book'), L=$('.bk-l'), R=$('.bk-r'), leaf=$('.bk-leaf'), F=$('.bk-f'), B=$('.bk-b');
+  const picks=[...bk.querySelectorAll('.bk-pick button')], prev=$('.prev'), next=$('.next'), pos=$('.pos'), jump=$('select'), fs=$('.fs');
+  const calm=matchMedia('(prefers-reduced-motion: reduce)');
+  const decks={}; bk.querySelectorAll('.bk-strip').forEach(s=>decks[s.dataset.r]={imgs:[...s.querySelectorAll('img')].map(i=>({src:i.getAttribute('src'),alt:i.alt,t:i.dataset.t})), a:+s.dataset.a, toc:JSON.parse(s.dataset.toc||'null')});
+  // c＝翻過了幾張紙。攤開兩頁：左邊是第 2c 頁、右邊是第 2c+1 頁；一次一頁：就是第 c+1 頁（c 從 0 算）
+  let live=!('IntersectionObserver' in window);   // 捲到書附近才開始載圖
+  let r=innerHeight<480&&decks['16x9']?'16x9':(decks['4x5']?'4x5':'16x9'), two=false, c=0, busy=false;
+  const D=()=>decks[r], N=()=>D().imgs.length, last=()=>two?Math.floor(N()/2):N()-1;
+  const left=k=>two?2*k-1:-1, right=k=>two?2*k:k, pageOf=k=>Math.min(N()-1,two?Math.max(0,2*k-1):k), at=p=>two?Math.ceil(p/2):p;
+  function put(el,i,links){   // 把第 i 頁（從 0 算）放進一面；links＝目錄頁放上可以點的區塊
+    el.querySelectorAll('.bk-go').forEach(b=>b.remove());
+    const im=el.querySelector('img'), p=D().imgs[i];
+    if(!p){ el.hidden=!el.classList.contains('bk-face'); im.removeAttribute('src'); im.alt=''; return; }
+    el.hidden=false; if(live&&im.getAttribute('src')!==p.src) im.src=p.src; im.alt=links?p.alt:'';
+    const toc=D().toc;
+    if(links&&toc&&toc.at===i+1) toc.rows.forEach(t=>{ const b=document.createElement('button'); b.type='button'; b.className='bk-go'; b.setAttribute('aria-label','翻到「'+t.name+'」，第 '+t.page+' 頁');
+      b.style.cssText=`left:${t.x}%;top:${t.y}%;width:${t.w}%;height:${t.h}%`; b.dataset.p=t.page-1; el.append(b); });
+  }
+  const shift=k=>two?(k===0?-25:right(k)>=N()?25:0):0;   // 只有封面或封底時，把那一頁放到正中間
+  function render(){
+    put(L,left(c),true); put(R,right(c),true); leaf.hidden=true; stage.style.setProperty('--sh',0);
+    book.style.transform=`translateX(${shift(c)}%)`;
+    const a=left(c), b=right(c), shown=[a,b].filter(i=>i>=0&&i<N()).map(i=>i+1);
+    pos.textContent=shown.join('–')+' / '+N(); prev.disabled=c===0;
+    next.textContent=c===last()?'↺':'›'; next.setAttribute('aria-label',c===last()?'回到封面':'下一頁'); jump.value=pageOf(c);
+    if(live) for(let k=c-2;k<=c+3;k++) [left(k),right(k)].forEach(i=>{ const p=D().imgs[i]; if(p&&!p.pre){ p.pre=new Image(); p.pre.src=p.src; } });   // 前後幾頁先載好，翻的時候才不會空白
+  }
+  let turn=null;   // 正在翻的那張紙：{to, dir, t}，t＝0 還沒翻、1 翻完
+  function begin(to){
+    live=true;
+    const dir=to>c?1:-1, lo=dir>0?c:to, hi=dir>0?to:c;
+    turn={to,dir,t:0};
+    put(L,left(lo)); put(R,right(hi)); put(F,right(lo)); put(B,two?left(hi):-1); leaf.hidden=false; angle(0);
+  }
+  function angle(t){
+    turn.t=t; const k=turn.dir>0?t:1-t;
+    leaf.style.transform=`rotateY(${-k*(two?180:92)}deg)`;
+    stage.style.setProperty('--sh',(two?Math.sin(Math.PI*k)*.5:k*.5).toFixed(3));
+  }
+  function settle(end){   // 從現在的角度翻到底（end=1）或放回去（end=0）
+    busy=true; const from=turn.t, ms=Math.max(140,(two?760:460)*Math.abs(end-from)), t0=performance.now();
+    if(end) book.style.transform=`translateX(${shift(turn.to)}%)`;
+    const done=()=>{ if(end) c=turn.to; turn=null; busy=false; render(); };
+    if(calm.matches){ done(); return; }
+    requestAnimationFrame(function step(now){
+      const x=Math.min(1,Math.max(0,(now-t0)/ms)), e=x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+      angle(from+(end-from)*e); if(x<1) requestAnimationFrame(step); else done();
     });
-    upd();
+  }
+  function headH(){   // 頁首＋捲下去才出現的段落選單
+    const h=document.querySelector('.site-header'), m=document.querySelector('.toc-menu'), bar=m&&m.closest('.tw')&&m.closest('.tw').parentElement;
+    return (h?h.offsetHeight:0)+(bar?bar.offsetHeight:0);
+  }
+  function align(){   // 翻頁時，書如果沒有整本在畫面裡，順手捲到頁首下面，不用自己對位置
+    if(bk.classList.contains('full')) return;
+    const top=headH(), b=stage.getBoundingClientRect(), end=$('.bk-ctl').getBoundingClientRect().bottom;
+    if(b.top<top-1||end>innerHeight) scrollBy({top:b.top-top,behavior:calm.matches?'auto':'smooth'});
+  }
+  function go(to){ to=Math.max(0,Math.min(last(),to)); if(busy||turn||to===c) return; align(); begin(to); settle(1); }
+  const fwd=()=>go(c===last()?0:c+1), back=()=>go(c-1);
+  function fit(){   // 書的大小：寬度和高度都塞得下；直式夠寬就攤開兩頁
+    const p=turn||busy?null:pageOf(c), full=bk.classList.contains('full'), W=stage.clientWidth, a=D().a;
+    const H=innerHeight-(full?$('.bk-ctl').offsetHeight+26:headH()+$('.bk-ctl').offsetHeight+56);
+    const was=two; two=r==='4x5'&&W>=720;
+    const h=Math.max(full?160:Math.min(420,W/a,innerHeight-24),Math.min(H,(two?W/2:W)/a)), w=Math.min(two?W/2:W,h*a);
+    book.style.width=(two?2*w:w)+'px'; book.style.height=w/a+'px'; bk.classList.toggle('bk-one',!two);
+    if(p!==null){ if(was!==two) c=at(p); render(); }
+  }
+  function show(v){ const p=decks[v].imgs.length===N()?pageOf(c):0; r=v;   // 兩個版本頁數不同（內容不是一對一）就從封面開始
+    jump.replaceChildren(...D().imgs.map((x,i)=>new Option((i+1)+'　'+x.t,i))); picks.forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===v)); two=false; c=0; fit(); c=at(Math.min(p,N()-1)); render(); }
+  picks.forEach(b=>b.addEventListener('click',()=>{ if(!busy&&!turn) show(b.dataset.r); }));
+  prev.addEventListener('click',back); next.addEventListener('click',fwd);
+  jump.addEventListener('change',()=>go(at(+jump.value)));
+  // 拖著翻：手指或滑鼠左右拉，紙跟著走；放開時超過一點點就翻過去，不然放回來。放大（兩指縮放）看的時候不翻頁
+  let d=null, dragged=false;
+  const zoomed=()=>window.visualViewport&&visualViewport.scale>1.05;
+  if(window.visualViewport) visualViewport.addEventListener('resize',()=>{ stage.style.touchAction=zoomed()?'auto':''; });
+  stage.addEventListener('pointerdown',e=>{ dragged=false; if(e.button||!e.isPrimary||busy||turn||zoomed()) { d=null; return; } d={x:e.clientX,y:e.clientY,id:e.pointerId,time:e.timeStamp}; });
+  stage.addEventListener('pointermove',e=>{
+    if(!d||e.pointerId!==d.id) return; const dx=e.clientX-d.x;
+    if(!turn){ if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(e.clientY-d.y)) return; const to=c+(dx<0?1:-1); dragged=true; if(to<0||to>last()){ d=null; return; } begin(to); try{ stage.setPointerCapture(d.id); }catch(x){} }
+    angle(Math.max(0,Math.min(1,-dx*turn.dir/(book.clientWidth*(two?.8:.9)))));
   });
+  const drop=e=>{ if(!d||e.pointerId!==d.id) return; const o=d; d=null; if(turn&&!busy) settle(e.type==='pointerup'&&(turn.t>.25||(turn.t>.06&&e.timeStamp-o.time<260))?1:0); };
+  stage.addEventListener('pointerup',drop); stage.addEventListener('pointercancel',drop);
+  stage.addEventListener('click',e=>{
+    if(dragged||zoomed()){ dragged=false; return; }
+    const g=e.target.closest('.bk-go'); if(g){ go(at(+g.dataset.p)); return; }
+    const b=stage.getBoundingClientRect(); if((e.clientX-b.left)/b.width<(two?.5:.3)&&c>0) back(); else fwd();
+  });
+  bk.addEventListener('keydown',e=>{ if(e.target===jump) return; if(e.key==='ArrowRight'){ fwd(); e.preventDefault(); } if(e.key==='ArrowLeft'){ back(); e.preventDefault(); } });
+  // 全螢幕：iPhone 的 Safari 不支援真的全螢幕，就把書鋪滿整個畫面。橫式在 Android 順便轉成橫的
+  function full(on){ bk.classList.toggle('full',on); document.documentElement.classList.toggle('bk-lock',on); fs.textContent=on?'離開':'全螢幕'; fs.setAttribute('aria-label',on?'離開全螢幕':'全螢幕'); fit();
+    const o=screen.orientation; if(!on&&o&&o.unlock) try{ o.unlock(); }catch(e){} }
+  const lock=()=>{ const o=screen.orientation; fit(); if(r==='16x9'&&o&&o.lock) o.lock('landscape').catch(()=>{}); };
+  fs.addEventListener('click',()=>{ const on=!bk.classList.contains('full');
+    full(on); if(on&&bk.requestFullscreen) bk.requestFullscreen().then(lock,()=>{}); if(!on&&document.fullscreenElement) document.exitFullscreen().catch(()=>{}); });
+  document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement&&bk.classList.contains('full')) full(false); else fit(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&bk.classList.contains('full')) full(false); });
+  let rt; addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(fit,120); });
+  addEventListener('load',()=>{ if(!turn&&!busy) fit(); });   // 段落選單比較晚才放進頁首，載入完再量一次高度
+  bk.classList.add('on'); stage.hidden=false; $('.bk-ctl').hidden=false; $('.bk-pick').hidden=false; $('.bk-tip').hidden=false; show(r);
+  if(!live) new IntersectionObserver((es,o)=>{ if(es.some(e=>e.isIntersecting)){ o.disconnect(); live=true; if(!turn&&!busy) render(); } },{rootMargin:'900px 0px'}).observe(stage);
 })();
 
 /* 網址帶 #代號 時打開那一塊；外面的組收起來也一起打開（2026-11-26：指標分組可以收合） */

@@ -2696,8 +2696,14 @@ def tile(code, name, kind, s, stale):
     else:
         bg = "#1f2126"
     st = f'<small class="stale">停在 {md(s[-1][0])}</small>' if stale else ""
-    return (f'<a class="tile" href="#i-{code}" style="background:{bg}"><span class="tn">{name}{flags(code)}</span>'
-            f'<b class="tc">{chg}</b><span class="tv">{fmt_value(code, s[-1][1])}</span>{st}</a>')
+    val = fmt_value(code, s[-1][1])
+    # 磚塊窄（手機約 110px），兩個字最多的指標用短一點的寫法，列表維持完整寫法（2026-12-25）
+    if kind == "flow":   # 大字＝今天買賣超（和其他磚塊一樣看今天），小字＝近 5 日合計
+        chg, val = val, f"5日 {sum(v for _, v in s[-5:]):+,.0f} 億"
+    elif code == "txf_foreign":
+        val = val.replace("淨多單", "淨多").replace("淨空單", "淨空")
+    return (f'<a class="tile" href="#i-{code}" style="background:{bg}"><span class="tn">{name}</span>'
+            f'<b class="tc">{chg}</b><span class="tb"><span class="tv">{val}</span>{flags(code)}</span>{st}</a>')
 
 
 def group_stats(items):
@@ -2748,14 +2754,11 @@ THEME_CSS = (":root{color-scheme:dark;" + "".join(f"--c-{n}:{d};" for d, (n, _) 
              # 列印／存成 PDF（2026-11-30，每天寄信的附件）：一律用淺色印在白紙上，磚塊底色照印；按鈕類不印
              '@media print{:root,:root[data-theme="light"]{color-scheme:light;' + "".join(f"--c-{n}:{l};" for _, (n, l) in PALETTE.items()) + "}"
              "*{-webkit-print-color-adjust:exact;print-color-adjust:exact}"
-             ".to-top,.xp,.theme-toggle,.updn,.scroll-line,.scroll-plane{display:none!important}}"
-             ".theme-toggle{font:inherit;font-size:13px;color:var(--c-muted);background:transparent;border:1px solid var(--c-rule3);"
-             "border-radius:6px;padding:0 10px;min-height:32px;margin-left:8px;cursor:pointer;white-space:nowrap;flex:none}"
+             ".to-top,.xp,.dset,.scroll-line,.scroll-plane{display:none!important}}"
              # 漲跌顏色切換（2026-11-27 Robert）：CSS 本身是紅漲綠跌（台灣），data-updn="us" 時綠漲紅跌（美國）；
              # 2026-12-01 起頁首腳本預設加上 data-updn="us"（見 THEME_HEAD），選「台股」才紅漲綠跌；晴雨日曆配色不變
              ':root[data-updn="us"]{--c-up:#3fb27f;--c-down:#ef6a5f}'
              ':root[data-theme="light"][data-updn="us"]{--c-up:#18794e;--c-down:#c5302a}'
-             ".theme-toggle:hover{color:var(--c-accent);border-color:var(--c-accent)}"
              # 回到頂端（2026-11-27 Robert：長的頁面手機、電腦都要有，看得到但不打擾）：右下角小圓鈕，捲超過約 1.5 個螢幕才出現
              ".to-top{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;width:44px;height:44px;border-radius:50%;"
              "border:1px solid var(--c-rule3);background:color-mix(in srgb,var(--c-surface) 88%,transparent);color:var(--c-muted);cursor:pointer;"
@@ -2827,31 +2830,36 @@ THEME_CSS = (":root{color-scheme:dark;" + "".join(f"--c-{n}:{d};" for d, (n, _) 
              ".dls a{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;margin:4px 6px 4px 0;border:1px solid var(--c-rule3);"
              "border-radius:6px;color:var(--c-ink);text-decoration:none}.dls a:hover{border-color:var(--c-accent);color:var(--c-accent)}"
              ".dls a:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}"
-             # 漲跌顏色兩段式（台股｜美股）：選中的那段橘底；色點用變數，切換時自己變色
-             ".updn{display:flex;align-items:center;gap:0;margin-left:8px;flex:none;font-size:13px}"
-             ".updn button{font:inherit;display:flex;align-items:center;gap:6px;color:var(--c-muted);background:transparent;"
-             "border:1px solid var(--c-rule3);padding:0 10px;min-height:32px;cursor:pointer;white-space:nowrap}"
-             ".updn button:first-child{border-radius:6px 0 0 6px}.updn button:nth-child(2){border-radius:0 6px 6px 0;border-left:0}"
-             ".updn button[aria-pressed=true]{background:var(--c-accent);border-color:var(--c-accent);color:var(--c-bg);font-weight:700}"
-             ".updn button:hover{color:var(--c-accent)}.updn button[aria-pressed=true]:hover{color:var(--c-bg)}"
-             ".updn button:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}"
-             ".updn .flag{width:20px;height:14px;border-radius:2px;flex:none}"
+             # 顯示設定（2026-12-25）：頁首一顆按鈕，面板裡兩組兩段式按鈕，選中的那段橘底
+             ".dset{position:relative;margin-left:8px;flex:none;font-size:13px}"
+             ".dset-btn{font:inherit;display:flex;align-items:center;gap:6px;color:var(--c-muted);background:transparent;"
+             "border:1px solid var(--c-rule3);border-radius:6px;padding:0 10px;min-height:32px;cursor:pointer;white-space:nowrap}"
+             ".dset-btn:hover,.dset-btn[aria-expanded=true]{color:var(--c-accent);border-color:var(--c-accent)}"
+             ".dset-panel{position:absolute;top:calc(100% + 6px);right:0;z-index:30;padding:14px;display:flex;flex-direction:column;gap:14px;"
+             "background:var(--c-surface);border:1px solid var(--c-rule3);border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.4)}"
+             ".dset-panel[hidden]{display:none}"
+             ':root[data-theme="light"] .dset-panel{box-shadow:0 10px 24px rgba(0,0,0,.12)}'
+             ".dset-row>span{display:block;margin-bottom:6px;color:var(--c-muted);font-size:12px}"
+             ".seg{display:flex}.seg button{flex:1;font:inherit;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--c-ink);background:transparent;"
+             "border:1px solid var(--c-rule3);padding:0 12px;min-height:40px;cursor:pointer;white-space:nowrap}"
+             ".seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0;border-left:0}"
+             ".seg button[aria-pressed=true]{background:var(--c-accent);border-color:var(--c-accent);color:var(--c-bg);font-weight:700}"
+             ".seg button:hover{color:var(--c-accent)}.seg button[aria-pressed=true]:hover{color:var(--c-bg)}"
+             ".dset button:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}"
+             ".seg svg{width:20px;height:14px;border-radius:2px;flex:none}"
              # 指標名稱旁的小國旗（2026-12-01）：小小的、不搶名稱；兩面（匯率）之間留一點縫
              ".mfs{display:inline-flex;gap:2px;margin-left:5px;vertical-align:-1px;line-height:0}.mf{display:inline-flex}"
-             # 磚塊：國旗固定在右下角，名稱長的磚塊不會被擠成兩行、高度一致
-             ".tile{position:relative}.tile .mfs{position:absolute;right:10px;bottom:10px;margin:0}"
+             # 磚塊：國旗固定在右下角，名稱長的磚塊不會被擠成兩行、高度一致；
+             # 和數字排同一行，數字太長時國旗自己換到下一行，不會疊在一起（2026-12-25）
+             ".tile .tb{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 4px}"
+             ".tile .mfs{margin:0 0 0 auto}"
              # 列表：名稱和國旗同一行，副標在下面
              ".name .nm{display:block}"
              ".mf svg{width:14px;height:10px;border-radius:1.5px;box-shadow:0 0 0 .5px rgba(0,0,0,.25)}"
-             # 旁邊只放兩個三角形：▲ 是漲的顏色、▼ 是跌的顏色（2026-11-27 Robert：不要字和圓點，三角形方向＋顏色就夠）
-             ".updn-key{margin-left:10px;white-space:nowrap;font-size:14px;letter-spacing:2px}"
-             ".updn-key .k-up{color:var(--c-up)}.updn-key .k-dn{color:var(--c-down)}"
-             "@media (max-width:900px){.updn-key{display:none}}"
-             # 手機：只留國旗（字縮成 0 但還在，螢幕報讀和 title 照樣讀得到），才塞得進第一行
-             "@media (max-width:480px){.updn{order:2;margin-left:6px}.updn button{min-height:30px;padding:0 8px;gap:0;font-size:0}}"
-             ".theme-toggle:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}"
-             "@media (max-width:480px){.theme-toggle{order:2;margin-left:auto;min-height:30px}.site-header nav{order:3}}"
-             # 分享網站（2026-12-04）：和「切換淺色」同一種外框；手機只留圖示
+             # 按鈕上兩個三角形：▲ 是漲的顏色、▼ 是跌的顏色（2026-11-27 Robert：不要字和圓點，三角形方向＋顏色就夠）
+             ".updn-key{letter-spacing:1px}.updn-key .k-up{color:var(--c-up)}.updn-key .k-dn{color:var(--c-down)}"
+             "@media (max-width:480px){.dset{order:2;margin-left:auto}.dset-btn{min-height:30px}.site-header nav{order:3}}"
+             # 分享網站（2026-12-04）：和「顯示設定」同一種外框；手機只留圖示
              ".share-site{font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:5px;color:var(--c-muted);background:transparent;"
              "border:1px solid var(--c-rule3);border-radius:6px;padding:0 10px;min-height:32px;margin-left:8px;cursor:pointer;white-space:nowrap;flex:none}"
              ".share-site svg{width:15px;height:15px}"
@@ -2870,10 +2878,17 @@ THEME_HEAD = ("<script>/* 畫面出現前套用上次選的主題和漲跌顏色
               "document.documentElement.setAttribute('data-updn','us');}</script>")
 THEME_JS = """<script>
 (function(){
-  const root=document.documentElement, b=document.querySelector('.theme-toggle'); if(!b) return;
-  const paint=()=>{ const dark=root.getAttribute('data-theme')!=='light'; b.textContent=dark?'切換淺色':'切換深色'; b.setAttribute('aria-pressed',String(!dark)); };
-  b.addEventListener('click',()=>{ const next=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',next);
-    try{ localStorage.setItem('theme',next); }catch(e){} paint(); });
+  const root=document.documentElement, box=document.querySelector('.dset'); if(!box) return;
+  // 顯示設定（2026-12-25）：按一下打開；點外面或按 Esc 關掉。選了馬上變，記在瀏覽器
+  const dbtn=box.querySelector('.dset-btn'), panel=box.querySelector('.dset-panel');
+  const openSet=o=>{ panel.hidden=!o; dbtn.setAttribute('aria-expanded',String(o)); };
+  dbtn.addEventListener('click',()=>openSet(panel.hidden));
+  document.addEventListener('click',e=>{ if(!box.contains(e.target)) openSet(false); });
+  box.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!panel.hidden){ openSet(false); dbtn.focus(); } });
+  const themeBtns=box.querySelectorAll('.theme-seg button');
+  const paint=()=>{ const now=root.getAttribute('data-theme')==='light'?'light':'dark'; themeBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===now))); };
+  themeBtns.forEach(b=>b.addEventListener('click',()=>{ root.setAttribute('data-theme',b.dataset.v);
+    try{ localStorage.setItem('theme',b.dataset.v); }catch(e){} paint(); }));
   paint();
   // 回到頂端：捲超過約 1.5 個螢幕才出現（2026-11-27）
   const top=document.querySelector('.to-top');
@@ -2923,7 +2938,7 @@ THEME_JS = """<script>
       links.forEach((a,i)=>{ if(i===cur) a.setAttribute('aria-current','location'); else a.removeAttribute('aria-current'); }); };
     addEventListener('scroll',upd2,{passive:true}); addEventListener('resize',upd2); addEventListener('hashchange',()=>setTimeout(upd2,60));
     upd2(); }
-  // 漲跌顏色：台股（紅漲綠跌）｜美股（綠漲紅跌）兩段式，旁邊用色點標出現在的對應（2026-11-27 Robert 改成國旗兩段式）
+  // 漲跌顏色：綠漲紅跌（美股習慣）｜紅漲綠跌（台股習慣），按鈕上的 ▲▼ 跟著變色
   const g=document.querySelector('.updn'); if(!g) return;
   const paintU=()=>{ const us=root.getAttribute('data-updn')==='us';
     g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.v==='us')===us)));
@@ -2945,6 +2960,18 @@ FAVICON = ('<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.
            '%3Cline x1=\'26\' y1=\'50\' x2=\'22\' y2=\'60\' stroke=\'%236b9bf0\'/%3E%3Cline x1=\'38\' y1=\'50\' x2=\'34\' y2=\'60\' stroke=\'%236b9bf0\'/%3E'
            '%3Cline x1=\'50\' y1=\'50\' x2=\'46\' y2=\'60\' stroke=\'%236b9bf0\'/%3E%3C/g%3E%3C/svg%3E">')
 
+
+# 顯示設定（2026-12-25）：以前頁首直接放「切換淺色」和「台股｜美股」，後者看起來像在切換市場。
+# 收成一顆按鈕，打開才選，直接寫「綠漲紅跌／紅漲綠跌」；按鈕上的 ▲▼ 就是現在的漲跌顏色
+DISPLAY_SET = ('<div class="dset"><button type="button" class="dset-btn" aria-expanded="false" aria-controls="dset-panel">顯示設定'
+               '<span class="updn-key" aria-hidden="true"><b class="k-up">▲</b><b class="k-dn">▼</b></span></button>'
+               '<div class="dset-panel" id="dset-panel" hidden>'
+               '<div class="dset-row" role="group" aria-labelledby="dset-t1"><span id="dset-t1">底色</span><div class="seg theme-seg">'
+               '<button type="button" data-v="dark" aria-pressed="true">深色</button><button type="button" data-v="light" aria-pressed="false">淺色</button></div></div>'
+               '<div class="dset-row" role="group" aria-labelledby="dset-t2"><span id="dset-t2">漲跌顏色</span><div class="seg updn">'
+               f'<button type="button" data-v="us" aria-pressed="true" title="美股習慣">{FLAG_SVG["us"][1]}綠漲紅跌</button>'
+               f'<button type="button" data-v="tw" aria-pressed="false" title="台股習慣">{FLAG_SVG["tw"][1]}紅漲綠跌</button></div></div>'
+               '</div></div>')
 
 # 分享網站（2026-12-04 Robert：「直接快速分享給其他應用程式或 LINE」）：手機叫出系統分享選單（iPhone、Android 各自的樣子），
 # 電腦不支援的就複製網址。分享出去的是線上網址，不是本機檔案
@@ -3001,7 +3028,7 @@ def themed(page, path="index.html"):
     page = page.replace("</head>", f"{og_tags(page, path)}<style>{THEME_CSS}</style>\n{THEME_HEAD}\n{FAVICON}\n</head>", 1)
     # 2026-11-27 Robert：手冊（使用教學）和維修日誌另開新分頁
     page = re.sub(r'<a href="(guide|logbook)\.html"(?![^>]*target=)', r'<a href="\1.html" target="_blank" rel="noopener"', page)
-    page = re.sub(r'(<nav aria-label="(?:網站導覽|跳到這一頁的區塊)">.*?</nav>)', r'\1\n    <button type="button" class="theme-toggle" aria-pressed="false">切換淺色</button><div class="updn" role="group" aria-label="漲跌顏色"><button type="button" data-v="tw" aria-pressed="true" title="紅漲綠跌（台灣習慣）"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#e8112d"/><rect width="15" height="10" fill="#0a2a8c"/><polygon points="7.50,1.40 8.06,2.92 9.30,1.88 9.02,3.48 10.62,3.20 9.58,4.44 11.10,5.00 9.58,5.56 10.62,6.80 9.02,6.52 9.30,8.12 8.06,7.08 7.50,8.60 6.94,7.08 5.70,8.12 5.98,6.52 4.38,6.80 5.42,5.56 3.90,5.00 5.42,4.44 4.38,3.20 5.98,3.48 5.70,1.88 6.94,2.92" fill="#fff"/><circle cx="7.5" cy="5" r="2.05" fill="#0a2a8c"/><circle cx="7.5" cy="5" r="1.75" fill="#fff"/></svg>台股</button><button type="button" data-v="us" aria-pressed="false" title="綠漲紅跌（美國習慣）"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="0.000" width="30" height="1.538" fill="#b31942"/><rect y="3.077" width="30" height="1.538" fill="#b31942"/><rect y="6.154" width="30" height="1.538" fill="#b31942"/><rect y="9.231" width="30" height="1.538" fill="#b31942"/><rect y="12.308" width="30" height="1.538" fill="#b31942"/><rect y="15.385" width="30" height="1.538" fill="#b31942"/><rect y="18.462" width="30" height="1.538" fill="#b31942"/><rect width="12" height="10.769" fill="#0a3161"/><circle cx="1.4" cy="1.30" r=".45" fill="#fff"/><circle cx="3.8" cy="1.30" r=".45" fill="#fff"/><circle cx="6.2" cy="1.30" r=".45" fill="#fff"/><circle cx="8.6" cy="1.30" r=".45" fill="#fff"/><circle cx="11.0" cy="1.30" r=".45" fill="#fff"/><circle cx="2.6" cy="3.05" r=".45" fill="#fff"/><circle cx="5.0" cy="3.05" r=".45" fill="#fff"/><circle cx="7.4" cy="3.05" r=".45" fill="#fff"/><circle cx="9.8" cy="3.05" r=".45" fill="#fff"/><circle cx="1.4" cy="4.80" r=".45" fill="#fff"/><circle cx="3.8" cy="4.80" r=".45" fill="#fff"/><circle cx="6.2" cy="4.80" r=".45" fill="#fff"/><circle cx="8.6" cy="4.80" r=".45" fill="#fff"/><circle cx="11.0" cy="4.80" r=".45" fill="#fff"/><circle cx="2.6" cy="6.55" r=".45" fill="#fff"/><circle cx="5.0" cy="6.55" r=".45" fill="#fff"/><circle cx="7.4" cy="6.55" r=".45" fill="#fff"/><circle cx="9.8" cy="6.55" r=".45" fill="#fff"/><circle cx="1.4" cy="8.30" r=".45" fill="#fff"/><circle cx="3.8" cy="8.30" r=".45" fill="#fff"/><circle cx="6.2" cy="8.30" r=".45" fill="#fff"/><circle cx="8.6" cy="8.30" r=".45" fill="#fff"/><circle cx="11.0" cy="8.30" r=".45" fill="#fff"/><circle cx="2.6" cy="10.05" r=".45" fill="#fff"/><circle cx="5.0" cy="10.05" r=".45" fill="#fff"/><circle cx="7.4" cy="10.05" r=".45" fill="#fff"/><circle cx="9.8" cy="10.05" r=".45" fill="#fff"/></svg>美股</button><span class="updn-key" title="上漲、下跌現在的顏色"><b class="k-up">▲</b><b class="k-dn">▼</b></span></div>', page, count=1, flags=re.S)
+    page = re.sub(r'(<nav aria-label="(?:網站導覽|跳到這一頁的區塊)">.*?</nav>)', lambda m: m.group(1) + "\n    " + DISPLAY_SET + SHARE_BTN, page, count=1, flags=re.S)
     # 頁首底線上的進度線＋小飛機（機頭朝右；Material Icons 的 flight 轉 90 度）
     page = re.sub(r'(<header class="site-header">.*?)(</header>)',
                   r'\1  <span class="scroll-line" aria-hidden="true"></span>'
@@ -3011,7 +3038,6 @@ def themed(page, path="index.html"):
     to_top = ('<button type="button" class="to-top" aria-label="回到頂端" title="回到頂端">'
               '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
               '<path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></button>')
-    page = re.sub(r'(<div class="updn" .*?</span></div>)', lambda m: m.group(1) + SHARE_BTN, page, count=1, flags=re.S)
     return page.replace("</body>", to_top + '<p class="share-msg" role="status" hidden></p>' + "\n" + THEME_JS + SHARE_JS + "\n</body>", 1)
 
 
@@ -3118,13 +3144,15 @@ def build():
             s = series_map[code]
             if not s:
                 rows_html.append(f'<div class="row nodata"><span class="name"><span class="nm">{name}{flags(code)}</span><small>{sub}</small></span><span class="stale">抓不到資料</span></div>')
-                group_tiles.append(f'<span class="tile nodata"><span class="tn">{name}{flags(code)}</span><span class="stale">抓不到資料</span></span>')
+                group_tiles.append(f'<span class="tile nodata"><span class="tn">{name}</span><span class="tb"><span class="stale">抓不到資料</span>{flags(code)}</span></span>')
                 continue
             chg, color = fmt_change(code, kind, s)
             sv = [v for _, v in s[-SPARK_DAYS:]]
             if kind == "flow":   # 買賣超：小走勢圖畫累計，每天的數字跳來跳去看不出方向
                 sv = [sum(sv[:k + 1]) for k in range(len(sv))]
             spark = spark_points(sv)
+            # 線的顏色看這 3 個月是漲還是跌（2026-12-25；以前跟著今天，常常一路往下的線卻是漲的顏色）
+            spark_col = (UP if sv[-1] > sv[0] else DN if sv[-1] < sv[0] else FLAT) if kind == "price" else FLAT
             stale = ""
             if s[-1][0] < newest[group]:
                 stale = f'<small class="stale">資料停在 {md(s[-1][0])}</small>'
@@ -3136,7 +3164,7 @@ def build():
     <span class="name"><span class="nm">{name}{flags(code)}</span><small>{sub}</small>{stale}</span>
     <span class="value">{fmt_value(code, s[-1][1])}</span>
     <span class="chg" style="color:{color}">{chg}</span>
-    <svg class="spark" viewBox="0 0 84 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="{spark}" stroke="{color}" stroke-width="1.4" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
+    <svg class="spark" viewBox="0 0 84 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="{spark}" stroke="{spark_col}" stroke-width="1.4" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
   </summary>
   {chart_block(code, kind)}
   {facts_block(code, kind, s)}
@@ -3165,8 +3193,8 @@ def build():
         if last:   # 磚塊最後加一塊景氣燈號（底色＝燈號顏色）
             lc = dict((nm, col) for nm, col, _ in NDC_LIGHTS).get(last[2], "#5a5d64")
             tiles_html.append(f'<h3><a href="#ndc">景氣（每月）</a></h3><div class="tiles">'
-                              f'<a class="tile" href="#ndc" style="background:{tint(lc, 0.35)}"><span class="tn">景氣燈號{flags("ndc")}</span>'
-                              f'<b class="tc">{last[2]}燈 {last[1]} 分</b><span class="tv">{int(last[0][5:7])} 月</span></a></div>')
+                              f'<a class="tile" href="#ndc" style="background:{tint(lc, 0.35)}"><span class="tn">景氣燈號</span>'
+                              f'<b class="tc">{last[2]}燈 {last[1]} 分</b><span class="tb"><span class="tv">{int(last[0][5:7])} 月</span>{flags("ndc")}</span></a></div>')
     n_all = sum(1 for code, *_ in ROWS if series_map[code])
     overview = (f'<section class="overview" id="overview"><div class="ovhead"><h2>全部 {n_all} 個指標</h2>'
                 f'<span>顏色深淺＝今天漲跌幅大小 · 點一下看走勢</span></div>{"".join(tiles_html)}</section>')
@@ -3236,14 +3264,14 @@ h2{{margin:0;font-size:13px;font-weight:600;color:#a7a59e;letter-spacing:.06em}}
 .cell-off{{border:1px dashed #262930;border-radius:4px}}
 .calside small{{font-size:12px;color:#8f8d87;flex:1;text-align:left;align-self:center}}.calside .tu{{display:flex;flex-direction:column;justify-content:space-around}}
 .cell{{aspect-ratio:5/4;border-radius:4px;border:0;padding:0;cursor:pointer;min-width:24px;background:none;display:flex;flex-direction:column;gap:2px}}
-.ch{{flex:1;display:grid;place-items:center;border-radius:3px;min-height:0}}
-.ci{{width:60%;max-width:26px;height:auto;stroke-width:7}}
+.ch{{flex:1;position:relative;border-radius:3px;min-height:0}}
+.ci{{position:absolute;inset:0;width:100%;height:100%;stroke-width:7}}
 .calside{{display:flex;gap:4px;font-size:12px;color:#8f8d87;text-align:center}}
 .cell:hover,.cell:focus-visible{{outline:2px solid #d97757;outline-offset:1px}}
 .calhead span{{text-align:right;line-height:1.5}}
 .calwrap{{position:relative}}
 .caltip{{position:absolute;z-index:5;left:0;right:0;background:#1c1f24;color:#ecebe6;border:1px solid #3a3d44;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.6;white-space:pre-line;box-shadow:0 6px 18px rgba(0,0,0,.35)}}
-.calnote{{margin:6px 0 0;font-size:12px;color:#8f8d87}}
+.block p.calnote{{margin:6px 0 0;font-size:12px;color:#8f8d87}}
 .cell.today{{outline:2px solid #ecebe6;outline-offset:1px}}
 .group h2{{margin-bottom:6px}}
 details{{border-top:1px solid #262930}}
@@ -3464,7 +3492,7 @@ tr.inside td{{white-space:normal;font-size:12px;line-height:1.6;color:#8f8d87;pa
 <script src="https://robert3h.github.io/lsa711/js/lsa-recs.js" defer></script>
 <footer class="site-footer">
   <div class="foot">
-    <p>點任一行展開走勢，可切換 5 天到最長；手指或滑鼠移到圖上看當天數字；滑鼠按住拖曳、手指左右滑，量一段期間的漲跌。小走勢圖是近 3 個月。資料來源：{SOURCES_TEXT}。</p>
+    <p>點任一行展開走勢，可切換 5 天到最長；手指或滑鼠移到圖上看當天數字；滑鼠按住拖曳、手指左右滑，量一段期間的漲跌。小走勢圖是近 3 個月，顏色看這 3 個月是漲還是跌。資料來源：{SOURCES_TEXT}。</p>
     <details>
       <summary>晴雨怎麼判斷（草案）</summary>
       <p style="margin:6px 0 0">先看漲跌：台股和前一晚標普 500 都收紅是晴；有一個跌超過 1% 是雨；其他是陰。<br>再看 VIX：高於 25 降一級（晴→陰、陰→雨）；在 20～25 之間時，晴最多算陰。<br>日曆每格上半是台股、下半是前一晚美股，各自用同一套規則；滑過或點一下格子看收盤。</p>

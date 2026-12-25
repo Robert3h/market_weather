@@ -69,6 +69,14 @@ jobs:
         timeout-minutes: 4
         run: sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk)
 
+      # 上線前檢查（2026-12-25）：無頭 Chrome 把網站真的打開一次。沒過 → 資料照存、網頁不存也不部署（線上保留舊版），
+      # 最後一步亮紅燈，GitHub 會寄信通知
+      - name: 上線前檢查
+        id: check
+        continue-on-error: true
+        timeout-minutes: 6
+        run: python3 -I scripts/check_site.py
+
       - name: 產生分享預覽圖
         continue-on-error: true
         timeout-minutes: 3
@@ -78,14 +86,20 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "${{ steps.check.outcome }}" != "success" ]; then   # 網頁壞了：只存資料，網頁退回上一版
+            git checkout -q -- website && git clean -fdq website
+          fi
           git add data website
           if git diff --cached --quiet; then
             echo "完全沒有變化，不 commit。"
             exit 0
           fi
           if git diff --cached --quiet -- 'data/*.csv' ':!data/fetch_log.csv' && [ "${{ github.event_name }}" = "schedule" ]; then
-            echo "行情沒有變化（可能是假日），不 commit。"
-            exit 0
+            # 2026-12-25：有來源抓不到（或剛恢復）時，紀錄一定要存，不然警報和頁面上的「連不上」會算錯天數
+            if ! python3 -I scripts/check_sources.py --need-save; then
+              echo "行情沒有變化（可能是假日），不 commit。"
+              exit 0
+            fi
           fi
           git commit -m "自動更新資料 $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
           # 萬一還是遇到別人剛推的新版本：網頁和資料都是這次剛產生的比較新，衝突時以這次為準（-X theirs＝正在套用的這次 commit）
@@ -93,9 +107,11 @@ jobs:
           git push
 
       - name: 準備部署
+        if: steps.check.outcome == 'success'
         uses: actions/configure-pages@v5
 
       - name: 打包網站（website/ 資料夾）
+        if: steps.check.outcome == 'success'
         uses: actions/upload-pages-artifact@v3
         with:
           path: website
@@ -103,10 +119,12 @@ jobs:
       # 2026-11-24 連續 3 次失敗：打包上傳成功，但 0.03 秒後部署就去找，GitHub 還沒登記好 →「No artifacts named github-pages」。
       # 所以先等 15 秒再部署；還是失敗就再等 30 秒重試一次。
       - name: 等打包好的網站登記完成
+        if: steps.check.outcome == 'success'
         run: sleep 15
 
       - name: 部署到 GitHub Pages
         id: deploy_first
+        if: steps.check.outcome == 'success'
         continue-on-error: true
         uses: actions/deploy-pages@v4
 
@@ -118,3 +136,23 @@ jobs:
         id: deploy_retry
         if: steps.deploy_first.outcome == 'failure'
         uses: actions/deploy-pages@v4
+
+      - name: 上線前檢查沒過 → 亮紅燈
+        if: steps.check.outcome != 'success'
+        run: |
+          echo "::error title=網站沒有更新::上線前檢查沒過，線上保留舊版；抓到的資料已經存好。原因看上面「上線前檢查」那一步。"
+          exit 1
+
+  # 資料來源警報（2026-12-25）：網站照常更新完，再看有沒有來源連續好幾天抓不到。
+  # 第 2 天亮一次紅燈，之後每 5 天一次（規則在 scripts/check_sources.py）。這個紅燈不影響網站
+  sources:
+    name: 資料來源警報
+    needs: update
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: 有沒有來源連續抓不到
+        run: python3 -I scripts/check_sources.py

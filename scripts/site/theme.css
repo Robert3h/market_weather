@@ -1,0 +1,121 @@
+:root{color-scheme:dark;__DARK__}
+:root[data-theme="light"]{color-scheme:light;__LIGHT__}
+/* 列印／存成 PDF（2026-11-30，每天寄信的附件）：一律用淺色印在白紙上，磚塊底色照印；按鈕類不印 */
+@media print{:root,:root[data-theme="light"]{color-scheme:light;__LIGHT__}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.to-top,.xp,.dset,.scroll-line,.scroll-plane{display:none!important}}
+/* 漲跌顏色切換（2026-11-27 Robert）：CSS 本身是紅漲綠跌（台灣），data-updn="us" 時綠漲紅跌（美國）； */
+/* 2026-12-01 起頁首腳本預設加上 data-updn="us"（見 THEME_HEAD），選「台股」才紅漲綠跌；晴雨日曆配色不變 */
+:root[data-updn="us"]{--c-up:#3fb27f;--c-down:#ef6a5f}
+:root[data-theme="light"][data-updn="us"]{--c-up:#18794e;--c-down:#c5302a}
+/* 回到頂端（2026-11-27 Robert：長的頁面手機、電腦都要有，看得到但不打擾）：右下角小圓鈕，捲超過約 1.5 個螢幕才出現 */
+.to-top{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;width:44px;height:44px;border-radius:50%;
+border:1px solid var(--c-rule3);background:color-mix(in srgb,var(--c-surface) 88%,transparent);color:var(--c-muted);cursor:pointer;
+display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transform:translateY(8px);
+transition:opacity .2s,transform .2s,visibility .2s;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.to-top.show{opacity:.85;visibility:visible;transform:none}
+.to-top:hover{opacity:1;color:var(--c-accent);border-color:var(--c-accent)}
+.to-top:focus-visible{opacity:1;outline:2px solid var(--c-accent);outline-offset:2px}
+.to-top svg{width:18px;height:18px}
+@media (min-width:900px){.to-top{right:24px;bottom:24px}}
+@media (prefers-reduced-motion:reduce){.to-top{transition:none}}
+body:has(:fullscreen) .to-top{display:none}
+/* 捲動位置小飛機（2026-11-29 Robert：照 LSA 頂端小飛機）：頁首底線上一條橘色進度線，飛機停在最前端； */
+/* 剛打開在最左邊，捲到底抵達最右邊。只是裝飾：不能點、報讀軟體跳過，也不擋到下面的東西 */
+/* 2026-11-29 Robert：「從左邊到右邊會有點被切掉」→ 兩端各留 6px，飛機不貼螢幕邊；z-index 讓飛機疊在段落選單上面（選單淡入後原本蓋住下半身） */
+.scroll-line{position:absolute;left:0;bottom:-1px;height:2px;width:calc(15px + var(--sp,0) * (100% - 30px));background:var(--c-accent);z-index:3;
+pointer-events:none}
+.scroll-plane{position:absolute;bottom:-9px;left:calc(6px + var(--sp,0) * (100% - 30px));width:18px;height:18px;z-index:3;
+color:var(--c-ink);pointer-events:none}
+:root[data-theme="light"] .scroll-plane{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}
+/* 段落下拉選單（2026-11-29 Robert：「希望還能夠有下拉選單可以快速定位，參考 LSA 專案做法」）： */
+/* 疊在頁首下緣，捲過第一個段落才淡入；「目前段落 ▾」點開列出全部，右邊「3 / 9」。頁首已經有一排導覽，所以只做下拉、不做一排式 */
+.toc-bar{position:absolute;top:100%;left:0;right:0;background:var(--c-bg);border-bottom:1px solid var(--c-rule);
+opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .2s,transform .2s,visibility 0s linear .2s}
+.toc-bar.show{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s}
+.toc-bar .tw{max-width:1180px;margin:0 auto;padding:2px 1rem;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.toc-menu{position:relative;min-width:0;flex:1 1 auto}
+.toc-toggle{font:inherit;font-size:14px;color:var(--c-muted);background:none;border:0;cursor:pointer;display:flex;align-items:center;
+max-width:100%;min-height:36px;padding:0 6px 0 0;text-align:left}
+.toc-toggle:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px;border-radius:3px}
+.toc-here{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--c-ink)}
+.toc-toggle:hover .toc-here{color:var(--c-accent)}
+.toc-caret{color:var(--c-accent);margin-left:6px}
+.toc-count{flex:none;white-space:nowrap;color:var(--c-muted);font-size:12px}
+.toc-list{position:absolute;top:100%;left:0;z-index:25;min-width:14rem;max-width:min(22rem,calc(100vw - 32px));max-height:60vh;overflow-y:auto;
+margin:4px 0 0;padding:6px 0;list-style:none;background:var(--c-surface);border:1px solid var(--c-rule);border-left:3px solid var(--c-accent);
+border-radius:4px;box-shadow:0 10px 28px rgba(0,0,0,.4);font-size:15px}
+.toc-list[hidden]{display:none}
+.toc-list a{display:flex;align-items:center;min-height:40px;padding:0 16px;color:var(--c-ink);text-decoration:none}
+.toc-list a:hover,.toc-list a:focus-visible{color:var(--c-accent);background:var(--c-bg)}
+.toc-list a[aria-current]{color:var(--c-accent);font-weight:700}
+.toc-list .n{color:var(--c-muted);font-size:12px;margin-right:10px;font-variant-numeric:tabular-nums}
+:root[data-theme="light"] .toc-list{box-shadow:0 10px 24px rgba(0,0,0,.12)}
+main h2[id],aside h2[id],details.grp[id]{scroll-margin-top:var(--toc-offset,0px)}
+/* 存圖（2026-11-27）：走勢圖右下角，平常淡淡的，滑過或點開才明顯 */
+.xp{display:block;text-align:right;margin:4px 0 0;font-size:12px}
+.ask{margin:6px 0 0}.ask summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px 0 4px;border-radius:16px;border:1px solid var(--c-rule3);color:var(--c-ink);font-size:13px;cursor:pointer}
+.ask summary::-webkit-details-marker{display:none}.ask summary:hover,.ask[open] summary{border-color:var(--c-accent);color:var(--c-accent)}
+.ask summary:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}.ask summary img{width:24px;height:24px;border-radius:50%}
+.ask-row{display:flex;gap:10px;align-items:flex-start;margin:10px 0 0}.ask-row img{width:36px;height:36px;border-radius:50%;flex:none;object-fit:cover}
+.ask-row p{margin:0;background:var(--c-surface);border:1px solid var(--c-rule3);border-radius:4px 12px 12px 12px;padding:8px 12px;line-height:1.7;font-size:14px;color:var(--c-ink)}
+.ask-row b{display:block;font-size:12px;color:var(--c-muted);font-weight:600;margin-bottom:2px}.ask-note{margin:6px 0 0 46px;font-size:12px;color:var(--c-muted)}
+.xp summary{list-style:none;display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 10px;border-radius:15px;
+border:1px solid transparent;color:var(--c-muted);opacity:.6;cursor:pointer;user-select:none}
+.xp summary::-webkit-details-marker{display:none}.xp summary svg{width:14px;height:14px}
+.xp summary:hover,.xp[open] summary{opacity:1;color:var(--c-accent);border-color:var(--c-rule3)}
+.xp summary:focus-visible{opacity:1;outline:2px solid var(--c-accent);outline-offset:2px}
+.xp-menu{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-top:4px}
+.xp-menu button{font:inherit;min-height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--c-rule3);background:transparent;color:var(--c-ink);cursor:pointer}
+.xp-menu button:hover{border-color:var(--c-accent);color:var(--c-accent)}
+.xp-menu button:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
+.xp-menu button[hidden]{display:none}
+.xp-msg{display:block;margin-top:4px;color:var(--c-muted)}.xp-msg:empty{display:none}
+#xp-print{display:none}
+@media print{html.print1 body>*:not(#xp-print){display:none!important}
+html.print1 #xp-print{display:block}html.print1 #xp-print img{display:block;width:auto;height:auto;max-width:100%;max-height:96vh;margin:0 auto;break-inside:avoid}
+html.print1,html.print1 body{background:#fff!important;margin:0}}
+.dls{margin:10px 0 4px;font-size:14px;color:var(--c-muted)}
+.dls a{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;margin:4px 6px 4px 0;border:1px solid var(--c-rule3);
+border-radius:6px;color:var(--c-ink);text-decoration:none}.dls a:hover{border-color:var(--c-accent);color:var(--c-accent)}
+.dls a:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
+/* 顯示設定（2026-12-25）：頁首一顆按鈕，面板裡兩組兩段式按鈕，選中的那段橘底 */
+.dset{position:relative;margin-left:8px;flex:none;font-size:13px}
+.dset-btn{font:inherit;display:flex;align-items:center;gap:6px;color:var(--c-muted);background:transparent;
+border:1px solid var(--c-rule3);border-radius:6px;padding:0 10px;min-height:32px;cursor:pointer;white-space:nowrap}
+.dset-btn:hover,.dset-btn[aria-expanded=true]{color:var(--c-accent);border-color:var(--c-accent)}
+.dset-panel{position:absolute;top:calc(100% + 6px);right:0;z-index:30;padding:14px;display:flex;flex-direction:column;gap:14px;
+background:var(--c-surface);border:1px solid var(--c-rule3);border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.4)}
+.dset-panel[hidden]{display:none}
+:root[data-theme="light"] .dset-panel{box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.dset-row>span{display:block;margin-bottom:6px;color:var(--c-muted);font-size:12px}
+.seg{display:flex}.seg button{flex:1;font:inherit;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--c-ink);background:transparent;
+border:1px solid var(--c-rule3);padding:0 12px;min-height:40px;cursor:pointer;white-space:nowrap}
+.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0;border-left:0}
+.seg button[aria-pressed=true]{background:var(--c-accent);border-color:var(--c-accent);color:var(--c-bg);font-weight:700}
+.seg button:hover{color:var(--c-accent)}.seg button[aria-pressed=true]:hover{color:var(--c-bg)}
+.dset button:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
+.seg svg{width:20px;height:14px;border-radius:2px;flex:none}
+/* 指標名稱旁的小國旗（2026-12-01）：小小的、不搶名稱；兩面（匯率）之間留一點縫 */
+.mfs{display:inline-flex;gap:2px;margin-left:5px;vertical-align:-1px;line-height:0}.mf{display:inline-flex}
+/* 磚塊：國旗固定在右下角，名稱長的磚塊不會被擠成兩行、高度一致； */
+/* 和數字排同一行，數字太長時國旗自己換到下一行，不會疊在一起（2026-12-25） */
+.tile .tb{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 4px}
+.tile .mfs{margin:0 0 0 auto}
+/* 列表：名稱和國旗同一行，副標在下面 */
+.name .nm{display:block}
+.mf svg{width:14px;height:10px;border-radius:1.5px;box-shadow:0 0 0 .5px rgba(0,0,0,.25)}
+/* 按鈕上兩個三角形：▲ 是漲的顏色、▼ 是跌的顏色（2026-11-27 Robert：不要字和圓點，三角形方向＋顏色就夠） */
+.updn-key{letter-spacing:1px}.updn-key .k-up{color:var(--c-up)}.updn-key .k-dn{color:var(--c-down)}
+@media (max-width:480px){.dset{order:2;margin-left:auto}.dset-btn{min-height:30px}.site-header nav{order:3}}
+/* 分享網站（2026-12-04）：和「顯示設定」同一種外框；手機只留圖示 */
+.share-site{font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:5px;color:var(--c-muted);background:transparent;
+border:1px solid var(--c-rule3);border-radius:6px;padding:0 10px;min-height:32px;margin-left:8px;cursor:pointer;white-space:nowrap;flex:none}
+.share-site svg{width:15px;height:15px}
+.share-site:hover{color:var(--c-accent);border-color:var(--c-accent)}
+.share-site:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
+.share-msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;max-width:calc(100vw - 32px);padding:10px 16px;
+border-radius:8px;background:var(--c-ink);color:var(--c-bg);font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.share-msg[hidden]{display:none}
+@media print{.share-site,.share-msg{display:none!important}}
+@media (max-width:480px){.share-site{order:2;min-height:30px;padding:0 8px;margin-left:6px}.share-site span{display:none}}

@@ -1,0 +1,58 @@
+/* 卡片維持 1040px 寬；翻頁書比較寬，往左右兩邊撐開 */
+.doc.wide{max-width:1040px}.bk{margin-inline:calc((100% - max(100%,min(1240px,100vw - 56px)))/2)}.bk.full{margin:0}
+.log{font-family:Consolas,"Cascadia Mono",monospace;font-size:12px;letter-spacing:.08em;color:#8f8d87}
+.lb-head h1{margin-top:6px}
+.lb-stack{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lb-stack a{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid #3a3d44;border-radius:12px;text-decoration:none;color:#ecebe6;height:100%}
+.lb-stack a:hover{border-color:#d97757}
+.lb-stack b{font-size:17px}
+.lb-stack span:last-child{font-size:13px;line-height:1.6;color:#a7a59e}
+.quick{margin:14px 0 0;font-size:14px}
+.quick a{display:inline-flex;align-items:center;min-height:44px}
+section h2 .log{margin-right:6px}
+.sub{font-size:14px;color:#a7a59e;margin:0 0 4px}
+.mx-list{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;align-items:start}
+.mx-card{border:1px solid #2c2f36;border-radius:12px;background:#181a1f}
+.mx-card:hover{border-color:#d97757}
+.mx-card:target{border-color:#d97757;box-shadow:0 0 0 1px #d97757}
+.mx-card summary{list-style:none;cursor:pointer;padding:12px 44px 12px 16px;position:relative;min-height:44px;border-radius:12px}
+.mx-card summary::-webkit-details-marker{display:none}
+/* 每張卡的主題小圖示（2026-12-07 Robert：「每張卡片旁邊都有對應的圖標，會比較美觀與好閱讀嗎」→ 嘗試看看）：
+   和「依主題看」按鈕同一組圖，但只用淡灰、不用重點色（重點色留給選中的按鈕），大小和編號那行字差不多 */
+.mx-ico{display:inline-flex;vertical-align:-3px;margin-right:7px;color:#a7a59e}
+.mx-ico svg{width:16px;height:16px;stroke-width:2.4}
+.mx-card summary::after{content:"+";position:absolute;right:16px;top:10px;font-size:22px;line-height:1.2;color:#a7a59e}
+.mx-card[open] summary::after{content:"−"}
+.mx-card summary:focus-visible{outline:2px solid #d97757;outline-offset:2px}
+.mx-card h3{margin:4px 0 0;font-size:16px;line-height:1.45;font-weight:600;min-height:2.9em}
+.mx-body{padding:0 16px 16px}
+.mx-dl{margin:0;display:flex;flex-direction:column;gap:10px}
+.mx-dl dt{font-size:12px;color:#8f8d87;margin-bottom:2px}
+.mx-dl dd{margin:0;font-size:14px;line-height:1.75;color:#c9c7c0}
+.mx-mine dt{color:#d97757}
+.mx-quote{margin:12px 0 0;padding:10px 12px;border-left:3px solid #d97757;background:#1f2126;border-radius:0 8px 8px 0}
+.mx-quote p{margin:0;font-size:14px;color:#ecebe6}
+.mx-quote footer{margin-top:2px}
+.mx-go{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;font-size:14px}
+.lb-ground{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px 20px}
+.lb-ground li{border-top:1px solid #2c2f36;padding-top:10px}
+.lb-ground h3{font-size:15px;margin:4px 0 4px}
+.lb-ground p{font-size:13px;line-height:1.7;margin:0}
+.lb-topics{position:sticky;top:56px;z-index:5;display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:18px 0 0;padding:10px 0;background:#14161a}
+.lb-topics .log{flex-basis:100%;margin:0 0 2px}
+/* 主題按鈕（2026-12-07 Robert：「參考 LSA 的做法，用向量圖重新繪製，深淺色切換，增加一些美觀」）：
+   照 LSA 文章總覽的航線按鈕：線條跟著文字顏色、每個圖示只點一個重點色，深淺色自動換 */
+.lb-topics button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px 6px 8px;border-radius:10px;border:1px solid #3a3d44;
+  background:transparent;color:#ecebe6;font:inherit;font-size:14px;cursor:pointer;text-align:left;white-space:nowrap;transition:border-color .15s,background .15s}
+.lb-topics button svg{width:26px;height:26px;flex:none;color:#c9c7c0}
+.lb-topics button .n{min-width:22px;padding:1px 6px;border-radius:9px;background:#262930;color:#a7a59e;font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
+.lb-topics button:hover{background:#1f2126;border-color:#d97757}
+.lb-topics button:hover b{color:#d97757}
+.lb-topics button[aria-pressed=true]{border-color:#d97757;background:#1f2126;box-shadow:inset 0 0 0 1px #d97757}
+.lb-topics button[aria-pressed=true] svg{color:#ecebe6}
+.lb-topics button[aria-pressed=true] .n{background:#d97757;color:#14161a}
+.lb-topics button b{font-weight:600}
+.lb-topics button:focus-visible{outline:2px solid #d97757;outline-offset:2px}
+@media (max-width:640px){.lb-topics{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-4px;padding-left:4px;padding-right:4px}
+  .lb-topics::-webkit-scrollbar{display:none}.lb-topics .log{display:none}.lb-topics button{flex:none}}
+@media (max-width:640px){.lb-stack{grid-template-columns:1fr}}

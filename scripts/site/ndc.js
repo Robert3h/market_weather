@@ -75,13 +75,11 @@ function ndcRender(box) {
 }
 document.querySelectorAll(".ndc").forEach(box => {
   box._range = "5Y"; box._mode = "signal";
-  const det = box.closest("details");
-  det.addEventListener("toggle", () => {
-    if (!det.open) return;
+  box._open = () => {   // 面板打開時呼叫（sheet.js）
     if (box._data) return ndcRender(box);
-    loadSeries("ndc").then(d => { box._data = d; ndcRender(box); })
+    loadSeries("ndc").then(d => { box._data = d; if (!box.closest("[hidden]")) ndcRender(box); })
       .catch(() => { box.querySelector(".readout").textContent = "景氣資料載入失敗。"; });
-  });
+  };
   box.querySelectorAll(".ranges button").forEach(b => b.addEventListener("click", () => {
     box._range = b.dataset.r;
     box.querySelectorAll(".ranges button").forEach(x => x.setAttribute("aria-pressed", x === b));
@@ -94,4 +92,4 @@ document.querySelectorAll(".ndc").forEach(box => {
     ndcRender(box);
   }));
 });
-window.addEventListener("resize", () => setTimeout(() => document.querySelectorAll("details[open] .ndc").forEach(ndcRender), 160));
+window.addEventListener("resize", () => setTimeout(() => document.querySelectorAll(".sheet[open] .ind:not([hidden]) > .ndc").forEach(b => { if (b._data) ndcRender(b); }), 160));

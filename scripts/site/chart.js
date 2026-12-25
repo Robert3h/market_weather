@@ -487,12 +487,11 @@ function render(box) {
 
 document.querySelectorAll(".chart").forEach(box => {
   box._range = "1Y";
-  const det = box.closest("details");
-  det.addEventListener("toggle", () => {
-    if (!det.open || box._data) { if (det.open) render(box); return; }
-    loadSeries(box.dataset.code).then(d => { box._data = d; render(box); })
+  box._open = () => {   // 面板打開這個指標時呼叫（sheet.js）；第一次才載入資料
+    if (box._data) { render(box); return; }
+    loadSeries(box.dataset.code).then(d => { box._data = d; if (!box.closest("[hidden]")) render(box); })   // 載入途中換到別的指標：先不畫，下次打開再畫
       .catch(() => { box.querySelector(".readout").textContent = "走勢資料載入失敗。"; });
-  });
+  };
   box.querySelectorAll(".ranges button").forEach(b => b.addEventListener("click", () => {
     box._range = b.dataset.r;
     box.querySelectorAll(".ranges button").forEach(x => x.setAttribute("aria-pressed", x === b));
@@ -519,7 +518,7 @@ document.querySelectorAll(".chart").forEach(box => {
   }));
 });
 document.querySelectorAll(".ddbtn").forEach(btn => btn.addEventListener("click", () => {
-  const det = btn.closest("details"), box = det.querySelector(".chart"), on = btn.getAttribute("aria-pressed") !== "true";
+  const det = btn.closest(".ind"), box = det.querySelector(".chart"), on = btn.getAttribute("aria-pressed") !== "true";
   det.querySelectorAll(".ddbtn").forEach(b => b.setAttribute("aria-pressed", "false"));
   box._band = on ? {a: +btn.dataset.a, b: +btn.dataset.b, label: btn.dataset.label} : null;
   btn.setAttribute("aria-pressed", String(on));
@@ -578,10 +577,10 @@ function chartImage(box) {
   const svg = box.querySelector(".plot svg");
   if (!svg) return Promise.reject(new Error("no chart"));
   const isCmp = box.classList.contains("cmp");   // 比較圖（2026-11-27 Robert：「疊圖也要可以下載」）
-  const row = box.closest("details"), nameEl = row && row.querySelector(".name");
-  const name = isCmp ? "比較" : nameEl ? (nameEl.firstChild.textContent || "").trim() : box.dataset.code;
+  const ind = box.closest(".ind");
+  const name = isCmp ? "比較" : ind ? ind.dataset.name : box.dataset.code;
   const src = isCmp ? (box._mode === "overlay" ? "疊在一起：從期間起點算漲跌 %，由高到低" : "各自刻度，依漲跌幅由高到低")
-    : nameEl && nameEl.querySelector("small") ? nameEl.querySelector("small").textContent.trim() : "";
+    : ind ? ind.dataset.sub : "";
   const data = box._mode === "pe" ? box._pe : box._data;
   const isNdc = box.classList.contains("ndc");   // 景氣燈號（2026-12-06 補分享）：每月一筆，資料至＝最後一個有分數的月份
   const ndcLast = d => { const [y0, m0] = d.start.split("-").map(Number); let k = d.s.length - 1; while (k > 0 && d.s[k] == null) k--;
@@ -747,19 +746,11 @@ document.querySelectorAll(".xp").forEach(xp => {
           window.print();
         });
       }
-    }).catch(() => say("圖還沒畫好，請先展開走勢圖"));
+    }).catch(() => say("圖還沒畫好，請稍等一下再按"));
   });
 });
-// 分享出去的連結（#i-代號）：打開那一列和所在的分組，捲過去（2026-12-04）
-function openHash() {
-  const id = decodeURIComponent(location.hash.slice(1)), t = /^i-/.test(id) && document.getElementById(id);
-  if (!t) return;
-  for (let p = t; p; p = p.parentElement) if (p.tagName === "DETAILS") p.open = true;
-  setTimeout(() => t.scrollIntoView({block: "start"}), 120);
-}
-openHash(); addEventListener("hashchange", openHash);
 let resizeTimer;
 window.addEventListener("resize", () => {
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => document.querySelectorAll("details[open] > .chart").forEach(render), 150);
+  resizeTimer = setTimeout(() => document.querySelectorAll(".sheet[open] .ind:not([hidden]) > .chart").forEach(b => { if (b._data) render(b); }), 150);
 });

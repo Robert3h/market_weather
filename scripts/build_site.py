@@ -328,8 +328,18 @@ def write_ndc_series(rows):
     (SERIES_DIR / "ndc.js").write_text(f'MW_SERIES["ndc"]={body};\n', encoding="utf-8")
 
 
+def panel(code, name, sub, value, chg, color, extra, body):
+    """面板裡的一個指標（2026-12-25 磚塊和列表合併）：平常藏著，點磚塊或網址帶 #i-代號 才打開（scripts/site/sheet.js）。
+    data-name、data-sub 給存圖和分享用。標題放在 <header> 裡，頁面的段落選單才不會把它算成一段。"""
+    return f"""<section class="ind" id="i-{code}" data-name="{html.escape(name)}" data-sub="{html.escape(sub)}" hidden>
+  <header class="ihead"><h2 tabindex="-1">{name}{flags(code)}</h2></header>
+  <p class="inow"><b class="value">{value}</b><b class="chg" style="color:{color}">{chg}</b>{extra}<small class="isub">{html.escape(sub)}</small></p>
+  {body}
+</section>"""
+
+
 def ndc_row(rows):
-    """「景氣（每月）」那一行：最新燈號、分數、和上個月比，展開是每月燈號長條圖。"""
+    """面板裡的「景氣燈號」：最新燈號、分數、和上個月比，下面是每月燈號長條圖。"""
     scored = [r for r in rows if r[1] is not None]
     if not scored:
         return ""
@@ -342,18 +352,11 @@ def ndc_row(rows):
         if r[2] != light:
             break
         streak += 1
-    spark = spark_points([r[1] for r in scored[-36:]])
     buttons = "".join(f'<button type="button" data-r="{r}" aria-pressed="{str(r == "5Y").lower()}">{lab}</button>'
                       for r, lab in NDC_RANGES)
     legend = "".join(f'<span><i class="sw" style="background:{c}"></i>{n} {rg}</span>' for n, c, rg in NDC_LIGHTS)
-    return f"""<details id="i-ndc">
-  <summary class="row">
-    <span class="name"><span class="nm">景氣燈號{flags("ndc")}</span><small>國發會 · {int(ym[:4])} 年 {int(ym[5:])} 月</small></span>
-    <span class="value">{score} 分</span>
-    <span class="chg"><span style="color:{color}">● {light}燈</span><small class="sub">{diff_txt}</small></span>
-    <svg class="spark" viewBox="0 0 84 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="{spark}" stroke="{color}" stroke-width="1.4" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
-  </summary>
-  <div class="ndc" data-streak="{streak}" data-src="國發會">
+    return panel("ndc", "景氣燈號", f"國發會 · {int(ym[:4])} 年 {int(ym[5:])} 月", f"{score} 分", f"● {light}燈", color,
+                 f'<small>{diff_txt}</small>', f"""<div class="ndc" data-streak="{streak}" data-src="國發會">
   <div class="modes" role="group" aria-label="圖表類型"><button type="button" data-m="signal" aria-pressed="true">燈號</button><button type="button" data-m="lead" aria-pressed="false">領先指標</button></div>
   <div class="ranges r6" role="group" aria-label="選擇期間">{buttons}</div>
   <p class="readout" aria-live="polite">載入中…</p>
@@ -363,8 +366,7 @@ def ndc_row(rows):
   <p class="note">每月一筆，約每月 27 日公布上個月，所以比股市慢 1～2 個月。9 個構成項目裡有一項是股價指數。領先指標通常比燈號早幾個月轉彎。</p>
   {XP_MENU}
   {explain_html("ndc")}
-  </div>
-</details>"""
+  </div>""")
 
 
 NDC_JS = js("ndc.js")
@@ -1313,12 +1315,16 @@ def logbook_page(w, built, nav_links):
     (OUT.parent / "logbook.html").write_text(themed(page, "logbook.html"), encoding="utf-8", newline="\n")
 
 
-# 網址帶 #某個 <details> 的 id 時打開它（首頁 #i-<代號>、維修日誌 #mx-…）：「去看看」一點就落在那個功能上，不用自己找、自己點開
+# 網址帶 #某個 <details> 的 id 時打開它（維修日誌 #mx-…）；首頁的 #i-<代號> 由 sheet.js 開面板
 OPEN_HASH_JS = js("open-hash.js")
 
-# ---------- 首頁：磚塊總覽＋分組收合（2026-11-26，Robert 11/24 選 A＋C）----------
-GROUP_OPEN = {"list": True, "us": True, "wind": False, "other": False}   # 第一次來時哪幾組展開（之後記在瀏覽器）
-GROUP_JS = js("groups.js")
+# ---------- 首頁：磚塊總覽＋指標面板 ----------
+# 2026-11-26 磚塊下面還有一長串可以收合的列表；2026-12-25 合併（Robert：「開始做磚塊和列表合併」）：
+# 同一個指標只剩磚塊一個入口，點下去開面板看走勢圖和細節，看完回到原本的位置，不用往下找
+SHEET_JS = js("sheet.js")
+SHEET_NAV = ('<div class="sh-nav"><button type="button" class="sh-prev" aria-label="上一個">‹</button>'
+             '<button type="button" class="sh-next" aria-label="下一個">›</button>'
+             '<button type="button" class="sh-x" aria-label="關閉">✕</button></div>')
 
 
 def tint(hex_color, alpha):
@@ -1327,8 +1333,14 @@ def tint(hex_color, alpha):
     return f"color-mix(in srgb,{hex_color} {alpha * 100:.0f}%,transparent)"
 
 
+def spark(values):
+    """磚塊裡的小走勢線（電腦才顯示，手機的磚塊維持短短的）。不上紅綠：底色已經是今天的漲跌，線只看方向。"""
+    return (f'<svg class="spark" viewBox="0 0 84 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="{spark_points(values)}" '
+            'stroke="currentColor" stroke-width="1.4" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>')
+
+
 def tile(code, name, kind, s, stale):
-    """一塊磚：名稱、今天漲跌、最新數字。漲跌類（price）顏色深淺＝漲跌幅（4% 以上最深）；點數類不上紅綠。"""
+    """一塊磚：名稱、今天漲跌、近 3 個月小走勢線、最新數字。漲跌類（price）顏色深淺＝漲跌幅（4% 以上最深）；點數類不上紅綠。"""
     chg, _ = fmt_change(code, kind, s)
     if kind == "price" and len(s) >= 2:
         c = day_pct(code, s)
@@ -1337,13 +1349,15 @@ def tile(code, name, kind, s, stale):
         bg = "#1f2126"
     st = f'<small class="stale">停在 {md(s[-1][0])}</small>' if stale else ""
     val = fmt_value(code, s[-1][1])
-    # 磚塊窄（手機約 110px），兩個字最多的指標用短一點的寫法，列表維持完整寫法（2026-12-25）
-    if kind == "flow":   # 大字＝今天買賣超（和其他磚塊一樣看今天），小字＝近 5 日合計
+    # 磚塊窄（手機約 110px），兩個字最多的指標用短一點的寫法，面板裡是完整寫法（2026-12-25）
+    sv = [v for _, v in s[-SPARK_DAYS:]]
+    if kind == "flow":   # 大字＝今天買賣超（和其他磚塊一樣看今天），小字＝近 5 日合計；線畫累計，每天的數字跳來跳去看不出方向
         chg, val = val, f"5日 {sum(v for _, v in s[-5:]):+,.0f} 億"
+        sv = [sum(sv[:k + 1]) for k in range(len(sv))]
     elif code == "txf_foreign":
         val = val.replace("淨多單", "淨多").replace("淨空單", "淨空")
-    return (f'<a class="tile" href="#i-{code}" style="background:{bg}"><span class="tn">{name}</span>'
-            f'<b class="tc">{chg}</b><span class="tb"><span class="tv">{val}</span>{flags(code)}</span>{st}</a>')
+    return (f'<a class="tile" href="#i-{code}" aria-haspopup="dialog" style="background:{bg}"><span class="tn">{name}</span>'
+            f'<b class="tc">{chg}</b>{spark(sv)}<span class="tb"><span class="tv">{val}</span>{flags(code)}</span>{st}</a>')
 
 
 def group_stats(items):
@@ -1572,43 +1586,28 @@ def build():
     if notes:
         notes_html = '<section class="block"><h2>今天值得注意</h2>' + "".join(f"<p>{html.escape(n)}</p>" for n in notes) + "</section>"
 
-    # 指標列表
-    groups_html, tiles_html = [], []
+    # 指標：磚塊（tiles_html）和點開的面板（panels）
+    tiles_html, panels = [], []
     newest = {"台股": tw_last, "美股": us_last, "風向": us_last, "台股籌碼": tw_last, "其他資產": us_last}
     for group in ("台股", "美股", "風向", "台股籌碼", "其他資產"):
-        rows_html, group_tiles, stats_in = [], [], []
+        group_tiles, stats_in = [], []
         gid = GROUP_IDS[group]
         for code, name, sub, g, kind in ROWS:
             if g != group:
                 continue
             s = series_map[code]
             if not s:
-                rows_html.append(f'<div class="row nodata"><span class="name"><span class="nm">{name}{flags(code)}</span><small>{sub}</small></span><span class="stale">抓不到資料</span></div>')
                 group_tiles.append(f'<span class="tile nodata"><span class="tn">{name}</span><span class="tb"><span class="stale">抓不到資料</span>{flags(code)}</span></span>')
                 continue
             chg, color = fmt_change(code, kind, s)
-            sv = [v for _, v in s[-SPARK_DAYS:]]
-            if kind == "flow":   # 買賣超：小走勢圖畫累計，每天的數字跳來跳去看不出方向
-                sv = [sum(sv[:k + 1]) for k in range(len(sv))]
-            spark = spark_points(sv)
-            # 線的顏色看這 3 個月是漲還是跌（2026-12-25；以前跟著今天，常常一路往下的線卻是漲的顏色）
-            spark_col = (UP if sv[-1] > sv[0] else DN if sv[-1] < sv[0] else FLAT) if kind == "price" else FLAT
             stale = ""
             if s[-1][0] < newest[group]:
                 stale = f'<small class="stale">資料停在 {md(s[-1][0])}</small>'
             group_tiles.append(tile(code, name, kind, s, bool(stale)))
             if code != "txn":   # 夜盤跟著加權指數，不重複算進組的漲跌統計
                 stats_in.append((kind, s))
-            rows_html.append(f"""<details id="i-{code}">
-  <summary class="row">
-    <span class="name"><span class="nm">{name}{flags(code)}</span><small>{sub}</small>{stale}</span>
-    <span class="value">{fmt_value(code, s[-1][1])}</span>
-    <span class="chg" style="color:{color}">{chg}</span>
-    <svg class="spark" viewBox="0 0 84 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="{spark}" stroke="{spark_col}" stroke-width="1.4" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
-  </summary>
-  {chart_block(code, kind)}
-  {facts_block(code, kind, s)}
-</details>""")
+            panels.append(panel(code, name, sub, fmt_value(code, s[-1][1]), chg, color, stale,
+                                f"{chart_block(code, kind)}\n  {facts_block(code, kind, s)}"))
             write_series(code, s, SERIES_EXTRA.get(code))
             if PE_FOR.get(code) and load(PE_FOR[code]):   # 本益比也寫一份，點「本益比」時才載入
                 pe_code = PE_FOR[code]
@@ -1617,30 +1616,25 @@ def build():
                 if est:   # 記下從哪天起是估計值，圖上才能標「估計」
                     extra["est"] = (dt.date.fromisoformat(est) - EPOCH).days
                 write_series(pe_code, load(pe_code), extra)
-        # 每一組可以收合（id：台股＝#list、美股＝#us…，維修日誌的「去看看」連到這裡）；標題列顯示幾個、幾漲幾跌、平均
-        n = sum(1 for r in ROWS if r[3] == group)
-        groups_html.append(
-            f'<details class="grp" id="{gid}"{" open" if GROUP_OPEN.get(gid) else ""}>'
-            f'<summary class="ghead"><h2>{group}<small>{n} 個</small></h2><span class="gstat">{group_stats(stats_in)}</span></summary>'
-            f'{"".join(rows_html)}</details>')
-        tiles_html.append(f'<h3><a href="#{gid}">{group}</a></h3><div class="tiles">{"".join(group_tiles)}</div>')
+        # 組標題（id：台股＝#list、美股＝#us…，維修日誌的「去看看」連到這裡）旁邊是幾漲幾跌、平均
+        tiles_html.append(f'<div class="tghead"><h2 id="{gid}">{group}</h2><span class="gstat">{group_stats(stats_in)}</span></div>'
+                          f'<div class="tiles">{"".join(group_tiles)}</div>')
     ndc = load_ndc()
-    groups_html.insert(0, f'<section class="group" id="compare"><h2>比較</h2>{compare_block(bool(ndc))}</section>')
     if ndc:   # 國發會景氣燈號（每月）
         write_ndc_series(ndc)
-        groups_html.append(f'<section class="group" id="ndc"><h2>景氣（每月）</h2>{ndc_row(ndc)}</section>')
+        panels.append(ndc_row(ndc))
         last = next((r for r in reversed(ndc) if r[1] is not None), None)
         if last:   # 磚塊最後加一塊景氣燈號（底色＝燈號顏色）
             lc = dict((nm, col) for nm, col, _ in NDC_LIGHTS).get(last[2], "#5a5d64")
-            tiles_html.append(f'<h3><a href="#ndc">景氣（每月）</a></h3><div class="tiles">'
-                              f'<a class="tile" href="#ndc" style="background:{tint(lc, 0.35)}"><span class="tn">景氣燈號</span>'
-                              f'<b class="tc">{last[2]}燈 {last[1]} 分</b><span class="tb"><span class="tv">{int(last[0][5:7])} 月</span>{flags("ndc")}</span></a></div>')
+            tiles_html.append(f'<div class="tghead"><h2 id="ndc">景氣（每月）</h2></div><div class="tiles">'
+                              f'<a class="tile" href="#i-ndc" aria-haspopup="dialog" style="background:{tint(lc, 0.35)}"><span class="tn">景氣燈號</span>'
+                              f'<b class="tc">{last[2]}燈 {last[1]} 分</b>{spark([r[1] for r in ndc if r[1] is not None][-36:])}<span class="tb"><span class="tv">{int(last[0][5:7])} 月</span>{flags("ndc")}</span></a></div>')
     n_all = sum(1 for code, *_ in ROWS if series_map[code])
     overview = (f'<section class="overview" id="overview"><div class="ovhead"><h2>全部 {n_all} 個指標</h2>'
-                f'<span>顏色深淺＝今天漲跌幅大小 · 點一下看走勢</span></div>{"".join(tiles_html)}</section>')
-    groups_html.insert(0, overview)
+                f'<span>顏色深淺＝今天漲跌幅大小<span class="wide"> · 線＝近 3 個月</span> · 點一下看走勢</span></div>{"".join(tiles_html)}</section>')
+    compare = f'<section class="group" id="compare"><h2>比較</h2>{compare_block(bool(ndc))}</section>'
 
-    nav = [("today", "今天"), ("overview", "指標"), ("compare", "比較")] + ([("ndc", "景氣")] if ndc else [])
+    nav = [("today", "今天"), ("overview", "指標"), ("compare", "比較")] + ([("i-ndc", "景氣")] if ndc else [])   # 景氣：直接開面板
     pages = [("backtest.html", "回測")] + ([("guide.html", "手冊")] if any((OUT.parent / "guide").glob("*/*.jpg")) else [])
     nav_html = "".join(f'<a href="#{a}">{t}</a>' for a, t in nav) + "".join(f'<a href="{h}">{t}</a>' for h, t in pages)
     links = lambda here: [(f"index.html#{a}", t, False) for a, t in nav] + [(h, t, h == here) for h, t in pages]
@@ -1700,7 +1694,8 @@ def build():
     </aside>
     <main>
       {NOTICE}
-      {"".join(groups_html)}
+      {overview}
+      {compare}
     </main>
   </div>
 </div>
@@ -1710,7 +1705,7 @@ def build():
 <script src="https://robert3h.github.io/lsa711/js/lsa-recs.js" defer></script>
 <footer class="site-footer">
   <div class="foot">
-    <p>點任一行展開走勢，可切換 5 天到最長；手指或滑鼠移到圖上看當天數字；滑鼠按住拖曳、手指左右滑，量一段期間的漲跌。小走勢圖是近 3 個月，顏色看這 3 個月是漲還是跌。資料來源：{SOURCES_TEXT}。</p>
+    <p>點任一塊看走勢，可切換 5 天到最長；手指或滑鼠移到圖上看當天數字；滑鼠按住拖曳、手指左右滑，量一段期間的漲跌。資料來源：{SOURCES_TEXT}。</p>
     <details>
       <summary>晴雨怎麼判斷（草案）</summary>
       <p style="margin:6px 0 0">先看漲跌：台股和前一晚標普 500 都收紅是晴；有一個跌超過 1% 是雨；其他是陰。<br>再看 VIX：高於 25 降一級（晴→陰、陰→雨）；在 20～25 之間時，晴最多算陰。<br>日曆每格上半是台股、下半是前一晚美股，各自用同一套規則；滑過或點一下格子看收盤。</p>
@@ -1723,6 +1718,12 @@ def build():
   </div>
 </footer>
 <noscript><p class="warn" style="text-align:center">走勢圖需要開啟 JavaScript。</p></noscript>
+<dialog class="sheet" id="sheet">
+{SHEET_NAV}
+<div class="sh-body">
+{"".join(panels)}
+</div>
+</dialog>
 <script>
 const UP="{UP}", DN="{DN}", NEUTRAL="#c9c7c0";
 const MA_LINES = {ma_js};
@@ -1736,8 +1737,7 @@ const CMP_META = {cmp_meta}, CMP_COLORS = {json.dumps(CMP_COLORS)}, CMP_DEFAULT 
 {chart_js}
 {NDC_JS}
 {CMP_JS}
-{GROUP_JS}
-{OPEN_HASH_JS}
+{SHEET_JS}
 {CAL_JS}
 </script>
 </body>

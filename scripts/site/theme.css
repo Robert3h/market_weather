@@ -51,7 +51,7 @@ border-radius:4px;box-shadow:0 10px 28px rgba(0,0,0,.4);font-size:15px}
 .toc-list a[aria-current]{color:var(--c-accent);font-weight:700}
 .toc-list .n{color:var(--c-muted);font-size:12px;margin-right:10px;font-variant-numeric:tabular-nums}
 :root[data-theme="light"] .toc-list{box-shadow:0 10px 24px rgba(0,0,0,.12)}
-main h2[id],aside h2[id],details.grp[id]{scroll-margin-top:var(--toc-offset,0px)}
+main h2[id],aside h2[id],main section[id]{scroll-margin-top:var(--toc-offset,0px)}
 /* 存圖（2026-11-27）：走勢圖右下角，平常淡淡的，滑過或點開才明顯 */
 .xp{display:block;text-align:right;margin:4px 0 0;font-size:12px}
 .ask{margin:6px 0 0}.ask summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px 0 4px;border-radius:16px;border:1px solid var(--c-rule3);color:var(--c-ink);font-size:13px;cursor:pointer}
@@ -74,7 +74,10 @@ border:1px solid transparent;color:var(--c-muted);opacity:.6;cursor:pointer;user
 #xp-print{display:none}
 @media print{html.print1 body>*:not(#xp-print){display:none!important}
 html.print1 #xp-print{display:block}html.print1 #xp-print img{display:block;width:auto;height:auto;max-width:100%;max-height:96vh;margin:0 auto;break-inside:avoid}
-html.print1,html.print1 body{background:#fff!important;margin:0}}
+html.print1,html.print1 body{background:#fff!important;margin:0}
+/* 指標面板開著時列印：只印面板裡的那個指標 */
+html.sheet-on{overflow:visible}html.sheet-on:not(.print1) body>*:not(.sheet){display:none!important}
+.sheet[open]{position:absolute;width:100%;height:auto;border:0;overflow:visible}.sh-body{height:auto;overflow:visible}.sh-nav{display:none}}
 .dls{margin:10px 0 4px;font-size:14px;color:var(--c-muted)}
 .dls a{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;margin:4px 6px 4px 0;border:1px solid var(--c-rule3);
 border-radius:6px;color:var(--c-ink);text-decoration:none}.dls a:hover{border-color:var(--c-accent);color:var(--c-accent)}
@@ -102,8 +105,6 @@ border:1px solid var(--c-rule3);padding:0 12px;min-height:40px;cursor:pointer;wh
 /* 和數字排同一行，數字太長時國旗自己換到下一行，不會疊在一起（2026-12-25） */
 .tile .tb{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 4px}
 .tile .mfs{margin:0 0 0 auto}
-/* 列表：名稱和國旗同一行，副標在下面 */
-.name .nm{display:block}
 .mf svg{width:14px;height:10px;border-radius:1.5px;box-shadow:0 0 0 .5px rgba(0,0,0,.25)}
 /* 按鈕上兩個三角形：▲ 是漲的顏色、▼ 是跌的顏色（2026-11-27 Robert：不要字和圓點，三角形方向＋顏色就夠） */
 .updn-key{letter-spacing:1px}.updn-key .k-up{color:var(--c-up)}.updn-key .k-dn{color:var(--c-down)}

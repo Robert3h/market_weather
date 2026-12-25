@@ -56,14 +56,21 @@ document.getElementById('f').addEventListener('load',async()=>{
       need(/^[晴陰雨]$/.test(($('.hero .word')||{}).textContent||''),'找不到晴雨大字');
       info.tiles=$$('a.tile').length; info.cells=$$('.cal .cell').length;
       need(info.tiles>=20,'磚塊只有 '+info.tiles+' 個'); need(info.cells>=15,'日曆只有 '+info.cells+' 格');
-      const rows=$$('details[id^="i-"]').filter(x=>x.querySelector('.chart,.ndc')); info.charts=0;
-      need(rows.length>=20,'可以展開的指標只有 '+rows.length+' 個');
-      $$('details.grp').forEach(g=>g.open=true);
-      for(const r of rows){ r.open=true; if(await until(()=>drawn(r.querySelector('.plot')||r),4000)) info.charts++; else bad.push('走勢圖畫不出來：'+r.id.slice(2)); if(bad.length>8) break; }
-      const mx=$('#i-taiex .ranges button[data-r="MAX"]'); if(mx){ mx.click(); await wait(300); need(drawn($('#i-taiex .plot')),'加權指數切到「最長」畫不出來'); } else bad.push('加權指數沒有「最長」按鈕');
+      // 面板：每一塊磚都點一次，要打開對的那一個、畫得出走勢圖、裡面不會橫向捲動
+      const sheet=$('#sheet'), sb=sheet&&sheet.querySelector('.sh-body'), now=()=>sheet.open&&$('.ind:not([hidden])'); info.charts=0;
+      need(sheet&&sb,'找不到指標面板');
+      for(const t of $$('a.tile')){ const id=t.getAttribute('href').slice(1); t.click(); const p=now();
+        if(!p||p.id!==id){ bad.push('點磚塊打不開面板：'+id.slice(2)); if(bad.length>8) break; continue; }
+        if(await until(()=>drawn(p.querySelector('.plot')),4000)) info.charts++; else bad.push('走勢圖畫不出來：'+id.slice(2));
+        need(sb.scrollWidth<=sb.clientWidth+1,'面板裡會橫向捲動：'+id.slice(2));
+        if(id==='i-taiex'){ const mx=p.querySelector('.ranges button[data-r="MAX"]'); if(mx){ mx.click(); await wait(300); need(drawn(p.querySelector('.plot')),'加權指數切到「最長」畫不出來'); } else bad.push('加權指數沒有「最長」按鈕');
+          $('.sh-next').click(); need(now()&&now().id!==id,'面板的「下一個」沒有反應');
+          w.history.back(); need(await until(()=>!sheet.open,2000),'按「上一頁」面板沒有關掉'); }
+        if(bad.length>8) break; }
+      if(sheet.open){ $('.sh-x').click(); need(await until(()=>!sheet.open&&!w.location.hash,2000),'面板按 ✕ 關不掉'); }
       const cmp=$('.cmp'), op=cmp&&cmp.querySelector('.open'); if(op&&op.getAttribute('aria-expanded')!=='true') op.click();
       need(cmp&&await until(()=>drawn(cmp),4000),'比較圖畫不出來');
-      need(d.documentElement.scrollWidth<=d.documentElement.clientWidth+1,'展開走勢圖之後，畫面會橫向捲動');
+      need(d.documentElement.scrollWidth<=d.documentElement.clientWidth+1,'看完走勢圖之後，畫面會橫向捲動');
     }
   }catch(e){ bad.push('檢查到一半出錯：'+e.message); }
   (w.__err||['頁面沒有正常載入']).slice(0,5).forEach(x=>bad.push('JS 錯誤：'+x));

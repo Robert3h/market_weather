@@ -1194,6 +1194,8 @@ def facts_block(code, kind, s):
 
     big = [e for e in eps if (s[e[1]][1] / s[e[0]][1] - 1) * 100 <= BEAR]
     since = s[0][0][:4]
+    pays = code not in ("gold", "btc")   # 黃金、比特幣沒有股息
+    basis = "指數" if code in ("taiex", "otc", "spx", "dji", "ixic", "sox") else "價格"
     if big:
         done = [e for e in big if e[2] is not None]
         rec = sorted((dt.date.fromisoformat(s[r][0]) - dt.date.fromisoformat(s[t][0])).days / 30.44 for _, t, r in done)
@@ -1205,7 +1207,8 @@ def facts_block(code, kind, s):
         ep = lambda d: (dt.date.fromisoformat(d) - EPOCH).days
         for p_, t_, r_ in reversed(big[-FACT_ROWS:]):
             depth = (s[t_][1] / s[p_][1] - 1) * 100
-            back = span_text(s[t_][0], s[r_][0]) if r_ is not None else "還沒回到"
+            # 2026-12-25（Robert）：寫出哪個月回到前高，數字才對得回圖上；手機窄的時候日期換到下一行
+            back = f'{span_text(s[t_][0], s[r_][0])}<wbr><span class="nw">（{s[r_][0][:7]}）</span>' if r_ is not None else "還沒回到"
             cls = ' class="now"' if r_ is None else ""
             end = s[r_][0] if r_ is not None else last_d
             # 2026-11-23：點日期，走勢圖切到「最長」，從高點到回到前高塗一段底色
@@ -1214,7 +1217,7 @@ def facts_block(code, kind, s):
             btn = (f'<button type="button" class="ddbtn" aria-pressed="false" data-a="{ep(s[p_][0])}" data-b="{ep(end)}" '
                    f'data-label="{label}">{s[p_][0][:7]} → {s[t_][0][:7]}</button>')
             rows.append(f'<tr{cls}><td>{btn}</td><td class="num" style="color:{DN}">−{abs(depth):.1f}%</td>'
-                        f'<td class="num">{span_text(s[p_][0], s[t_][0])}</td><td class="num">{back}</td></tr>')
+                        f'<td class="num">{span_text(s[p_][0], s[t_][0])}</td><td class="num back">{back}</td></tr>')
             inner = deepest_inside(s, t_, r_) if r_ is None or (dt.date.fromisoformat(end) - dt.date.fromisoformat(s[t_][0])).days > 3 * 365 else None
             if inner:
                 (hd, hv), (ld, lv), d = inner
@@ -1227,11 +1230,11 @@ def facts_block(code, kind, s):
     <div class="tbl"><table>
       <thead><tr><th scope="col">高點 → 谷底</th><th scope="col">最大跌幅</th><th scope="col">跌了多久</th><th scope="col">回到前高</th></tr></thead>
       <tbody>{"".join(rows)}</tbody>
-    </table></div>
+    </table></div>{f'<p class="note">只算{basis}、不含股息；{"" if basis == "指數" else "有配息的話，"}把股息算進去會更早回到前高。</p>' if pays else ""}
   </div>""")
     else:
         parts.append(f'<div class="fact"><h3>過去跌超過 {abs(BEAR):.0f}% 的幾次</h3><p>{since} 年以來沒有從前高跌超過 {abs(BEAR):.0f}% 過。</p></div>')
-    parts.append(f'<p class="note">用每天收盤價計算，{since} 年起；是價格、不含股息或配息，和實際持有的報酬會有差距。只是歷史紀錄，不代表之後會怎麼走。</p>')
+    parts.append(f'<p class="note">用每天收盤價計算，{since} 年起{"；不含股息或配息，和實際持有的報酬會有差距" if pays and not big else ""}。只是歷史紀錄，不代表之後會怎麼走。</p>')
     return f'<div class="facts">{"".join(parts)}</div>'
 
 
@@ -3332,6 +3335,7 @@ tr.inside td{{white-space:normal;font-size:12px;line-height:1.6;color:#8f8d87;pa
 .tbl th:first-child,.tbl td:first-child{{text-align:left;padding-left:0}}
 .tbl td{{padding:7px 8px;border-bottom:1px solid #1f2227;color:#c9c7c0}}
 .tbl td.num{{text-align:right}}
+.tbl td.back{{white-space:normal}}
 .tbl tr.now td{{color:#ecebe6;font-weight:600}}
 .cmp{{border-top:1px solid #262930;padding:10px 6px 8px}}
 .cmp .hint{{margin:0 0 8px;font-size:13px;color:#a7a59e}}

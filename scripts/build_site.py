@@ -1438,6 +1438,7 @@ function renderFlow(box) {
   const span = Math.max(last - i0, 1);
   const X = i => pl + (i - i0) / span * (W - pl - pr), Y = v => pt + (1 - (v - lo) / (hi - lo)) * (H - pt - pb);
   const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `${RANGE_LABEL[r]}三大法人累計買賣超：${iso(days[i0])} 到 ${iso(days[last])}`});
+  svg.style.height = H + "px";   // 2026-12-25：高度要和 viewBox 一樣，不然圖被縮小置中，指的位置和線會差好幾十 px
   const ticks = niceTicks(lo, hi, 4);
   for (const t of ticks) {
     el("line", {x1: pl, x2: W - pr, y1: Y(t), y2: Y(t), stroke: t === 0 ? "#5a5d64" : "#262930", "stroke-dasharray": t === 0 ? "3 4" : ""}, svg);
@@ -1516,6 +1517,9 @@ function render(box) {
 
   const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img",
     "aria-label": `${RANGE_LABEL[r]}走勢：${iso(days[i0])} 到 ${iso(days[last])}，${ch.text}`});
+  // 2026-12-25（Robert：「拖曳選取範圍很容易漂走」）：CSS 高度 220px、這張圖 230，瀏覽器會把圖縮小置中，
+  // 電腦版兩側各空約 30px，滑鼠和直線對不上、越靠邊差越多。高度設成和 viewBox 一樣就對齊了。
+  svg.style.height = H + "px";
   const ticks = niceTicks(lo, hi, 4);
   const step = ticks.length > 1 ? ticks[1] - ticks[0] : 1;
   const tdg = Math.max(0, Math.min(3, -Math.floor(Math.log10(step) + 1e-9)));   // 同一軸的刻度用同樣小數位
@@ -1632,8 +1636,10 @@ function render(box) {
     const x = (ev.clientX - rect.left) / rect.width * W;
     let i = Math.max(i0, Math.min(last, Math.round(i0 + (x - pl) / (W - pl - pr) * span)));
     const tol = 10 * W / rect.width;   // 靠近三角形 10px 內就算指到事件（期間長時一天不到 1px，對不準）
+    // 只有指到圖底部三角形那一條才吸到事件（2026-12-25：原本整張圖高度都會吸，事件多的時候直線一直跳）
+    const py = (ev.clientY - rect.top) / rect.height * H;
     let near = null;
-    for (const v of evs) if (Math.abs(v.x - x) <= tol && (!near || Math.abs(v.x - x) < Math.abs(near.x - x))) near = v;
+    if (py >= H - pb - 14) for (const v of evs) if (Math.abs(v.x - x) <= tol && (!near || Math.abs(v.x - x) < Math.abs(near.x - x))) near = v;
     if (near) { i = near.i; showEvent(near); }
     vline.setAttribute("x1", X(i)); vline.setAttribute("x2", X(i)); vline.setAttribute("visibility", "visible");
     dot.setAttribute("cx", X(i)); dot.setAttribute("cy", Y(c[i])); dot.setAttribute("visibility", "visible");
@@ -1697,7 +1703,8 @@ function render(box) {
   };
   svg.addEventListener("pointerdown", ev => {
     clearSel();
-    if (measurable) { anchor = idxAt(ev); downX = ev.clientX; if (ev.pointerType === "mouse") svg.setPointerCapture(ev.pointerId); }
+    // 滑鼠按住拖曳時不要反白網頁上的字（2026-12-25）
+    if (measurable) { anchor = idxAt(ev); downX = ev.clientX; if (ev.pointerType === "mouse") { ev.preventDefault(); svg.setPointerCapture(ev.pointerId); } }
     show(ev);
   });
   svg.addEventListener("pointermove", ev => {
@@ -3386,7 +3393,7 @@ tr.inside td{{white-space:normal;font-size:12px;line-height:1.6;color:#8f8d87;pa
 @media print{{.picked .add,.cnt,.presets,.picker,.pick-bg{{display:none!important}}}}
 .note{{margin:8px 0 0;font-size:12px;line-height:1.6;color:#8f8d87}}
 .legend i{{display:inline-block;width:18px;border-top:2px dashed;vertical-align:middle;margin-right:5px}}
-.plot svg{{display:block;width:100%;height:220px;touch-action:pan-y;cursor:crosshair}}
+.plot svg{{display:block;width:100%;height:220px;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}}
 .plot text{{font-size:11px;fill:#8f8d87;font-variant-numeric:tabular-nums}}
 .foot{{font-size:12px;color:#8f8d87;line-height:1.7}}
 .foot details{{border:0}}

@@ -1150,6 +1150,29 @@ def swing_fact(code, kind, s):
             f'<p class="note">這是過去一年的實際紀錄，不是預測；市場緊張時，會連續好幾天震得比平常大。</p></div>')
 
 
+def climate_block(series_map):
+    """氣候（2026-12-25 Robert）：大字講「今天」的天氣，這裡講「現在在哪裡」——離歷史最高收盤多少、在年線上面還是下面。
+    只寫事實、不上紅綠、不影響晴雨規則。算法和展開細節的「距最高點」、走勢圖的「距年線」一樣。"""
+    rows, highs = "", []
+    for code, name in (("taiex", "加權"), ("spx", "標普 500")):
+        s = series_map.get(code) or []
+        if len(s) < 240:
+            continue
+        last_d, last = s[-1]
+        hi_d, hi = max(s, key=lambda x: x[1])
+        dd = (last / hi - 1) * 100
+        ma = sum(v for _, v in s[-240:]) / 240
+        d = (last / ma - 1) * 100
+        far = f"離高點 <b>−{abs(dd):.1f}%</b>" if dd <= -0.05 else "<b>就在最高點</b>"
+        line = f"年線{'上方' if d > 0 else '下方'} <b>{abs(d):.1f}%</b>" if abs(d) >= 0.05 else "<b>正好在年線</b>"
+        rows += f'<li><span>{name}</span><span>{far}</span><span>{line}</span></li>'
+        highs.append(f"{name} {md(hi_d) if hi_d[:4] == last_d[:4] else hi_d.replace('-', '/')}")
+    if not rows:
+        return ""
+    return (f'<div class="climate"><h2>氣候：現在在哪裡</h2><ul>{rows}</ul>'
+            f'<p>高點＝歷史最高收盤（{"、".join(highs)}）；年線＝近 240 個交易日平均</p></div>')
+
+
 def facts_block(code, kind, s):
     """展開後、走勢圖下面的固定數字。價格類：距最高點、52 週高低、過去大跌；點數類只有 52 週高低。"""
     if len(s) < 2:
@@ -3255,6 +3278,10 @@ main{{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:22px}}
 .notice{{border:1px solid #e0a95a;border-radius:8px;padding:12px 16px;font-size:14px;line-height:1.75;color:#c9c7c0}}
 .notice b{{display:block;font-size:16px;color:#e0a95a}}.notice p{{margin:4px 0 0}}
 .night{{margin:8px 0 0;font-size:14px;color:#c9c7c0}}.night span{{color:#8f8d87;font-size:12px}}
+.climate{{border-top:1px solid #262930;padding-top:14px}}
+.climate ul{{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:auto auto 1fr;gap:4px 12px;font-size:15px;line-height:1.6;color:#c9c7c0;font-variant-numeric:tabular-nums}}
+.climate li{{display:contents}}.climate li span{{white-space:nowrap}}.climate b{{color:#ecebe6;font-weight:600}}
+.climate p{{margin:6px 0 0;font-size:12px;line-height:1.6;color:#8f8d87}}
 .block{{border-top:1px solid #262930;padding-top:14px;display:flex;flex-direction:column;gap:6px}}
 .block p{{margin:0;font-size:15px;line-height:1.6}}
 h2{{margin:0;font-size:13px;font-weight:600;color:#a7a59e;letter-spacing:.06em}}
@@ -3472,6 +3499,7 @@ tr.inside td{{white-space:normal;font-size:12px;line-height:1.6;color:#8f8d87;pa
         <p class="why">{html.escape(reason_text(today))}{streak_txt}</p>
         <p class="dates">台股 {md(today['date'])} 收盤 · 美股 {md(today['us_date'])} 收盤</p>{night_line}
       </div>
+      {climate_block(series_map)}
       {notes_html}
       <section class="block calbox" data-last="{today['date']}">
         <div class="calhead"><h2>最近 {len(cal)} 個交易日</h2><span>台股 晴 {ct['晴']} · 陰 {ct['陰']} · 雨 {ct['雨']}<br>美股 晴 {cu['晴']} · 陰 {cu['陰']} · 雨 {cu['雨']}</span></div>

@@ -23,15 +23,8 @@ sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parent.parent
 REMOTE_URL = "https://github.com/Robert3h/market_weather.git"
 PUBLIC_PATHS = ["README.md", ".gitignore", ".github", "scripts", "data", "website"]   # 只有這些會公開
-# 這些由 GitHub Actions 每天更新，以 GitHub 上的為準（2026-11-22 前網頁資料夾叫 docs）。
-# 不含 website/History/：歷史版本只在本機新增，整個 website/ 同步會把剛存的版本目錄蓋回舊的（2026-11-22 發生過）。
-SYNC_PATHS = ["data", "website/index.html", "website/series",
-              # 2026-11-27 補：這三頁 GitHub 每天也會重建（例如回測「資料截至」日期），不同步的話本機舊版會被推上去蓋掉線上新版
-              "website/backtest.html", "website/guide.html", "website/logbook.html",
-              # 2026-11-30 補：寄信用的今日摘要，GitHub 每次更新都會重寫；不同步的話本機舊的會蓋掉線上新的
-              "website/today.json",
-              # 2026-12-07 補：分享預覽圖，GitHub 每次更新都會重截；不同步的話本機舊圖會蓋掉線上新的
-              "website/og.png"]
+# 行情資料由 GitHub Actions 每天更新，以 GitHub 上的為準。自動產生的網頁 2026-12-25 起不存進 Git（見 .gitignore），不用同步
+SYNC_PATHS = ["data"]
 LOCAL_FIRST = ["data/events_manual.csv"]   # 同步時例外：Robert 手填，以本機為準
 SSL = ["-c", "http.sslBackend=schannel"] if os.name == "nt" else []
 
@@ -80,9 +73,8 @@ def clean_fetch_log():
 
 
 def sync_from_github():
-    """data/、網頁和 series/ 每天由 GitHub Actions 更新，推之前先拿回本機 master，免得本機舊資料把它蓋掉。
-    本機自己跑 fetch_quotes 產生、還沒 commit 的資料會被 GitHub 版取代（GitHub 版才是每天累積的正本）。
-    本機新增、GitHub 上還沒有的檔案（例如新的 website/History/ 版本）不受影響。"""
+    """data/ 每天由 GitHub Actions 更新，推之前先拿回本機 master，免得本機舊資料把它蓋掉。
+    本機自己跑 fetch_quotes 產生、還沒 commit 的資料會被 GitHub 版取代（GitHub 版才是每天累積的正本）。"""
     paths = [p for p in SYNC_PATHS if git("ls-tree", "origin/main", "--", p)]   # GitHub 上還沒有的資料夾跳過
     if not paths:
         return
@@ -145,9 +137,7 @@ def main():
 
 
 def rebuild_local():
-    """同步會把本機網頁換成 GitHub 上「這次改版之前」建的舊版（新版要推上去才會重建），
-    預覽台就看不到剛做好的版面（2026-11-29、12-01 都發生過）。所以最後用本機的程式和剛同步的資料重建一次。
-    只改工作目錄、不 commit；public commit 在上面已經做好，不受影響。"""
+    """用本機的程式和剛同步的資料重建一次網頁，預覽台才看得到最新的版面和數字。網頁不進 Git，不影響 public commit。"""
     r = subprocess.run([sys.executable, "-I", str(ROOT / "scripts" / "build_site.py")], cwd=ROOT,
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     print("\n已在本機重建網頁（預覽台看得到最新版面）。" if r.returncode == 0

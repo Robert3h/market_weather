@@ -8,7 +8,7 @@ Website_History/ 寫在 .git/info/exclude，只在本機，不會公開。
 只用 Python 內建功能。用法：
     網站「改版」推上線前跑一次（只是每天資料更新不用）：
         python -I scripts/snapshot_site.py --name compare --title "比較：勾選指標放在一起看"
-    從 git 補舊版本（2026-11-22 前網頁資料夾叫 docs）：
+    從 git 補舊版本（2026-11-22 前網頁資料夾叫 docs；2026-12-25 起網頁不進 Git，之後的版本不能這樣補）：
         python -I scripts/snapshot_site.py --git 82619c7 --path docs --date 2026-11-22 --name compare --title "…"
 """
 import argparse

@@ -62,14 +62,14 @@ jobs:
         run: python3 -I scripts/build_site.py
 
       # 分享到 LINE 時網址下面那張預覽圖（2026-12-04）：無頭 Chrome 截圖，要先裝中文字型，不然中文變方框。
-      # 截圖失敗不擋更新（舊的 og.png 留著）
+      # 截圖失敗不擋更新（下一步改用線上那張舊的）
       # 2026-12-08：apt-get update 曾經卡 11 分鐘拖垮整次更新 → 每步加時間上限，超過就跳過
       - name: 安裝中文字型
         continue-on-error: true
         timeout-minutes: 4
         run: sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk)
 
-      # 上線前檢查（2026-12-25）：無頭 Chrome 把網站真的打開一次。沒過 → 資料照存、網頁不存也不部署（線上保留舊版），
+      # 上線前檢查（2026-12-25）：無頭 Chrome 把網站真的打開一次。沒過 → 資料照存、網頁不部署（線上保留舊版），
       # 最後一步亮紅燈，GitHub 會寄信通知
       - name: 上線前檢查
         id: check
@@ -82,14 +82,17 @@ jobs:
         timeout-minutes: 3
         run: python3 -I scripts/make_og.py
 
+      - name: 預覽圖沒產生 → 沿用線上那張
+        if: hashFiles('website/og.png') == ''
+        continue-on-error: true
+        timeout-minutes: 1
+        run: curl -fsS --max-time 30 -o website/og.png https://robert3h.github.io/market_weather/og.png
+
       - name: 有新資料才 commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ "${{ steps.check.outcome }}" != "success" ]; then   # 網頁壞了：只存資料，網頁退回上一版
-            git checkout -q -- website && git clean -fdq website
-          fi
-          git add data website
+          git add data   # 只存資料；網頁每次重新產生、直接部署，不存進 Git（2026-12-25）
           if git diff --cached --quiet; then
             echo "完全沒有變化，不 commit。"
             exit 0
@@ -102,7 +105,7 @@ jobs:
             fi
           fi
           git commit -m "自動更新資料 $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
-          # 萬一還是遇到別人剛推的新版本：網頁和資料都是這次剛產生的比較新，衝突時以這次為準（-X theirs＝正在套用的這次 commit）
+          # 萬一還是遇到別人剛推的新版本：資料是這次剛抓的比較新，衝突時以這次為準（-X theirs＝正在套用的這次 commit）
           git pull --rebase -X theirs origin main
           git push
 

@@ -7,5 +7,11 @@ Temp_file/
 __pycache__/
 *.pyc
 
+# 自動產生的網頁（2026-12-25 起不存進 Git）：由 scripts/build_site.py、make_og.py 從 data/ 重新產生，GitHub 每次更新時現做現部署
+website/*.html
+website/series/
+website/today.json
+website/og.png
+
 # Excel 開檔時產生的鎖定檔
 ~$*

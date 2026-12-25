@@ -11,7 +11,7 @@
 台股兩個指標：較早的歷史用 Yahoo 補，近 13 個月以證交所官方數字為準（同一天會覆蓋 Yahoo）。
 另外抓國發會景氣燈號（每月）→ data/ndc_signal.csv（month,score,light,leading,coincident），每次整份覆蓋。
 聯準會升降息（政策事件，2026-11-23）→ data/events_fed.csv（date,effective,market,text,url），每次整份重寫，已查過的聲明稿網址沿用。
-台指期夜盤（2026-11-27）→ data/txn.csv（date,close,source,change），期交所歷史行情下載，2017-05 起。
+台指期夜盤（2026-11-27）→ data/txn.csv（date,close,source,change），期交所，2017-05 起（2026-12-25 起用官方開放資料）。
 台灣央行理監事會（政策事件，2026-11-24）→ data/events_cbc.csv（date,kind,market,text,url），kind＝升息／降息／維持／空白（判斷不出來）；
 平常只看央行列表第 1 頁，已讀過的新聞稿不再讀。
 """
@@ -281,19 +281,39 @@ def run_backfill(fetch_unit, recent, older):
     return rows, done, errors
 
 
+# 期交所官方開放資料（2026-12-25 改用）：原本的下載頁 www.taifex.com.tw 當天起加了 Cloudflare 真人檢查，程式一律 403（不繞過）。
+# 沒有查詢日期的參數：P/C 比給近一個月，外資未平倉、期貨行情只給最新一個交易日 → 那天漏抓就會缺一筆（missing_days() 會寫進紀錄）。
+# 實測檔案在隔天清晨約 06:36 更新。更早的歷史（用舊下載頁抓的）都在 CSV 裡，舊程式在 工具/History/fetch_quotes_20261224-2.py。
+TAIFEX_API = "https://openapi.taifex.com.tw/v1/"
+TAIFEX_CACHE = {}
+
+
+def taifex_api(name):
+    if name not in TAIFEX_CACHE:
+        TAIFEX_CACHE[name] = json.loads(get(TAIFEX_API + name, timeout=60).decode("utf-8-sig"))
+    return TAIFEX_CACHE[name]
+
+
+def api_date(s):
+    """'20261224' → '2026-12-24'"""
+    return dt.datetime.strptime(s.strip(), "%Y%m%d").date().isoformat()
+
+
 def fetch_taifex_pc_month(ym):
-    """期交所『臺指選擇權 Put/Call Ratio』：每日「買賣權未平倉量比率 %」（賣權未平倉 ÷ 買權未平倉）。
-    下載檔一次最多約一個月，結束日不能超過今天。"""
-    y, m = int(ym[:4]), int(ym[4:])
-    end = min(dt.date(y + (m == 12), m % 12 + 1, 1) - dt.timedelta(days=1), dt.datetime.now(TPE).date())
-    text = get(f"https://www.taifex.com.tw/cht/3/pcRatioDown?queryStartDate={y}/{m:02d}/01"
-               f"&queryEndDate={end:%Y/%m/%d}").decode("utf-8", "replace")
-    rows = {}
-    for line in text.splitlines():
-        p = line.split(",")
-        if len(p) >= 7 and len(p[0]) == 10 and p[0][4] == "/" and p[0][:4].isdigit():
-            rows[p[0].replace("/", "-")] = float(p[6])
-    return rows
+    """期交所『臺指選擇權 Put/Call 比』：每日買賣權未平倉量比率 %（賣權未平倉 ÷ 買權未平倉），近一個月。"""
+    rows = {api_date(r["Date"]): float(r["PutCallOIRatio%"]) for r in taifex_api("PutCallRatio")}
+    return {d: v for d, v in rows.items() if d.replace("-", "")[:6] == ym}
+fetch_taifex_pc_month.cached = lambda _: "PutCallRatio" in TAIFEX_CACHE
+
+
+def missing_days(code):
+    """最近 60 天裡，加權指數有交易、這個指標卻沒有的日子（只到它自己的最後一天為止）。"""
+    def days(c):
+        with (DATA_DIR / f"{c}.csv").open(encoding="utf-8", newline="") as f:
+            return [r["date"] for r in csv.DictReader(f)]
+    mine = set(days(code))
+    since = (dt.datetime.now(TPE).date() - dt.timedelta(days=60)).isoformat()
+    return [d for d in days("taiex") if since <= d <= max(mine) and d not in mine]
 
 
 def fetch_twse_margin_day(d):
@@ -345,30 +365,13 @@ def inst_fetcher(key):
     return fn
 
 
+TAIFEX_INST = "MarketDataOfMajorInstitutionalTradersDetailsOfFuturesContractsBytheDate"
 def fetch_taifex_fut_month(ym):
-    """期交所『三大法人－區分各期貨契約』臺股期貨（TXF）：外資及陸資「多空未平倉口數淨額」（正＝淨多單、負＝淨空單）。
-    下載檔一次一個月，只提供最近約 3 年（2026-12 實測 2024-01 起，更早回「日期時間錯誤」）；
-    這個月的結束日超過最新資料日也會回錯誤網頁 → 結束日往前退一天再試（最多 7 次）。2026-12-06 加。"""
-    y, m = int(ym[:4]), int(ym[4:])
-    start = dt.date(y, m, 1)
-    end = min(dt.date(y + (m == 12), m % 12 + 1, 1) - dt.timedelta(days=1), dt.datetime.now(TPE).date())
-    for _ in range(7 if end.month == dt.datetime.now(TPE).month and end.year == dt.datetime.now(TPE).year else 1):
-        if end < start:
-            return {}
-        raw = get(f"https://www.taifex.com.tw/cht/3/futContractsDateDown?queryStartDate={start:%Y/%m/%d}"
-                  f"&queryEndDate={end:%Y/%m/%d}&commodityId=TXF")
-        text = raw.decode("cp950", "replace")
-        if not text.lstrip().startswith("<"):
-            break
-        end -= dt.timedelta(days=1)
-    else:
-        return {}
-    rows = {}
-    for line in text.splitlines():
-        p = line.split(",")
-        if len(p) >= 14 and p[2].strip() == "外資及陸資" and p[0][:4].isdigit():
-            rows[p[0].replace("/", "-")] = int(num(p[13]))
-    return rows
+    """期交所『三大法人－區分各期貨契約』臺股期貨：外資及陸資「多空未平倉口數淨額」（正＝淨多單、負＝淨空單）。只有最新一個交易日。"""
+    rows = {api_date(r["Date"]): int(num(r["OpenInterest(Net)"])) for r in taifex_api(TAIFEX_INST)
+            if r["ContractCode"].strip() == "臺股期貨" and r["Item"].strip() == "外資及陸資"}
+    return {d: v for d, v in rows.items() if d.replace("-", "")[:6] == ym}
+fetch_taifex_fut_month.cached = lambda _: TAIFEX_INST in TAIFEX_CACHE
 
 
 TREAS_CACHE = {}
@@ -398,7 +401,7 @@ CHIPS = {
     "turnover": ("台股成交金額（億元）", "month", fetch_twse_turnover_month, "2000-01", "TWSE FMTQIK"),
     # 2026-12-04 Robert：「台灣的上櫃通常也會一起看交易量」→ 網站把上市＋上櫃加成合計、可以堆疊看
     "turnover_otc": ("上櫃成交金額（億元）", "month", lambda ym: fetch_tpex_turnover_month(ym), "2000-01", "TPEx tradingIndex"),
-    "pcr": ("台指選擇權 P/C 比（未平倉 %）", "month", fetch_taifex_pc_month, "2002-01", "TAIFEX pcRatio"),   # 2026-12-04 加
+    "pcr": ("台指選擇權 P/C 比（未平倉 %）", "month", fetch_taifex_pc_month, "2002-01", "TAIFEX OpenAPI PutCallRatio"),   # 2026-12-04 加
     "margin": ("融資餘額（億元）", "day", fetch_twse_margin_day, "2001-01", "TWSE MI_MARGN"),   # 2026-12-04 加
     # 2026-12-04 Robert：「融資餘額也可以像交易量，預設上市＋上櫃，但又可以選擇單獨上市／上櫃」
     "margin_otc": ("上櫃融資餘額（億元）", "day", lambda d: fetch_tpex_margin_day(d), "2007-01", "TPEx margin balance"),
@@ -407,7 +410,7 @@ CHIPS = {
     "inst_trust": ("投信買賣超（億元）", "day", inst_fetcher("trust"), "2004-04", "TWSE BFI82U"),
     "inst_dealer": ("自營商買賣超（億元）", "day", inst_fetcher("dealer"), "2004-04", "TWSE BFI82U"),
     # 2026-12-06 Robert：照建議加「外資台指期未平倉」「美債利差」
-    "txf_foreign": ("外資台指期未平倉淨口數（口）", "month", fetch_taifex_fut_month, "2024-01", "TAIFEX futContractsDate"),
+    "txf_foreign": ("外資台指期未平倉淨口數（口）", "month", fetch_taifex_fut_month, "2024-01", "TAIFEX OpenAPI 三大法人"),
     "us_spread": ("美債 10 年減 2 年利差（個百分點）", "month", fetch_treasury_spread_month, "1990-01", "US Treasury yield curve"),
 }
 
@@ -548,48 +551,22 @@ def fetch_tpex_bond10y(_, months):
     return rows, "TPEx 公債殖利率曲線"
 
 
-# 台指期夜盤（期交所「盤後交易」，2026-11-27 加）：期交所歷史行情下載（POST，Big5 CSV，一次最多一個月，2017-05-15 起有夜盤）。
+# 台指期夜盤（期交所「盤後交易」，2026-11-27 加；2017-05-15 起有夜盤，2026-12-25 起改用官方開放資料，只有最新一個交易日）。
 # 期交所把夜盤記在「隔天」：標成 D 日的盤後＝D-1 15:00 到 D 05:00，也就是 D 日台股開盤前那一場。
 # 每天取「近月」合約（到期月份 6 碼裡最小的；週合約 202611W4 這種不算）。漲跌＝期交所官方「漲跌價」（和前一天日盤結算價比）。
-TAIFEX_DOWN = "https://www.taifex.com.tw/cht/3/futDataDown"
-TAIFEX_NIGHT_START = "201705"
-
-
-def fetch_taifex_night(months):
-    """{date: (夜盤收盤, 官方漲跌點數)}，months＝往回抓幾個月。"""
-    import calendar
-    out = {}
-    today = dt.datetime.now(TPE).date()
-    for ym in month_starts(months):
-        y, m = int(ym[:4]), int(ym[4:6])
-        end = min(dt.date(y, m, calendar.monthrange(y, m)[1]), today)
-        body = urllib.parse.urlencode({"down_type": "1", "commodity_id": "TX",
-                                       "queryStartDate": f"{y}/{m:02d}/01", "queryEndDate": end.strftime("%Y/%m/%d")}).encode()
-        for attempt in range(3):
-            try:
-                req = urllib.request.Request(TAIFEX_DOWN, data=body, headers=UA)
-                with urllib.request.urlopen(req, timeout=90) as r:
-                    text = r.read().decode("cp950", "replace")
-                break
-            except Exception:
-                if attempt == 2:
-                    raise
-                time.sleep(10)
-        if not text.startswith("交易日期"):
-            raise ValueError(f"期交所 {ym} 回應不是 CSV（可能查詢區間太長或格式改了）")
-        best = {}   # date → (到期月份, 收盤, 漲跌)
-        for r in csv.reader(text.splitlines()[1:]):
-            if len(r) < 18 or r[17].strip() != "盤後" or r[1].strip() != "TX":
-                continue
-            mon = r[2].strip()
-            if not (len(mon) == 6 and mon.isdigit()) or r[6].strip() in ("", "-"):
-                continue
-            d = r[0].strip().replace("/", "-")
-            if d not in best or mon < best[d][0]:
-                best[d] = (mon, num(r[6]), num(r[7]) if r[7].strip() not in ("", "-") else 0.0)
-        out.update({d: (c, ch) for d, (_, c, ch) in best.items()})
-        time.sleep(1)
-    return out
+def fetch_taifex_night():
+    """{date: (夜盤收盤, 官方漲跌點數)}"""
+    best = {}   # date → (到期月份, 收盤, 漲跌)
+    for r in taifex_api("DailyMarketReportFut"):
+        mon, last, ch = r["ContractMonth(Week)"].strip(), r["Last"].strip(), r["Change"].strip()
+        if r["Contract"].strip() != "TX" or r["TradingSession"].strip() != "盤後":
+            continue
+        if not (len(mon) == 6 and mon.isdigit()) or last in ("", "-", "NULL"):
+            continue
+        d = api_date(r["Date"])
+        if d not in best or mon < best[d][0]:
+            best[d] = (mon, num(last), num(ch) if ch not in ("", "-", "NULL") else 0.0)
+    return {d: (c, ch) for d, (_, c, ch) in best.items()}
 
 
 def save_taifex_night(rows):
@@ -1203,6 +1180,8 @@ def main():
             first = first_date(code)
             note = (f"歷史補到 {back}" if back else "歷史已補完" if first and first[:7] <= floor
                     else "這次不補歷史" if args.no_backfill else f"這次沒有往前補（最早 {first}）")
+            if code in ("pcr", "txf_foreign") and (gap := missing_days(code)):
+                note += f"；缺 {len(gap)} 天：{'、'.join(gap[-5:])}"
             if errors:
                 note += f"；有 {len(errors)} 次沒抓到：{errors[0]}"
             log(args.where, code, source, "OK", last, total, note)
@@ -1245,17 +1224,17 @@ def main():
 
     if not args.only or "txn" in args.only:   # 台指期夜盤（期交所）
         try:
-            full = args.full or count_rows("txn") < FULL_THRESHOLD
-            rows = fetch_taifex_night(months_since(TAIFEX_NIGHT_START) if full else TWSE_MONTHS_DAILY)
+            rows = fetch_taifex_night()
             if not rows:
                 raise ValueError("期交所沒有回傳夜盤資料")
             total = save_taifex_night(rows)
             last = max(rows)
-            log(args.where, "txn", "TAIFEX futDataDown", "OK", last, total)
+            gap = missing_days("txn")
+            log(args.where, "txn", "TAIFEX OpenAPI", "OK", last, total, f"缺 {len(gap)} 天：{'、'.join(gap[-5:])}" if gap else "")
             print(f"OK   {'台指期夜盤':<18} 最新 {last}  {rows[last][0]:g}（{rows[last][1]:+g}）  （共 {total} 天）")
             ok += 1
         except Exception as e:
-            log(args.where, "txn", "TAIFEX futDataDown", "FAIL", "", 0, repr(e)[:200])
+            log(args.where, "txn", "TAIFEX OpenAPI", "FAIL", "", 0, repr(e)[:200])
             print(f"FAIL {'台指期夜盤':<18} {e!r}"[:200])
 
     if not args.only or "events_cbc" in args.only:   # 政策事件：台灣央行理監事會

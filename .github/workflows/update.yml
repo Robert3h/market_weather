@@ -58,6 +58,14 @@ jobs:
               python3 -I scripts/fetch_quotes.py --where "GitHub Actions" --no-backfill ;;
           esac
 
+      # 四季預測（2026-12-26）：有新的收盤就記一筆機率、到期的對答案，寫進 data/season_forecast.csv（幾秒）。
+      # 出錯不擋更新：網頁沿用上一次記的，並寫出是哪一天的；最後亮紅燈通知
+      - name: 四季預測
+        id: season
+        continue-on-error: true
+        timeout-minutes: 3
+        run: python3 -I scripts/season_forecast.py
+
       - name: 重建網站
         run: python3 -I scripts/build_site.py
 
@@ -144,6 +152,12 @@ jobs:
         if: steps.check.outcome != 'success'
         run: |
           echo "::error title=網站沒有更新::上線前檢查沒過，線上保留舊版；抓到的資料已經存好。原因看上面「上線前檢查」那一步。"
+          exit 1
+
+      - name: 四季預測沒算出來 → 亮紅燈
+        if: steps.season.outcome != 'success'
+        run: |
+          echo "::error title=四季預測沒有更新::網站照常更新了，季節機率停在上一次記的那天。原因看上面「四季預測」那一步。"
           exit 1
 
   # 資料來源警報（2026-12-25）：網站照常更新完，再看有沒有來源連續好幾天抓不到。

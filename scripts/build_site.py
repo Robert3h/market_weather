@@ -872,7 +872,7 @@ def season_block(series_map):
     if not cards:
         return ""
     return (f'<section class="seasons" id="seasons"><h2>四季：現在是什麼季節</h2>{cards}'
-            '<p>季節看的是這幾個月，說的是<b>現在</b>，不是接下來會怎樣。點一下看憑什麼。</p></section>')
+            '<p>季節看的是這幾個月，說的是<b>現在</b>。點一下看憑什麼，和接下來可能是什麼季節。</p></section>')
 
 
 def season_lamps(key, series_map):
@@ -899,6 +899,41 @@ def lamp_list(rows):
     color = {"偏冷": SEASON_COLORS["冬"], "普通": "#8f8d87", "偏熱": SEASON_COLORS["夏"]}
     return '<ul class="lamps">' + "".join(f'<li><span>{a}</span><b>{v}</b><span class="lp"><i style="background:{color[k]}"></i>{k}</span></li>'
                                           for a, v, k in rows) + "</ul>"
+
+
+def season_next(code, n):
+    """面板最前面：接下來可能是什麼季節（機率），和以前猜得準不準。這裡只管畫面，數字是 season_forecast.py 記在 data/season_forecast.csv 的最後一筆"""
+    log = SF.read_log()
+    f = SF.latest(log, code)
+    if not f:
+        return ""
+
+    def when(days):                                                # 幾個交易日後大約是幾月（一年約 240 個交易日）
+        d = dt.date.fromisoformat(f["date"]) + dt.timedelta(days=round(days * 365 / SE.YEAR))
+        return d, f"{d.month} 月{'初' if d.day <= 10 else '中' if d.day <= 20 else '底'}"
+
+    def row(name, small, p, cls=""):
+        p = SF.fives(p)
+        words = "・".join(f"{SE.NAMES[k]} {p[k]}%" for k in sorted(range(4), key=lambda k: -p[k]) if p[k])
+        bar = "".join(f'<i style="flex:{x};background:{SEASON_COLORS[SE.NAMES[k]]}"></i>' for k, x in enumerate(p) if x)
+        return f'<div{cls}><p><b>{name}<small>{small}</small></b><span>{words}</span></p><div class="nb" aria-hidden="true">{bar}</div></div>'
+
+    seen = [x for x in n["states"] if x is not None]
+    rows = (row("1 個月後", when(20)[1], f[20]) + row("3 個月後", when(60)[1], f[60], ' class="big"') + row("半年後", "僅供參考", f[120])
+            + row("平常", "歷史平均", [seen.count(k) / len(seen) * 100 for k in range(4)], ' class="usual"'))
+    exam, done, names = SF.MODEL["exam"][code], SF.score(log, code), dict(zip(SF.DAYS, ("1 個月", "3 個月", "半年")))
+    miss, since = exam["miss"], done["since"]
+    first = when(20)[0] if since == f["date"] else dt.date.fromisoformat(since) + dt.timedelta(days=round(20 * 365 / SE.YEAR))
+    kept = [f"{names[d]}後的對過 {done[d][0]} 次、猜中 {done[d][1]} 次" for d in SF.DAYS if done[d][0]]
+    kept = "；".join(kept) + "。" if kept else f"第一次對答案約 {first.year} 年 {first.month} 月{'初' if first.day <= 10 else '中' if first.day <= 20 else '底'}。"
+    old = "" if f["date"] == n["s"][-1][0] else f"（用 {f['date']} 的收盤算的）"
+    return f"""<div class="fact"><h3>接下來可能是什麼季節{old}</h3><div class="nx">{rows}</div></div>
+  <div class="fact"><h3>以前猜得準嗎</h3><ul class="nok">
+    <li>3 個月後的季節，過去 {exam["times"]} 次猜中 <b>{exam["hit"]}%</b>；直接猜「不變」是 {exam["same"]}%</li>
+    <li>說 70% 的時候，真的發生的大約就是 70%（六個指數合計）</li>
+    <li class="no"><b>看不到突然的大跌</b>：{miss["date"]} 說 3 個月後有 {miss["chance"]}% 還是{miss["said"]}天，結果是{miss["was"]}天</li></ul>
+    <p class="note">從今天的位置，用過去的漲跌模擬兩萬條可能的走勢，數一數落在哪一季，再照過去的偏差修正。半年後只比歷史平均準一點；一年後就猜不準了，所以不寫。只是機率，不是買賣訊號。</p>
+    <p class="note">{since} 起每個交易日記一次，到期自動對答案：{kept}</p></div>"""
 
 
 def season_history(n):
@@ -948,7 +983,7 @@ def season_winters(n):
             '<div class="tbl"><table><thead><tr><th scope="col">開始 → 結束</th><th scope="col">交易日</th><th scope="col">離當時歷史高點最深</th></tr></thead>'
             f'<tbody>{rows}</tbody></table></div>'
             f'<p class="note">冬天裡的每一天，往後一年平均 {minus(cold)}；全部日子平均 {minus(every)}（不含股息）。只有 {len(L)} 個冬天，樣本少，'
-            '所以季節只用來說「現在」，不拿來猜接下來。</p></div>')
+            '看不出冬天之後比較會漲還是比較會跌。</p></div>')
 
 
 def season_panel(key, code, place, idx, series_map):
@@ -969,6 +1004,7 @@ def season_panel(key, code, place, idx, series_map):
     legend = "".join(f'<li><i style="background:{SEASON_COLORS[x]}"></i><span><b>{x}天</b>{t}</span></li>' for x, t in SEASON_RULES)
     far = f"離高點 {minus(n['dd'])}" if n["dd"] <= -0.05 else "就在最高點"
     body = f"""<div class="facts sfacts">
+  {season_next(code, n)}
   <div class="fact"><h3>為什麼是{name}天</h3><p>{now}</p></div>
   <div class="fact"><h3>佐證：{len(rows)} 項裡{' ' if cold or hot else ''}{count}</h3>{lamp_list(rows)}
     <p class="note">和自己過去的紀錄比：排在最高的 1/4 叫偏熱，最低的 1/4 叫偏冷；震盪和 VIX 越大算越冷。只是佐證，不影響季節。</p></div>
@@ -1081,6 +1117,7 @@ CHART_JS = js("chart.js")
 sys.path.insert(0, str(Path(__file__).resolve().parent))   # python -I 不會把程式所在資料夾放進搜尋路徑
 import backtest as bt   # noqa: E402
 import seasons as SE    # noqa: E402
+import season_forecast as SF    # noqa: E402
 
 BT_NAMES = {"taiex": "加權指數", "spx": "標普 500", "qqq": "那斯達克 100（QQQ）"}
 

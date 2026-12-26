@@ -4,7 +4,7 @@
   夏→秋  從高點跌 10%            秋→冬  從高點跌 20%
   冬→春  從冬天的低點漲 20%       春、秋→夏  收盤創一年（240 個交易日）新高
   春→冬  從春天的高點又跌 20%，或跌破冬天的低點
-只說現在在哪一季，不預測接下來。查證和試算（含試過但不用的兩種算法）：進度與下一步紀錄/四季_查證與試算_20261225.md
+這裡只管「現在在哪一季」；接下來的機率在 season_forecast.py。查證和試算（含試過但不用的兩種算法）：進度與下一步紀錄/四季_查證與試算_20261225.md
 只用 Python 內建功能；由 build_site.py 呼叫。
 """
 import statistics
@@ -16,43 +16,56 @@ FALL, BEAR, REBOUND = 0.10, 0.20, 0.20
 MIN_HISTORY = 750   # 佐證項目至少要有約 3 年資料，才拿來和自己比
 
 
+def step(p, season, hi, lo, new_high):
+    """昨天的（季節、這一輪高點、冬天低點）＋今天的收盤 p → 今天的。new_high＝今天創一年新高。
+    換季規則只寫在這裡：現在的季節（walk）和預測（season_forecast.py）用同一套"""
+    if season == SUMMER:
+        hi = max(hi, p)
+        if p <= hi * (1 - BEAR):
+            return WINTER, hi, p
+        if p <= hi * (1 - FALL):
+            return AUTUMN, hi, lo
+    elif season == AUTUMN:
+        if p <= hi * (1 - BEAR):
+            return WINTER, hi, p
+        if new_high:
+            return SUMMER, p, lo
+    elif season == WINTER:
+        lo = min(lo, p)
+        if p >= lo * (1 + REBOUND):
+            return SPRING, p, lo
+    else:
+        hi = max(hi, p)
+        if p < lo or p <= hi * (1 - BEAR):
+            return WINTER, hi, min(lo, p)
+        if new_high:
+            return SUMMER, p, lo
+    return season, hi, lo
+
+
+def track(ps):
+    """每天收盤後的（季節、這一輪高點、冬天低點）。前 240 天沒有一年高點可比，是 None。只用當天以前的資料"""
+    if len(ps) <= YEAR:
+        return [None] * len(ps)
+    top = max(ps[:YEAR])
+    out, now = [None] * YEAR, (SUMMER, top, top)
+    for i in range(YEAR, len(ps)):
+        now = step(ps[i], *now, ps[i] >= max(ps[i - YEAR:i]))
+        out.append(now)
+    return out
+
+
 def walk(s):
-    """s＝[(日期, 收盤)] → 每一天的季節（前 240 天沒有一年高點可比，是 None），和每次換季的原因 {第幾天: 原因}。只用當天以前的資料。"""
+    """s＝[(日期, 收盤)] → 每一天的季節（前 240 天是 None），和每次換季的原因 {第幾天: 原因}"""
     ps = [p for _, p in s]
-    out, why, cur, hi, lo = [], {}, SUMMER, 0, 0
-    for i, p in enumerate(ps):
-        if i < YEAR:
-            out.append(None)
-            hi = max(hi, p)
-            lo = hi
+    days, why, old = track(ps), {}, (SUMMER, 0, 0)
+    for i, now in enumerate(days):
+        if now is None:
             continue
-        old, new_high = cur, p >= max(ps[i - YEAR:i])
-        if cur == SUMMER:
-            hi = max(hi, p)
-            if p <= hi * (1 - BEAR):
-                cur, lo = WINTER, p
-            elif p <= hi * (1 - FALL):
-                cur = AUTUMN
-        elif cur == AUTUMN:
-            if p <= hi * (1 - BEAR):
-                cur, lo = WINTER, p
-            elif new_high:
-                cur, hi = SUMMER, p
-        elif cur == WINTER:
-            lo = min(lo, p)
-            if p >= lo * (1 + REBOUND):
-                cur, hi = SPRING, p
-        else:
-            hi = max(hi, p)
-            if p < lo or p <= hi * (1 - BEAR):
-                why[i] = "跌破冬天的低點" if p < lo else "從春天的高點又跌 20%"
-                cur, lo = WINTER, min(lo, p)
-            elif new_high:
-                cur, hi = SUMMER, p
-        out.append(cur)
-        if cur != old:
-            why.setdefault(i, "")
-    return out, why
+        if now[0] != old[0]:
+            why[i] = "" if (old[0], now[0]) != (SPRING, WINTER) else "跌破冬天的低點" if ps[i] < old[2] else "從春天的高點又跌 20%"
+        old = now
+    return [now and now[0] for now in days], why
 
 
 def spells(states):

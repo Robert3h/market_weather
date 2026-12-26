@@ -572,8 +572,44 @@ function calImage(box) {
     cv.toBlob(bl => bl ? ok({blob: bl, url: cv.toDataURL("image/png"), name, last: box.dataset.last}) : fail(new Error("toBlob")), "image/png");
   }));
 }
+// 四季存圖（2026-12-26 Robert：「圖片也可以下載跟分享」）：現在的季節＋走勢＋季節色帶＋圖例。
+// 網頁上的圖會隨寬度伸縮，這裡固定 480 寬重畫，手機、電腦存出來一樣，傳到 LINE 字也夠大
+function seasonImage(box) {
+  const ind = box.closest(".ind"), svg = box.querySelector(".shist svg"), S = 3, pad = 20, cw = 480, W = cw - pad * 2;
+  const font = getComputedStyle(document.body).fontFamily, css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const bg = css("--c-bg"), ink = css("--c-ink"), ink2 = css("--c-ink2"), muted = css("--c-muted"), name = ind.dataset.name, last = box.dataset.last;
+  return new Promise((ok, fail) => {
+    const cv = document.createElement("canvas"), g = cv.getContext("2d"), H = 462; cv.width = cw * S; cv.height = H * S; g.scale(S, S);
+    const text = (t, x, y, size, color, bold) => { g.font = `${bold ? "700 " : ""}${size}px ${font}`; g.fillStyle = color; g.fillText(t, x, y); return g.measureText(t).width; };
+    const block = (x, y, w, h, r, color) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); g.fillStyle = color; g.fill(); };
+    g.fillStyle = bg; g.fillRect(0, 0, cw, H);
+    let y = 38;
+    const tw = text(name, pad, y, 20, ink, true); text(ind.dataset.sub.split(" · ")[0], pad + tw + 10, y, 14, muted);
+    // 現在是哪一季
+    const seal = ind.querySelector(".sval .seal"), sc = getComputedStyle(seal), ch = seal.textContent;
+    block(pad, 56, 56, 56, 10, sc.backgroundColor);
+    g.textAlign = "center"; text(ch, pad + 28, 97, 35, sc.color, true); g.textAlign = "left";
+    const nw = text(ch + "天", pad + 70, 82, 26, ink, true); text(ind.querySelector(".chg").textContent, pad + 70 + nw + 12, 82, 16, ink2);
+    text(box.dataset.line, pad + 70, 106, 14, ink2);
+    // 走勢、色帶、年份（座標是 0～1000 × 0～100）
+    const top = 130, px = v => pad + v / 1000 * W;
+    g.beginPath(); svg.querySelector("polyline").getAttribute("points").split(" ").forEach((p, i) => { const [a, b] = p.split(",").map(Number); g[i ? "lineTo" : "moveTo"](px(a), top + b * 1.6); });
+    g.strokeStyle = ink2; g.lineWidth = 1.5; g.lineJoin = "round"; g.stroke();
+    svg.querySelectorAll("rect").forEach(r => { g.fillStyle = getComputedStyle(r).fill; g.fillRect(px(+r.getAttribute("x")), top + 132, +r.getAttribute("width") / 1000 * W, 26); });
+    g.textAlign = "center"; box.querySelectorAll(".syears span").forEach(e => text(e.textContent, pad + parseFloat(e.style.left) / 100 * W, top + 176, 13, muted)); g.textAlign = "left";
+    // 圖例：兩排兩個
+    box.querySelectorAll(".srules li").forEach((li, k) => {
+      const x = pad + k % 2 * (W / 2), t = top + 194 + (k >> 1) * 42;
+      block(x, t, 16, 16, 4, getComputedStyle(li.querySelector("i")).backgroundColor);
+      text(li.querySelector("b").textContent, x + 24, t + 14, 15, ink, true); text(li.querySelector("span").lastChild.textContent, x + 24, t + 32, 13, ink2);
+    });
+    text(`資料至 ${last}　來源：${box.dataset.src}`, pad, H - 33, 12, muted); text("股市晴雨表 robert3h.github.io/market_weather・非投資建議", pad, H - 15, 12, muted);
+    cv.toBlob(bl => bl ? ok({blob: bl, url: cv.toDataURL("image/png"), name, last}) : fail(new Error("toBlob")), "image/png");
+  });
+}
 function chartImage(box) {
   if (box.classList.contains("calbox")) return calImage(box);
+  if (box.classList.contains("sbox")) return seasonImage(box);
   const svg = box.querySelector(".plot svg");
   if (!svg) return Promise.reject(new Error("no chart"));
   const isCmp = box.classList.contains("cmp");   // 比較圖（2026-11-27 Robert：「疊圖也要可以下載」）
@@ -676,7 +712,7 @@ function xpName(box, info) {
   return `股市晴雨表_${info.name}${box._range ? "_" + (RANGE_LABEL[box._range] || box._range) : ""}_資料至${info.last}.png`.replace(/[\\/:*?"<>|\s]+/g, "");
 }
 document.querySelectorAll(".xp").forEach(xp => {
-  const box = xp.closest(".chart, .cmp, .ndc, .calbox"), msg = xp.querySelector(".xp-msg");
+  const box = xp.closest(".chart, .cmp, .ndc, .calbox, .sbox"), msg = xp.querySelector(".xp-msg");
   const say = t => { msg.textContent = t; clearTimeout(xp._t); xp._t = setTimeout(() => { msg.textContent = ""; }, 4000); };
   const copyBtn = xp.querySelector('[data-x="copy"]');
   if (!(navigator.clipboard && window.ClipboardItem)) copyBtn.hidden = true;   // 不支援複製圖片的瀏覽器就不顯示這一項

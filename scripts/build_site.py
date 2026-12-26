@@ -821,15 +821,15 @@ def swing_fact(code, kind, s):
 
 
 # ---------- 四季（2026-12-26 Robert）：規則在 scripts/seasons.py，這裡只管畫面 ----------
-# 顏色：深色、淺色兩組都過了色弱檢查；秋和夏比較近，所以一定配「春夏秋冬」的字，不單靠顏色
-SEASON_COLORS = dict(zip("春夏秋冬", ("#cf7fb4", "#d9582f", "#bd9a2a", "#3f86d8")))
+# 顏色（2026-12-26 Robert：要直觀）：春綠、夏紅、秋橘、冬藍白。深淺拉開，色弱也分得出相鄰的季節；旁邊一定有「春夏秋冬」的字，不單靠顏色
+SEASON_COLORS = dict(zip("春夏秋冬", ("#6cc070", "#e0393e", "#f2952e", "#b9dcfb")))
 SEASON_RULES = [("春", "從冬天的低點漲 20%"), ("夏", "收盤創一年新高"), ("秋", "從高點跌 10%"), ("冬", "從高點跌 20%")]
 SEASON_MARKETS = [("tw", "taiex", "台灣", "加權指數"), ("us", "spx", "美國", "標普 500")]
 WINTER_ROWS = 8     # 過去的冬天最多列幾個（最近的在上面）
 
 
-def seal(x, small=False):
-    return f'<span class="seal{" s" if small else ""}" style="background:{SEASON_COLORS[x]}">{x}</span>'
+def seal(x):
+    return f'<span class="seal" style="background:{SEASON_COLORS[x]}">{x}</span>'
 
 
 def minus(v, dg=1):
@@ -965,13 +965,20 @@ def season_panel(key, code, place, idx, series_map):
     rows, side_t, side_n, side = season_lamps(key, series_map)
     cold, hot = (sum(k == x for *_, k in rows) for x in ("偏冷", "偏熱"))
     count = "、".join(f"{c} 項{x}" for c, x in ((cold, "偏冷"), (hot, "偏熱")) if c) or "都普通"
-    rules = "".join(f"<li>{seal(x, True)}{t}</li>" for x, t in SEASON_RULES)
+    # 圖例放在圖的上面，先知道顏色是什麼意思再看圖；.sbox 整塊可以分享、存圖（chart.js 的 seasonImage）
+    legend = "".join(f'<li><i style="background:{SEASON_COLORS[x]}"></i><span><b>{x}天</b>{t}</span></li>' for x, t in SEASON_RULES)
+    far = f"離高點 {minus(n['dd'])}" if n["dd"] <= -0.05 else "就在最高點"
     body = f"""<div class="facts sfacts">
   <div class="fact"><h3>為什麼是{name}天</h3><p>{now}</p></div>
   <div class="fact"><h3>佐證：{len(rows)} 項裡{' ' if cold or hot else ''}{count}</h3>{lamp_list(rows)}
     <p class="note">和自己過去的紀錄比：排在最高的 1/4 叫偏熱，最低的 1/4 叫偏冷；震盪和 VIX 越大算越冷。只是佐證，不影響季節。</p></div>
   {f'<div class="fact"><h3>{side_t}</h3>{lamp_list(side)}<p class="note">{side_n}</p></div>' if side else ""}
-  <div class="fact"><h3>{s[n["spells"][0][1]][0][:4]} 年以來的季節</h3>{season_history(n)}<ul class="srules">{rules}</ul>
+  <div class="fact"><h3>{s[n["spells"][0][1]][0][:4]} 年以來的季節</h3>
+    <div class="sbox" data-last="{s[-1][0]}" data-src="{SRC_OF.get(code, "Yahoo Finance")}" data-line="{s[n["start"]][0]} 起 · {far}">
+      <ul class="srules" aria-label="圖例">{legend}</ul>
+      {season_history(n)}
+      {XP_MENU}
+    </div>
     <p class="note">只看每天收盤價，台灣、美國同一套規則。一年＝{SE.YEAR} 個交易日；「高點」是這一輪的最高收盤，不一定是歷史最高。春天又跌 20%，或跌破冬天的低點，會回到冬天。</p></div>
   {season_winters(n)}
 </div>"""
@@ -1540,10 +1547,10 @@ PALETTE = {   # 深色色碼: (變數名稱, 淺色色碼)
     "#7fa7d9": ("ma240", "#3b6aa8"),
     "#5fc4b8": ("teal", "#12806f"),
     "#d58fb5": ("pink", "#a8487c"),
-    "#cf7fb4": ("spring", "#9c4a8c"),    # 四季（2026-12-26）：兩組都過了色弱檢查
-    "#d9582f": ("summer", "#b8341a"),
-    "#bd9a2a": ("autumn", "#a88400"),
-    "#3f86d8": ("winter", "#2a62c9"),
+    "#6cc070": ("spring", "#1d7d4f"),    # 四季（2026-12-26）：春綠、夏紅、秋橘、冬藍白
+    "#e0393e": ("summer", "#d0252c"),
+    "#f2952e": ("autumn", "#d97706"),
+    "#b9dcfb": ("winter", "#3f8fd6"),    # 白底上藍白色會看不見，淺色版深一點
 }
 # scripts/site/theme.css：__DARK__、__LIGHT__ 換成上面 PALETTE 的兩組色碼；註解和換行拿掉再放進網頁
 THEME_CSS = "".join(l for l in css("theme.css").split("\n") if not l.startswith("/*"))

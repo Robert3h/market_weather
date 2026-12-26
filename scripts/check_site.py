@@ -68,10 +68,16 @@ document.getElementById('f').addEventListener('load',async()=>{
           w.history.back(); need(await until(()=>!sheet.open,2000),'按「上一頁」面板沒有關掉'); }
         if(bad.length>8) break; }
       if(sheet.open){ $('.sh-x').click(); need(await until(()=>!sheet.open&&!w.location.hash,2000),'面板按 ✕ 關不掉'); }
-      // 四季：兩張卡都打得開面板，季節色帶、佐證都在
+      // 四季：兩張卡都打得開面板，季節色帶、佐證、圖例都在，圖存得出來
+      // 存圖是真的按「下載 PNG」，攔下做好的圖看有沒有內容，不會真的存檔（頁面在框裡，要攔框裡的 w）
+      const savePng=async box=>{ const U=w.URL, A=w.HTMLAnchorElement.prototype, mk=U.createObjectURL, ck=A.click; let got=null;
+        U.createObjectURL=b=>{ got=b; return mk.call(U,b); }; A.click=function(){ if(!this.download) ck.call(this); };
+        box.querySelector('[data-x="png"]').click(); const done=await until(()=>got,3000);
+        U.createObjectURL=mk; A.click=ck; return done&&got.type==='image/png'&&got.size>20000; };
       const cards=$$('a.season'); need(cards.length===2,'季節卡應該有 2 張，現在 '+cards.length+' 張');
       for(const a of cards){ const id=a.getAttribute('href').slice(1); a.click(); const p=now(); if(!p||p.id!==id){ bad.push('點季節卡打不開面板：'+id); continue; }
-        need(p.querySelectorAll('.shist rect').length>10,'季節色帶畫不出來：'+id); need(p.querySelectorAll('.lamps li').length>=3,'佐證少於 3 項：'+id);
+        need(p.querySelectorAll('.shist rect').length>10,'季節色帶畫不出來：'+id); need(p.querySelectorAll('.lamps li').length>=3,'佐證少於 3 項：'+id); need(p.querySelectorAll('.srules li').length===4,'季節圖例不是 4 個：'+id);
+        need(await savePng(p.querySelector('.sbox')),'季節圖存不出來：'+id);
         need(sb.scrollWidth<=sb.clientWidth+1,'面板裡會橫向捲動：'+id); $('.sh-x').click(); need(await until(()=>!sheet.open,2000),'季節面板關不掉：'+id); }
       const cmp=$('.cmp'), op=cmp&&cmp.querySelector('.open'); if(op&&op.getAttribute('aria-expanded')!=='true') op.click();
       need(cmp&&await until(()=>drawn(cmp),4000),'比較圖畫不出來');

@@ -18,7 +18,7 @@
   }
   function hide(){
     if(!cur) return;
-    const t=document.querySelector('a.tile[href="#'+cur.id+'"]'); cur=null;
+    const t=document.querySelector('a.tile[href="#'+cur.id+'"],a.season[href="#'+cur.id+'"]'); cur=null;
     if(dlg.open) dlg.close();
     root.classList.remove('sheet-on');
     if(t){ t.focus({preventScroll:true}); if(moved) t.scrollIntoView({block:'nearest'}); }   // 換過指標才需要捲到那一塊；沒換過就停在原地

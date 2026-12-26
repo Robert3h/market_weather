@@ -11,6 +11,8 @@ import re
 import datetime as dt
 import html
 import json
+import math
+import statistics
 import sys
 import unicodedata
 from pathlib import Path
@@ -328,11 +330,11 @@ def write_ndc_series(rows):
     (SERIES_DIR / "ndc.js").write_text(f'MW_SERIES["ndc"]={body};\n', encoding="utf-8")
 
 
-def panel(code, name, sub, value, chg, color, extra, body):
+def panel(code, name, sub, value, chg, color, extra, body, flag=None):
     """面板裡的一個指標（2026-12-25 磚塊和列表合併）：平常藏著，點磚塊或網址帶 #i-代號 才打開（scripts/site/sheet.js）。
     data-name、data-sub 給存圖和分享用。標題放在 <header> 裡，頁面的段落選單才不會把它算成一段。"""
     return f"""<section class="ind" id="i-{code}" data-name="{html.escape(name)}" data-sub="{html.escape(sub)}" hidden>
-  <header class="ihead"><h2 tabindex="-1">{name}{flags(code)}</h2></header>
+  <header class="ihead"><h2 tabindex="-1">{name}{flags(code) if flag is None else flag}</h2></header>
   <p class="inow"><b class="value">{value}</b><b class="chg" style="color:{color}">{chg}</b>{extra}<small class="isub">{html.escape(sub)}</small></p>
   {body}
 </section>"""
@@ -818,27 +820,162 @@ def swing_fact(code, kind, s):
             f'<p class="note">這是過去一年的實際紀錄，不是預測；市場緊張時，會連續好幾天震得比平常大。</p></div>')
 
 
-def climate_block(series_map):
-    """氣候（2026-12-25 Robert）：大字講「今天」的天氣，這裡講「現在在哪裡」——離歷史最高收盤多少、在年線上面還是下面。
-    只寫事實、不上紅綠、不影響晴雨規則。算法和展開細節的「距最高點」、走勢圖的「距年線」一樣。"""
-    rows, highs = "", []
-    for code, name in (("taiex", "加權"), ("spx", "標普 500")):
-        s = series_map.get(code) or []
-        if len(s) < 240:
+# ---------- 四季（2026-12-26 Robert）：規則在 scripts/seasons.py，這裡只管畫面 ----------
+# 顏色：深色、淺色兩組都過了色弱檢查；秋和夏比較近，所以一定配「春夏秋冬」的字，不單靠顏色
+SEASON_COLORS = dict(zip("春夏秋冬", ("#cf7fb4", "#d9582f", "#bd9a2a", "#3f86d8")))
+SEASON_RULES = [("春", "從冬天的低點漲 20%"), ("夏", "收盤創一年新高"), ("秋", "從高點跌 10%"), ("冬", "從高點跌 20%")]
+SEASON_MARKETS = [("tw", "taiex", "台灣", "加權指數"), ("us", "spx", "美國", "標普 500")]
+WINTER_ROWS = 8     # 過去的冬天最多列幾個（最近的在上面）
+
+
+def seal(x, small=False):
+    return f'<span class="seal{" s" if small else ""}" style="background:{SEASON_COLORS[x]}">{x}</span>'
+
+
+def minus(v, dg=1):
+    return f"{'−' if v < 0 else '+'}{abs(v):.{dg}f}%"
+
+
+def season_now(s):
+    """這個市場現在的季節。資料不到兩年就不判斷。"""
+    if len(s) < 2 * SE.YEAR:
+        return None
+    states, why = SE.walk(s)
+    sp = SE.spells(states)
+    k, a, b = sp[-1]
+    hi = max(range(len(s)), key=lambda i: s[i][1])                 # 歷史最高收盤（和走勢圖下面的「距最高點」同一個）
+    low = min(range(hi, len(s)), key=lambda i: s[i][1])            # 從那之後最低
+    ma = sum(v for _, v in s[-SE.YEAR:]) / SE.YEAR
+    name = SE.NAMES[k]
+    short = {"春": "從低點漲超過 20%", "夏": "創新高後，沒跌到 10%", "秋": "跌過 10%，還沒創新高", "冬": why.get(a) or "從高點跌超過 20%"}[name]
+    # 面板裡寫完整：為什麼進這一季、為什麼還沒換季
+    enter = why.get(a) or dict(SEASON_RULES)[name]
+    stay = {"春": "還沒創一年新高，所以還是春天。", "夏": "之後還沒從高點跌 10%，所以還是夏天。", "秋": "還沒創一年新高，所以還是秋天。", "冬": "還沒從低點漲 20%，所以還是冬天。"}[name]
+    return {"s": s, "states": states, "spells": sp, "name": name, "start": a, "days": b - a + 1, "short": short, "enter": enter, "stay": stay,
+            "hi": hi, "low": low, "dd": (s[-1][1] / s[hi][1] - 1) * 100, "deep": (s[low][1] / s[hi][1] - 1) * 100,
+            "ma": (s[-1][1] / ma - 1) * 100}
+
+
+def season_block(series_map):
+    """首頁的兩張季節卡。2026-12-25 的「氣候」（離高點、離年線）併進來，不另外放一塊。點卡片開面板看憑什麼。"""
+    cards = ""
+    for key, code, place, idx in SEASON_MARKETS:
+        n = season_now(series_map.get(code) or [])
+        if not n:
             continue
-        last_d, last = s[-1]
-        hi_d, hi = max(s, key=lambda x: x[1])
-        dd = (last / hi - 1) * 100
-        ma = sum(v for _, v in s[-240:]) / 240
-        d = (last / ma - 1) * 100
-        far = f"離高點 <b>−{abs(dd):.1f}%</b>" if dd <= -0.05 else "<b>就在最高點</b>"
-        line = f"年線{'上方' if d > 0 else '下方'} <b>{abs(d):.1f}%</b>" if abs(d) >= 0.05 else "<b>正好在年線</b>"
-        rows += f'<li><span>{name}</span><span>{far}</span><span>{line}</span></li>'
-        highs.append(f"{name} {md(hi_d) if hi_d[:4] == last_d[:4] else hi_d.replace('-', '/')}")
-    if not rows:
+        far = f"離高點 {minus(n['dd'])}" if n["dd"] <= -0.05 else "就在最高點"
+        line = f"年線{'上方' if n['ma'] > 0 else '下方'} {abs(n['ma']):.1f}%" if abs(n["ma"]) >= 0.05 else "正好在年線"
+        cards += (f'<a class="season" href="#i-season-{key}" aria-haspopup="dialog" style="border-left-color:{SEASON_COLORS[n["name"]]}">{seal(n["name"])}'
+                  f'<span class="sbody"><span class="st">{flags(code)}{place}<span class="sd">第 {n["days"]} 個交易日</span></span>'
+                  f'<b>{n["short"]}</b><span class="sn"><span>{far}</span><span>{line}</span></span></span>'
+                  '<span class="sgo" aria-hidden="true">›</span></a>')
+    if not cards:
         return ""
-    return (f'<div class="climate"><h2>氣候：現在在哪裡</h2><ul>{rows}</ul>'
-            f'<p>高點＝歷史最高收盤（{"、".join(highs)}）；年線＝近 240 個交易日平均</p></div>')
+    return (f'<section class="seasons" id="seasons"><h2>四季：現在是什麼季節</h2>{cards}'
+            '<p>季節看的是這幾個月，說的是<b>現在</b>，不是接下來會怎樣。點一下看憑什麼。</p></section>')
+
+
+def season_lamps(key, series_map):
+    """佐證：和自己的歷史比，最高的 1/4 偏熱、最低的 1/4 偏冷。不影響季節。回傳 (佐證列, 另外看的標題, 說明, 列)"""
+    m = lambda code: series_map.get(code) or []
+    gap = lambda code, name: (name, SE.ma_gap(m(code)), minus, False)
+    shake = lambda code: ("近 60 天，平常一天震多大", SE.shake(m(code)), lambda v: f"±{v:.1f}%", True)
+    if key == "tw":
+        rows = [gap("taiex", "加權指數離年線"), shake("taiex"),
+                ("上市成交金額，近 20 天比一年平均", SE.vs_year(load("turnover"), 20), lambda v: minus(v, 0), False),
+                ("上市融資餘額，比一年平均", SE.vs_year(load("margin"), 1), lambda v: minus(v, 0), False), gap("otc", "櫃買指數離年線")]
+        ndc = [r for r in load_ndc() if r[1] is not None]
+        side = ("景氣另外看", "景氣和股市不一定同步，所以分開寫，不混在一起平均。", [(f"國發會景氣燈號（{int(ndc[-1][0][5:7])} 月）", [r[1] for r in ndc], lambda v: f"{ndc[-1][2]}燈 {v} 分", False)]) if ndc else ("", "", [])
+    else:
+        rows = [gap("spx", "標普 500 離年線"), shake("spx"), ("VIX 恐慌指數", [v for _, v in m("vix")], lambda v: f"{v:.1f}", True),
+                gap("hyg", "高收益債 ETF 離年線"), gap("sox", "費城半導體離年線")]
+        pe = load("spx_pe")
+        side = ("貴不貴另外看", "本益比看的是股價貴不貴，和現在哪一季是兩回事，所以分開寫。", [("標普 500 本益比（估計）", [v for _, v in pe], lambda v: f"{v:.2f} 倍", False)]) if pe else ("", "", [])
+    done = lambda rs, least: [(name, fmt(v[-1]), lp) for name, v, fmt, up in rs if v and (lp := SE.lamp(v, up, least))]
+    return done(rows, SE.MIN_HISTORY), side[0], side[1], done(side[2], 120)   # 景氣、本益比是每月一筆，10 年＝120 筆就夠比
+
+
+def lamp_list(rows):
+    color = {"偏冷": SEASON_COLORS["冬"], "普通": "#8f8d87", "偏熱": SEASON_COLORS["夏"]}
+    return '<ul class="lamps">' + "".join(f'<li><span>{a}</span><b>{v}</b><span class="lp"><i style="background:{color[k]}"></i>{k}</span></li>'
+                                          for a, v, k in rows) + "</ul>"
+
+
+def season_history(n):
+    """走勢線（等比例刻度）＋下面一條季節色帶。圖形隨寬度伸縮，年份用文字另外放，才不會跟著變形。"""
+    s, sp = n["s"], n["spells"]
+    a0 = sp[0][1]
+    day = lambda i: dt.date.fromisoformat(s[i][0]).toordinal()
+    x0, x1 = day(a0), day(len(s) - 1)
+    X = lambda i: (day(i) - x0) / (x1 - x0) * 1000
+    idx = sorted({*range(a0, len(s), max(1, (len(s) - a0) // 500)), n["hi"], n["low"], len(s) - 1})   # 約 500 點就夠畫；高點、低點一定留著
+    lo, hi = math.log(min(s[i][1] for i in idx)), math.log(max(s[i][1] for i in idx))
+    line = " ".join(f"{X(i):.1f},{2 + 74 * (1 - (math.log(s[i][1]) - lo) / (hi - lo)):.1f}" for i in idx)
+    band = ""
+    for j, (k, a, _) in enumerate(sp):
+        end = X(sp[j + 1][1]) if j + 1 < len(sp) else 1000
+        band += f'<rect x="{X(a):.1f}" y="84" width="{max(end - X(a), 1):.1f}" height="16" fill="{SEASON_COLORS[SE.NAMES[k]]}"/>'
+    y0, y1 = int(s[a0][0][:4]) + 1, int(s[-1][0][:4])
+    step = 5 if y1 - y0 < 35 else 10
+    years = "".join(f'<span style="left:{(dt.date(y, 1, 1).toordinal() - x0) / (x1 - x0) * 100:.1f}%">{y}</span>'
+                    for y in range(y0 + -y0 % step, y1 + 1, step))
+    return (f'<div class="shist" role="img" aria-label="{s[a0][0][:4]} 年到現在的走勢和季節，每個冬天的日期列在下面的表格">'
+            f'<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="{line}" fill="none" stroke="#c9c7c0" stroke-width="1.5" '
+            f'vector-effect="non-scaling-stroke" stroke-linejoin="round"/>{band}</svg><div class="syears" aria-hidden="true">{years}</div></div>')
+
+
+def season_winters(n):
+    """過去的冬天：日期、多長、那段期間離當時的歷史高點最多跌到哪。資料一開始就在冬天的那個不知道真正的開頭，不算。"""
+    s, sp = n["s"], n["spells"]
+    W = [x for j, x in enumerate(sp) if x[0] == SE.WINTER and j > 0]
+    done = [x for x in W if x is not sp[-1]]
+    if not done:
+        return ""
+    top, peaks = 0, []
+    for _, v in s:
+        top = max(top, v)
+        peaks.append(top)
+    rows = ""
+    for x in reversed(W[-WINTER_ROWS:]):
+        now = x is sp[-1]
+        deep = min(s[i][1] / peaks[i] - 1 for i in range(x[1], x[2] + 1)) * 100
+        rows += (f'<tr{" class=now" if now else ""}><td>{s[x[1]][0][:7]} → {"現在" if now else s[sp[sp.index(x) + 1][1]][0][:7]}</td>'
+                 f'<td class="num">{x[2] - x[1] + 1}</td><td class="num">{minus(deep)}</td></tr>')
+    L = [b - a + 1 for _, a, b in done]
+    cold, every = SE.after_a_year(s, n["states"], SE.WINTER), SE.after_a_year(s, n["states"])
+    return (f'<div class="fact"><h3>以前的冬天</h3><p>{s[sp[0][1]][0][:4]} 年以來，完整過完的冬天有 {len(L)} 個，最短 {min(L)} 個交易日、最長 {max(L)}，'
+            f'中間的約 {statistics.median(L):.0f}。{f"最近 {WINTER_ROWS} 個：" if len(W) > WINTER_ROWS else ""}</p>'
+            '<div class="tbl"><table><thead><tr><th scope="col">開始 → 結束</th><th scope="col">交易日</th><th scope="col">離當時歷史高點最深</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table></div>'
+            f'<p class="note">冬天裡的每一天，往後一年平均 {minus(cold)}；全部日子平均 {minus(every)}（不含股息）。只有 {len(L)} 個冬天，樣本少，'
+            '所以季節只用來說「現在」，不拿來猜接下來。</p></div>')
+
+
+def season_panel(key, code, place, idx, series_map):
+    n = season_now(series_map.get(code) or [])
+    if not n:
+        return ""
+    s, name = n["s"], n["name"]
+    f = lambda i: f"{s[i][1]:,.2f}（{s[i][0]}）"
+    now = f"{s[n['start']][0]} 起進入{name}天：{idx}{' ' if idx[-1].isdigit() else ''}{n['enter']}。{n['stay']}</p><p>"
+    if n["dd"] <= -0.05:
+        now += f"高點（歷史最高收盤）{f(n['hi'])}，之後最低 {f(n['low'])}，最深跌 {abs(n['deep']):.1f}%；現在 {s[-1][1]:,.2f}，離高點 <b>{minus(n['dd'])}</b>。"
+    else:
+        now += f"現在就在歷史最高收盤 {f(n['hi'])}。"
+    rows, side_t, side_n, side = season_lamps(key, series_map)
+    cold, hot = (sum(k == x for *_, k in rows) for x in ("偏冷", "偏熱"))
+    count = "、".join(f"{c} 項{x}" for c, x in ((cold, "偏冷"), (hot, "偏熱")) if c) or "都普通"
+    rules = "".join(f"<li>{seal(x, True)}{t}</li>" for x, t in SEASON_RULES)
+    body = f"""<div class="facts sfacts">
+  <div class="fact"><h3>為什麼是{name}天</h3><p>{now}</p></div>
+  <div class="fact"><h3>佐證：{len(rows)} 項裡{' ' if cold or hot else ''}{count}</h3>{lamp_list(rows)}
+    <p class="note">和自己過去的紀錄比：排在最高的 1/4 叫偏熱，最低的 1/4 叫偏冷；震盪和 VIX 越大算越冷。只是佐證，不影響季節。</p></div>
+  {f'<div class="fact"><h3>{side_t}</h3>{lamp_list(side)}<p class="note">{side_n}</p></div>' if side else ""}
+  <div class="fact"><h3>{s[n["spells"][0][1]][0][:4]} 年以來的季節</h3>{season_history(n)}<ul class="srules">{rules}</ul>
+    <p class="note">只看每天收盤價，台灣、美國同一套規則。一年＝{SE.YEAR} 個交易日；「高點」是這一輪的最高收盤，不一定是歷史最高。春天又跌 20%，或跌破冬天的低點，會回到冬天。</p></div>
+  {season_winters(n)}
+</div>"""
+    return panel(f"season-{key}", f"{place}的季節", f"{idx} · 資料到 {s[-1][0]}", f'<span class="sval">{seal(name)}{name}天</span>', f"第 {n['days']} 個交易日", "#c9c7c0", "", body, flags(code))
 
 
 def facts_block(code, kind, s):
@@ -936,6 +1073,7 @@ CHART_JS = js("chart.js")
 # ---------- 回測頁（第 6 輪，2026-11-23）：website/backtest.html ----------
 sys.path.insert(0, str(Path(__file__).resolve().parent))   # python -I 不會把程式所在資料夾放進搜尋路徑
 import backtest as bt   # noqa: E402
+import seasons as SE    # noqa: E402
 
 BT_NAMES = {"taiex": "加權指數", "spx": "標普 500", "qqq": "那斯達克 100（QQQ）"}
 
@@ -1402,6 +1540,10 @@ PALETTE = {   # 深色色碼: (變數名稱, 淺色色碼)
     "#7fa7d9": ("ma240", "#3b6aa8"),
     "#5fc4b8": ("teal", "#12806f"),
     "#d58fb5": ("pink", "#a8487c"),
+    "#cf7fb4": ("spring", "#9c4a8c"),    # 四季（2026-12-26）：兩組都過了色弱檢查
+    "#d9582f": ("summer", "#b8341a"),
+    "#bd9a2a": ("autumn", "#a88400"),
+    "#3f86d8": ("winter", "#2a62c9"),
 }
 # scripts/site/theme.css：__DARK__、__LIGHT__ 換成上面 PALETTE 的兩組色碼；註解和換行拿掉再放進網頁
 THEME_CSS = "".join(l for l in css("theme.css").split("\n") if not l.startswith("/*"))
@@ -1587,7 +1729,7 @@ def build():
         notes_html = '<section class="block"><h2>今天值得注意</h2>' + "".join(f"<p>{html.escape(n)}</p>" for n in notes) + "</section>"
 
     # 指標：磚塊（tiles_html）和點開的面板（panels）
-    tiles_html, panels = [], []
+    tiles_html, panels = [], [season_panel(*m, series_map) for m in SEASON_MARKETS]   # 季節兩頁放最前面
     newest = {"台股": tw_last, "美股": us_last, "風向": us_last, "台股籌碼": tw_last, "其他資產": us_last}
     for group in ("台股", "美股", "風向", "台股籌碼", "其他資產"):
         group_tiles, stats_in = [], []
@@ -1683,7 +1825,7 @@ def build():
         <p class="why">{html.escape(reason_text(today))}{streak_txt}</p>
         <p class="dates">台股 {md(today['date'])} 收盤 · 美股 {md(today['us_date'])} 收盤</p>{night_line}
       </div>
-      {climate_block(series_map)}
+      {season_block(series_map)}
       {notes_html}
       <section class="block calbox" data-last="{today['date']}">
         <div class="calhead"><h2>最近 {len(cal)} 個交易日</h2><span>台股 晴 {ct['晴']} · 陰 {ct['陰']} · 雨 {ct['雨']}<br>美股 晴 {cu['晴']} · 陰 {cu['陰']} · 雨 {cu['雨']}</span></div>

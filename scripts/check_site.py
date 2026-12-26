@@ -3,7 +3,7 @@
 為什麼要有：JS 寫錯一行，整頁的走勢圖都會停擺（2026-11-29 註解吃掉一行、12-25 變數重複宣告），以前只能靠人發現。
 檢查什麼：
   1. 每一頁沒有 JS 錯誤、手機寬度（375px）不會橫向捲動、畫面上沒有 NaN／undefined 這類壞掉的字
-  2. 首頁：晴雨大字、磚塊、日曆都在；每一個指標都點得開、畫得出線；比較圖、景氣燈號畫得出來；「顯示設定」能切換
+  2. 首頁：晴雨大字、季節卡、磚塊、日曆都在；每一個指標都點得開、畫得出線；比較圖、景氣燈號畫得出來；「顯示設定」能切換
 執行：python -I scripts/check_site.py            → 檢查 website/（約 15 秒）；通過回 0，沒過回 1 並列出原因
       python -I scripts/check_site.py 別的資料夾   → 檢查別的資料夾（測試這支程式自己用）
 只用 Python 內建功能；Chrome 用 make_og.py 同一套找法（GitHub 的機器本來就有）。
@@ -68,6 +68,11 @@ document.getElementById('f').addEventListener('load',async()=>{
           w.history.back(); need(await until(()=>!sheet.open,2000),'按「上一頁」面板沒有關掉'); }
         if(bad.length>8) break; }
       if(sheet.open){ $('.sh-x').click(); need(await until(()=>!sheet.open&&!w.location.hash,2000),'面板按 ✕ 關不掉'); }
+      // 四季：兩張卡都打得開面板，季節色帶、佐證都在
+      const cards=$$('a.season'); need(cards.length===2,'季節卡應該有 2 張，現在 '+cards.length+' 張');
+      for(const a of cards){ const id=a.getAttribute('href').slice(1); a.click(); const p=now(); if(!p||p.id!==id){ bad.push('點季節卡打不開面板：'+id); continue; }
+        need(p.querySelectorAll('.shist rect').length>10,'季節色帶畫不出來：'+id); need(p.querySelectorAll('.lamps li').length>=3,'佐證少於 3 項：'+id);
+        need(sb.scrollWidth<=sb.clientWidth+1,'面板裡會橫向捲動：'+id); $('.sh-x').click(); need(await until(()=>!sheet.open,2000),'季節面板關不掉：'+id); }
       const cmp=$('.cmp'), op=cmp&&cmp.querySelector('.open'); if(op&&op.getAttribute('aria-expanded')!=='true') op.click();
       need(cmp&&await until(()=>drawn(cmp),4000),'比較圖畫不出來');
       need(d.documentElement.scrollWidth<=d.documentElement.clientWidth+1,'看完走勢圖之後，畫面會橫向捲動');

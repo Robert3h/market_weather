@@ -49,6 +49,11 @@ main{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:22px}
 .nb{display:flex;gap:2px;height:16px;margin-top:5px}.nb i{border-radius:3px}
 .nx .big p span{font-size:17px;font-weight:600;color:#ecebe6}.nx .big .nb{height:28px}
 .nx .usual p b,.nx .usual p span{color:#a7a59e}.nx .usual .nb{opacity:.55}
+/* 這一路上會晃多大：深的那段包在淺的裡面，一看就知道兩個數字不能相加 */
+.way{display:grid;gap:14px;margin-top:10px}.way p{display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums}.way p b{font-size:15px;color:#ecebe6}.way p span{margin-left:auto;font-size:17px;font-weight:600;color:#ecebe6}
+.way .we{font-size:13px;color:#a7a59e}.wb{position:relative;height:16px;margin:5px 0 3px;border-radius:3px;background:#262930}.wb i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}.wb i:first-child{opacity:.45}
+.wex{margin-top:10px}.wex summary{display:flex;align-items:center;min-height:44px;font-size:14px;color:#ecebe6;text-decoration:underline;text-underline-offset:3px}.wex summary:hover{color:#d97757}.wex summary:focus-visible{outline:2px solid #d97757;outline-offset:2px}
+.wpl svg{display:block;width:100%;height:110px}
 .nok{list-style:none;margin:0;padding:0;font-size:14px;line-height:1.65;color:#c9c7c0}.nok li{position:relative;margin-top:4px;padding-left:22px}.nok b{color:#ecebe6;font-weight:600}
 .nok li::before{content:"✓";position:absolute;left:0}.nok li.no::before{content:"✗"}
 .shist svg{display:block;width:100%;height:150px}.syears{position:relative;height:20px;margin-top:4px;font-size:12px;color:#8f8d87}

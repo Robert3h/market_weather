@@ -902,11 +902,11 @@ def lamp_list(rows):
 
 
 def season_next(code, n):
-    """面板最前面：接下來可能是什麼季節（機率），和以前猜得準不準。這裡只管畫面，數字是 season_forecast.py 記在 data/season_forecast.csv 的最後一筆"""
+    """面板最前面：接下來可能是什麼季節（機率），和以前猜得準不準。這裡只管畫面，數字是 season_forecast.py 記在 data/season_forecast.csv、最後一份三期都齊的"""
     log = SF.read_log()
     f = SF.latest(log, code)
-    if not f:
-        return ""
+    if not f:                                                      # 一份齊的都沒有：只空這一塊，其他照常（2026-12-30）
+        return '<div class="fact"><h3>接下來可能是什麼季節</h3><p class="nxw">這次的預測待補，算好會自動出現。</p></div>'
 
     def when(days):                                                # 幾個交易日後大約是幾月（一年約 240 個交易日）
         d = dt.date.fromisoformat(f["date"]) + dt.timedelta(days=round(days * 365 / SE.YEAR))
@@ -934,6 +934,54 @@ def season_next(code, n):
     <li class="no"><b>看不到突然的大跌</b>：{miss["date"]} 說 3 個月後有 {miss["chance"]}% 還是{miss["said"]}天，結果是{miss["was"]}天</li></ul>
     <p class="note">從今天的位置，用過去的漲跌模擬兩萬條可能的走勢，數一數落在哪一季，再照過去的偏差修正。半年後只比歷史平均準一點；一年後就猜不準了，所以不寫。只是機率，不是買賣訊號。</p>
     <p class="note">{since} 起每個交易日記一次，到期自動對答案：{kept}</p></div>"""
+
+
+def season_door(n):
+    """換季還差多少：規則算出來的門檻（seasons.py 的 doors），不是預測"""
+    p = [v for _, v in n["s"]]
+    now, at = p[-1], dict(SE.doors(p))
+    def to(season):
+        x = at[season]
+        return f"<b>{x:,.0f}</b>（{'再漲' if x >= now else '再跌'} {abs(x / now - 1) * 100:.1f}%）"
+    if n["name"] == "冬":
+        lo = at[SE.SPRING] / (1 + SE.REBOUND)
+        day = min(n["s"][n["start"]:], key=lambda x: abs(x[1] - lo))[0]
+        say = f"從冬天的低點 {lo:,.0f}（{day}）漲回 {(now / lo - 1) * 100:.1f}% 了，漲滿 20% 才換春天：要到 {to(SE.SPRING)}。如果再跌破低點，就從新的低點重新算。"
+    elif n["name"] == "秋":
+        say = f"漲到 {to(SE.SUMMER)}就回夏天；跌到 {to(SE.WINTER)}就入冬。"
+    elif n["name"] == "夏":
+        say = f"跌到 {to(SE.AUTUMN)}就入秋。再創新高，這個價位會跟著往上。"
+    else:
+        say = f"漲到 {to(SE.SUMMER)}就到夏天；跌到 {to(SE.WINTER)}就回冬天。"
+    return f'<div class="fact"><h3>換季還差多少</h3><p>{say}都看收盤。</p></div>'
+
+
+WAY = 60    # 「這一路上」看幾個交易日（和 3 個月後的季節同一個長度）
+
+
+def season_way(n, idx):
+    """這一路上會晃多大（2026-12-30，墨羽提的）：只數真的發生過的，不是預測。漲跌兩邊都寫；例子固定用最近走完的一段，不挑"""
+    s = n["s"]
+    p = [v for _, v in s]
+    runs = [(min(w) / a - 1, max(w) / a - 1, w[-1] / a - 1) for a, w in ((p[i], p[i + 1:i + WAY + 1]) for i in range(len(p) - WAY))]
+    pct = lambda ok: 100 * sum(map(ok, runs)) / len(runs)
+    rows = ""
+    for word, ever, end, color in (("低", pct(lambda r: r[0] <= -.1), pct(lambda r: r[2] <= -.1), DN), ("高", pct(lambda r: r[1] >= .1), pct(lambda r: r[2] >= .1), UP)):
+        rows += (f'<div><p><b>曾經{word}一成以上</b><span>{ever:.0f} 段</span></p><div class="wb" aria-hidden="true"><i style="width:{ever:.1f}%;background:{color}"></i>'
+                 f'<i style="width:{end:.1f}%;background:{color}"></i></div><p class="we">這 {ever:.0f} 段裡，有 {end:.0f} 段到最後一天還{word}一成以上</p></div>')
+    a, w = p[-WAY - 1], p[-WAY - 1:]
+    z = [(x / a - 1) * 100 for x in w]
+    top, bot = max(z), min(z)
+    X, Y = (lambda i: i / WAY * 1000), (lambda x: 4 + 92 * (top - x) / (top - bot))
+    k = z.index(bot)
+    line = " ".join(f"{X(i):.0f},{Y(x):.1f}" for i, x in enumerate(z))
+    tail = f"途中最低 {minus(bot)}（{s[-WAY - 1 + k][0]}），走到最後是 {minus(z[-1])}。" if bot < -0.05 else f"途中沒有低於起點，走到最後是 {minus(z[-1])}。"
+    return f"""<div class="fact"><h3>這一路上，會晃多大</h3>
+    <p>{s[0][0][:4]} 年以來，隨便挑一天當起點，往後 {WAY} 個交易日（約 3 個月）只看收盤。平均每 100 段裡：</p><div class="way">{rows}</div>
+    <details class="wex"><summary>看最近的一段：{s[-WAY - 1][0]} 到 {s[-1][0]}</summary>
+      <div class="wpl" role="img" aria-label="{idx} {s[-WAY - 1][0]} 到 {s[-1][0]}，{tail}"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 {Y(0):.1f}H1000" stroke="#8f8d87" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/><polyline points="{line}" fill="none" stroke="#c9c7c0" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg></div>
+      <p>{tail}虛線是起點。</p></details>
+    <p class="note">數的是過去真的發生過的，不是預測。起點每天往後挪一天，同一次大跌會被數很多次。</p></div>"""
 
 
 def season_history(n):
@@ -1005,6 +1053,8 @@ def season_panel(key, code, place, idx, series_map):
     far = f"離高點 {minus(n['dd'])}" if n["dd"] <= -0.05 else "就在最高點"
     body = f"""<div class="facts sfacts">
   {season_next(code, n)}
+  {season_door(n)}
+  {season_way(n, idx)}
   <div class="fact"><h3>為什麼是{name}天</h3><p>{now}</p></div>
   <div class="fact"><h3>佐證：{len(rows)} 項裡{' ' if cold or hot else ''}{count}</h3>{lamp_list(rows)}
     <p class="note">和自己過去的紀錄比：排在最高的 1/4 叫偏熱，最低的 1/4 叫偏冷；震盪和 VIX 越大算越冷。只是佐證，不影響季節。</p></div>

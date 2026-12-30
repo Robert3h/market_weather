@@ -11,6 +11,7 @@
 import functools
 import http.server
 import json
+import os
 import re
 import subprocess
 import sys
@@ -78,7 +79,9 @@ document.getElementById('f').addEventListener('load',async()=>{
       for(const a of cards){ const id=a.getAttribute('href').slice(1); a.click(); const p=now(); if(!p||p.id!==id){ bad.push('點季節卡打不開面板：'+id); continue; }
         need(p.querySelectorAll('.shist rect').length>10,'季節色帶畫不出來：'+id); need(p.querySelectorAll('.lamps li').length>=3,'佐證少於 3 項：'+id); need(p.querySelectorAll('.srules li').length===4,'季節圖例不是 4 個：'+id);
         need(await savePng(p.querySelector('.sbox')),'季節圖存不出來：'+id);
-        const nb=[...p.querySelectorAll('.nx .nb')]; need(nb.length===4&&nb.every(b=>[...b.children].reduce((t,i)=>t+Number(i.style.flexGrow),0)===100),'接下來的季節機率不是 4 條，或加起來不是 100%：'+id);
+        const nb=[...p.querySelectorAll('.nx .nb')]; need(p.querySelector('.nxw')||nb.length===4&&nb.every(b=>[...b.children].reduce((t,i)=>t+Number(i.style.flexGrow),0)===100),'接下來的季節機率不是 4 條，或加起來不是 100%：'+id);
+        const wb=[...p.querySelectorAll('.way .wb')], ex=p.querySelector('.wex'); if(ex) ex.open=true;   // 這一路上會晃多大：走到最後的那段一定不比途中的長
+        need(wb.length===2&&wb.every(b=>parseFloat(b.children[1].style.width)<=parseFloat(b.children[0].style.width))&&ex&&drawn(ex),'「這一路上，會晃多大」畫不出來：'+id);
         need(sb.scrollWidth<=sb.clientWidth+1,'面板裡會橫向捲動：'+id); $('.sh-x').click(); need(await until(()=>!sheet.open,2000),'季節面板關不掉：'+id); }
       const cmp=$('.cmp'), op=cmp&&cmp.querySelector('.open'); if(op&&op.getAttribute('aria-expanded')!=='true') op.click();
       need(cmp&&await until(()=>drawn(cmp),4000),'比較圖畫不出來');
@@ -161,7 +164,7 @@ def main():
             bad, info = look(exe, srv.server_port, page, width, key + "b")
         return job, bad, info, again
 
-    with ThreadPoolExecutor(3) as pool:
+    with ThreadPoolExecutor(1 if os.name == "nt" else 3) as pool:   # 本機一次只開 1 個 Chrome：筆電會過熱（Robert 2026-12-26）
         results = list(pool.map(one, JOBS))
     srv.shutdown()
     failed = 0

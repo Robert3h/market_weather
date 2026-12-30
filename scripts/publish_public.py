@@ -19,6 +19,7 @@ import sys
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
+sys.stderr.reconfigure(encoding="utf-8")
 
 ROOT = Path(__file__).resolve().parent.parent
 REMOTE_URL = "https://github.com/Robert3h/market_weather.git"
@@ -72,6 +73,22 @@ def clean_fetch_log():
         csv.writer(fh, lineterminator=chr(10)).writerows(rows)
 
 
+def stop_if_unsaved():
+    """動到任何檔案之前先看：有沒有會被蓋掉、或會被一起 commit 的東西（2026-12-30，墨羽審查）。
+    同步會把 LOCAL_FIRST 換回上次 commit 的版本，還沒 commit 的手填內容會不見；同步後的 commit 也會帶走暫存區裡其他的檔案。"""
+    names = lambda *a: git("-c", "core.quotepath=false", *a).splitlines()
+    hand = names("status", "--porcelain", "--untracked-files=all", "--", *LOCAL_FIRST)
+    staged = names("diff", "--cached", "--name-only")
+    if not hand and not staged:
+        return
+    say = ["停下來了，還沒有動到任何檔案。先 commit（或把暫存拿掉）再跑一次："]
+    if hand:
+        say += ["", "手填的檔案還沒 commit，繼續的話會被舊版蓋掉："] + ["  " + x for x in hand]
+    if staged:
+        say += ["", "已經 git add、還沒 commit，繼續的話會混進「同步資料」那個 commit："] + ["  " + x for x in staged]
+    raise SystemExit("\n".join(say))
+
+
 def sync_from_github():
     """data/ 每天由 GitHub Actions 更新，推之前先拿回本機 master，免得本機舊資料把它蓋掉。
     本機自己跑 fetch_quotes 產生、還沒 commit 的資料會被 GitHub 版取代（GitHub 版才是每天累積的正本）。"""
@@ -95,6 +112,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("-m", "--message", default=f"更新網站與資料 {dt.date.today()}")
     args = ap.parse_args()
+    stop_if_unsaved()
     setup()
 
     dirty = git("status", "--porcelain", "--", *PUBLIC_PATHS)

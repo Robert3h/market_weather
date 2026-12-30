@@ -8,13 +8,14 @@
 
 執行：python -I scripts/season_forecast.py
   → 有新的收盤就記一筆到 data/season_forecast.csv，到期的對答案。GitHub 每次更新時，在建站前自動跑（約 5 秒）
-  → 記下來就不回頭改（只有「最新那天的收盤價後來更正」會重算那一天）。網頁顯示的就是最後一筆
+  → 記下來就不回頭改（只有「最新那天的收盤價後來更正」或「最新那天沒記齊」會重算那一天）。網頁顯示的是最後一份三期都齊的
 要換做法：改 VERSION，在 season_model.json 換成新的回測成績；舊紀錄留著，才比得出新做法有沒有比較準。
 回測和換做法的門檻：進度與下一步紀錄/四季預測_回測與做法_20261226.md。只用 Python 內建功能。
 """
 import csv
 import json
 import math
+import os
 import random
 import sys
 from pathlib import Path
@@ -101,10 +102,31 @@ def read_log(path=LOG):
 
 
 def write_log(rows, path=LOG):
-    with path.open("w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, FIELDS, lineterminator="\n")
-        w.writeheader()
-        w.writerows(rows)
+    """先寫到旁邊的暫存檔，讀回來一樣才換掉原本的：寫到一半斷掉，舊紀錄還在（2026-12-30）"""
+    tmp = path.with_name(path.name + ".tmp")
+    try:
+        with tmp.open("w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, FIELDS, lineterminator="\n")
+            w.writeheader()
+            w.writerows(rows)
+        if read_log(tmp) != [{k: str(r[k]) for k in FIELDS} for r in rows]:
+            raise OSError("四季預測紀錄寫出來和原本不一樣，沒有存")
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def usable(r):
+    """這一筆讀得懂嗎：期別對、四個機率都是數字"""
+    try:
+        return int(r["days"]) in DAYS and all(math.isfinite(float(r[k])) for k in NOW)
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
+def complete(day_rows):
+    """同一個市場、同一天的紀錄齊不齊：三期各剛好一筆、同一個做法（2026-12-30，墨羽審查）"""
+    return all(map(usable, day_rows)) and sorted(int(r["days"]) for r in day_rows) == list(DAYS) and len({r["version"] for r in day_rows}) == 1
 
 
 def update(rows, series, paths=PATHS):
@@ -117,7 +139,8 @@ def update(rows, series, paths=PATHS):
         logged = [r for r in rows if r["market"] == code]
         newest = max((r["date"] for r in logged), default="")
         revised = day == newest and any(abs(float(r["close"]) / close - 1) > 0.0005 for r in logged if r["date"] == day)
-        if day > newest or revised:
+        short = day == newest and not complete([r for r in logged if r["date"] == day])     # 沒記齊：同一天、同一個收盤，重算出來一樣
+        if day > newest or revised or short:
             rows = [r for r in rows if not (r["market"] == code and r["date"] == day)]
             raw = simulate([p for _, p in s], f"{code}{day}", paths)
             for d in DAYS:
@@ -134,17 +157,20 @@ def update(rows, series, paths=PATHS):
 
 
 def latest(rows, code):
-    """最後一次記的 → {"date": 哪天的收盤, 20: [春, 夏, 秋, 冬 %], 60: …, 120: …}；沒有紀錄是 None"""
-    mine = [r for r in rows if r["market"] == code]
-    if not mine:
-        return None
-    day = max(r["date"] for r in mine)
-    return {"date": day, **{int(r["days"]): [float(r[k]) for k in NOW] for r in mine if r["date"] == day}}
+    """最後一份三期都齊的 → {"date": 哪天的收盤, 20: [春, 夏, 秋, 冬 %], 60: …, 120: …}；沒有就是 None。不會混用不同天的"""
+    by_day = {}
+    for r in rows:
+        if r["market"] == code:
+            by_day.setdefault(r["date"], []).append(r)
+    for day in sorted(by_day, reverse=True):
+        if complete(by_day[day]):
+            return {"date": day, **{int(r["days"]): [float(r[k]) for k in NOW] for r in by_day[day]}}
+    return None
 
 
 def score(rows, code):
     """到期的對答案 → {"since": 從哪天開始記, 20: (對過幾次, 機率最高的那一季猜中幾次), …}"""
-    mine = [r for r in rows if r["market"] == code]
+    mine = [r for r in rows if r["market"] == code and usable(r)]
     out = {"since": min((r["date"] for r in mine), default="")}
     for d in DAYS:
         done = [r for r in mine if int(r["days"]) == d and r["result"]]
@@ -157,14 +183,20 @@ def main():
     rows = update([dict(r) for r in before], {code: closes(code) for code in MARKETS})
     if [{k: str(r[k]) for k in FIELDS} for r in rows] != before:
         write_log(rows)
+    missing = []
     for code in MARKETS:
         f, done = latest(rows, code), score(rows, code)
+        if not f:
+            missing.append(code)
+            print(f"{code}：沒有三期都齊的預測")
+            continue
         print(f"{code}（{f['date']} 收盤）" + "；".join(f"{d} 天後 " + "、".join(f"{n}{x}%" for n, x in zip(SE.NAMES, fives(f[d])) if x) for d in DAYS)
               + "｜對過答案 " + "、".join(f"{d} 天 {done[d][0]} 次中 {done[d][1]} 次" for d in DAYS))
     print(f"紀錄共 {len(rows)} 筆" + ("" if len(rows) == len(before) else f"（這次新增 {len(rows) - len(before)} 筆）"))
+    return 1 if missing else 0      # 1：GitHub 亮紅燈通知，網站照常更新
 
 
 if __name__ == "__main__":
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    main()
+    sys.exit(main())

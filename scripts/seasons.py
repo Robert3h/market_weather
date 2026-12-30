@@ -55,6 +55,14 @@ def track(ps):
     return out
 
 
+def doors(ps):
+    """換季還差多少：最新一天收盤後，下一次收盤到哪個價位會換到哪一季 → [(季節, 價位)]。和 step 同一套門檻，不是預測"""
+    season, hi, lo = track(ps)[-1]
+    year = max(ps[-YEAR:])
+    return {SUMMER: [(AUTUMN, hi * (1 - FALL))], AUTUMN: [(SUMMER, year), (WINTER, hi * (1 - BEAR))],
+            WINTER: [(SPRING, lo * (1 + REBOUND))], SPRING: [(SUMMER, year), (WINTER, max(lo, hi * (1 - BEAR)))]}[season]
+
+
 def walk(s):
     """s＝[(日期, 收盤)] → 每一天的季節（前 240 天是 None），和每次換季的原因 {第幾天: 原因}"""
     ps = [p for _, p in s]
